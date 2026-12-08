@@ -1,0 +1,331 @@
+-- 09_operational_api.sql
+-- Student: IRAKOZE PEACE CEDRICK | Student ID: 20251SEN259 | Group: Monday Group I
+-- Project: ABANYERONDO: Community Security Availability and Emergency Assistance System
+-- Phase IV: Hybrid scheduling + approved citizen contact search, Oracle 21c.
+-- Run as CEDRICK_ADMIN in MON_20251SEN259_CEDRICK_AB_DB.
+-- This is an academic API. Real deployments MUST authenticate personnel feeds
+-- and bind supervisor identity to an authenticated, least-privileged session.
+SET SERVEROUTPUT ON SIZE UNLIMITED
+WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
+
+CREATE OR REPLACE PACKAGE pkg_abanyerondo AS
+ PROCEDURE save_home(p_client_key IN VARCHAR2, p_village_id IN VARCHAR2);
+ PROCEDURE auto_assign(p_shift_id IN NUMBER, p_officer_id IN NUMBER,
+                       p_post_id IN NUMBER, p_assignment_id OUT NUMBER);
+ PROCEDURE supervisor_approve(p_assignment_id IN NUMBER, p_supervisor_id IN NUMBER);
+ PROCEDURE confirm_arrival(p_assignment_id IN NUMBER, p_supervisor_id IN NUMBER,
+                           p_present IN CHAR);
+ PROCEDURE emergency_release(p_assignment_id IN NUMBER, p_supervisor_id IN NUMBER,
+                             p_reason IN VARCHAR2);
+ PROCEDURE manual_replacement(p_old_assignment_id IN NUMBER, p_new_officer_id IN NUMBER,
+                              p_supervisor_id IN NUMBER, p_reason IN VARCHAR2,
+                              p_new_assignment_id OUT NUMBER);
+ PROCEDURE apply_personnel_event(p_source_code IN VARCHAR2, p_external_event_id IN VARCHAR2,
+                                 p_officer_id IN NUMBER, p_event_kind IN VARCHAR2,
+                                 p_effective_at IN TIMESTAMP WITH TIME ZONE,
+                                 p_occurred_at IN TIMESTAMP WITH TIME ZONE,
+                                 p_new_village_id IN VARCHAR2 DEFAULT NULL);
+ PROCEDURE search_contacts(p_search_level IN VARCHAR2, p_search_key IN VARCHAR2,
+                           p_client_key IN VARCHAR2, p_results OUT SYS_REFCURSOR,
+                           p_result_count OUT NUMBER, p_fallback OUT CHAR);
+END pkg_abanyerondo;
+/
+SHOW ERRORS PACKAGE pkg_abanyerondo
+
+CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
+ PROCEDURE require_supervisor(p_user_id IN NUMBER) IS
+   v_count NUMBER;
+ BEGIN
+   SELECT COUNT(*) INTO v_count FROM authority_user
+   WHERE user_id=p_user_id AND active_flag='Y'
+     AND user_role IN ('SUPERVISOR','ADMIN');
+   IF v_count<>1 THEN
+     RAISE_APPLICATION_ERROR(-20501,'Active authorized supervisor required.');
+   END IF;
+ END;
+
+ PROCEDURE require_eligible(p_officer IN NUMBER,p_post IN NUMBER) IS
+   v_state VARCHAR2(20);
+   v_enabled CHAR(1);
+   v_post_enabled CHAR(1);
+   v_sync TIMESTAMP WITH TIME ZONE;
+   v_last TIMESTAMP WITH TIME ZONE;
+   v_max NUMBER;
+   v_home_sector VARCHAR2(200);
+   v_post_sector VARCHAR2(200);
+   v_count NUMBER;
+ BEGIN
+   SELECT o.eligibility_status, s.enabled_flag, post.enabled_flag,
+          o.last_synced_at, s.last_success_at, s.max_age_minutes,
+          home_cell.sector_id,post_cell.sector_id
+    INTO v_state,v_enabled,v_post_enabled,v_sync,v_last,v_max,
+         v_home_sector,v_post_sector
+    FROM officer_reference o JOIN personnel_source s ON s.source_code=o.source_code
+    JOIN patrol_post post ON post.post_id=p_post
+    JOIN village home_v ON home_v.village_id=o.current_village_id
+    JOIN cell home_cell ON home_cell.cell_id=home_v.cell_id
+    JOIN village post_v ON post_v.village_id=post.home_village_id
+    JOIN cell post_cell ON post_cell.cell_id=post_v.cell_id
+    WHERE o.officer_id=p_officer;
+   IF v_state<>'ACTIVE' OR v_enabled<>'Y' OR v_post_enabled<>'Y' THEN
+     RAISE_APPLICATION_ERROR(-20502,'Officer/source/post not eligible.');
+   END IF;
+   IF v_last IS NULL OR v_last<SYSTIMESTAMP-NUMTODSINTERVAL(v_max,'MINUTE')
+      OR v_sync<SYSTIMESTAMP-NUMTODSINTERVAL(v_max,'MINUTE') THEN
+     RAISE_APPLICATION_ERROR(-20503,'Stale upstream personnel data.');
+   END IF;
+   IF v_home_sector<>v_post_sector THEN
+     RAISE_APPLICATION_ERROR(-20504,'Cannot assign an officer outside source-authorized sector.');
+   END IF;
+   SELECT COUNT(*) INTO v_count FROM post_coverage WHERE post_id=p_post;
+   IF v_count=0 THEN RAISE_APPLICATION_ERROR(-20505,'Post has no configured coverage.'); END IF;
+ EXCEPTION
+   WHEN NO_DATA_FOUND THEN
+     RAISE_APPLICATION_ERROR(-20506,'Officer, source or post not found.');
+ END;
+
+ PROCEDURE save_home(p_client_key IN VARCHAR2,p_village_id IN VARCHAR2) IS
+   v_count NUMBER;
+ BEGIN
+   IF p_client_key IS NULL THEN RAISE_APPLICATION_ERROR(-20510,'Client key required.'); END IF;
+   SELECT COUNT(*) INTO v_count FROM village WHERE village_id=p_village_id;
+   IF v_count=0 THEN RAISE_APPLICATION_ERROR(-20511,'Unknown home village.'); END IF;
+   MERGE INTO citizen_location_pref pref
+   USING (SELECT p_client_key AS client_key FROM dual) incoming
+   ON (pref.client_key=incoming.client_key)
+   WHEN MATCHED THEN UPDATE SET saved_village_id=p_village_id,updated_at=SYSTIMESTAMP
+   WHEN NOT MATCHED THEN INSERT(client_key,saved_village_id)
+                      VALUES(p_client_key,p_village_id);
+ END;
+
+ PROCEDURE auto_assign(p_shift_id IN NUMBER,p_officer_id IN NUMBER,
+                       p_post_id IN NUMBER,p_assignment_id OUT NUMBER) IS
+   v_start TIMESTAMP WITH TIME ZONE;
+   v_end TIMESTAMP WITH TIME ZONE;
+   v_status VARCHAR2(15);
+   v_state VARCHAR2(20);
+   v_count NUMBER;
+ BEGIN
+   -- Per-officer lock serializes scheduling operations for that person.
+   SELECT eligibility_status INTO v_state FROM officer_reference
+    WHERE officer_id=p_officer_id FOR UPDATE;
+   require_eligible(p_officer_id,p_post_id);
+   SELECT shift_start,shift_end,shift_status INTO v_start,v_end,v_status
+     FROM duty_shift WHERE shift_id=p_shift_id;
+   IF v_status='CANCELLED' OR v_end<=SYSTIMESTAMP THEN
+     RAISE_APPLICATION_ERROR(-20512,'Shift cancelled or already ended.');
+   END IF;
+   SELECT COUNT(*) INTO v_count FROM duty_assignment a JOIN duty_shift sh
+    ON sh.shift_id=a.shift_id
+    WHERE a.officer_id=p_officer_id
+      AND a.assignment_status IN ('PROPOSED','APPROVED','ACTIVE')
+      AND sh.shift_start<v_end AND sh.shift_end>v_start;
+   IF v_count>0 THEN
+     RAISE_APPLICATION_ERROR(-20513,'Overlapping assignment: officer already scheduled.');
+   END IF;
+   INSERT INTO duty_assignment(shift_id,officer_id,post_id,assignment_origin)
+   VALUES(p_shift_id,p_officer_id,p_post_id,'AUTO')
+   RETURNING assignment_id INTO p_assignment_id;
+ END;
+
+ PROCEDURE supervisor_approve(p_assignment_id IN NUMBER,p_supervisor_id IN NUMBER) IS
+   v_shift NUMBER; v_officer NUMBER; v_post NUMBER; v_state VARCHAR2(20);
+ BEGIN
+   require_supervisor(p_supervisor_id);
+   SELECT shift_id,officer_id,post_id,assignment_status
+   INTO v_shift,v_officer,v_post,v_state
+   FROM duty_assignment WHERE assignment_id=p_assignment_id FOR UPDATE;
+   IF v_state<>'PROPOSED' THEN
+     RAISE_APPLICATION_ERROR(-20514,'Only PROPOSED assignments can be approved.');
+   END IF;
+   require_eligible(v_officer,v_post);
+   UPDATE duty_shift SET shift_status='APPROVED'
+    WHERE shift_id=v_shift AND shift_status IN ('DRAFT','APPROVED');
+   IF SQL%ROWCOUNT=0 THEN RAISE_APPLICATION_ERROR(-20515,'Shift is cancelled.'); END IF;
+   UPDATE duty_assignment SET assignment_status='APPROVED',
+       approved_by=p_supervisor_id,approved_at=SYSTIMESTAMP
+    WHERE assignment_id=p_assignment_id;
+   INSERT INTO duty_change_log(assignment_id,changed_by,old_status,new_status,change_reason)
+    VALUES(p_assignment_id,p_supervisor_id,'PROPOSED','APPROVED','Supervisor reviewed plan.');
+ END;
+
+ PROCEDURE confirm_arrival(p_assignment_id IN NUMBER,p_supervisor_id IN NUMBER,
+                           p_present IN CHAR) IS
+   v_state VARCHAR2(20);v_officer NUMBER;v_post NUMBER;
+   v_start TIMESTAMP WITH TIME ZONE;v_end TIMESTAMP WITH TIME ZONE;
+   v_shift_state VARCHAR2(15);
+   v_new_state VARCHAR2(20);
+ BEGIN
+   require_supervisor(p_supervisor_id);
+   IF p_present NOT IN ('Y','N') OR p_present IS NULL THEN
+     RAISE_APPLICATION_ERROR(-20516,'Attendance must be Y or N.');
+   END IF;
+   SELECT a.assignment_status,a.officer_id,a.post_id,
+          sh.shift_start,sh.shift_end,sh.shift_status
+   INTO v_state,v_officer,v_post,v_start,v_end,v_shift_state
+   FROM duty_assignment a JOIN duty_shift sh ON sh.shift_id=a.shift_id
+   WHERE a.assignment_id=p_assignment_id FOR UPDATE OF a.assignment_status;
+   IF v_state<>'APPROVED' OR v_shift_state<>'APPROVED'
+      OR SYSTIMESTAMP NOT BETWEEN v_start AND v_end THEN
+     RAISE_APPLICATION_ERROR(-20517,'Duty must be approved and currently within shift hours.');
+   END IF;
+   IF p_present='Y' THEN require_eligible(v_officer,v_post); END IF;
+   INSERT INTO duty_attendance(assignment_id,supervisor_id,attendance_status)
+     VALUES(p_assignment_id,p_supervisor_id,
+           CASE WHEN p_present='Y' THEN 'PRESENT' ELSE 'ABSENT' END);
+   v_new_state:=CASE WHEN p_present='Y' THEN 'ACTIVE' ELSE 'RELEASED' END;
+   UPDATE duty_assignment SET assignment_status=v_new_state,
+         activated_at=CASE WHEN p_present='Y' THEN SYSTIMESTAMP END,
+         released_at=CASE WHEN p_present='N' THEN SYSTIMESTAMP END
+   WHERE assignment_id=p_assignment_id;
+   INSERT INTO duty_change_log(assignment_id,changed_by,old_status,new_status,change_reason)
+    VALUES(p_assignment_id,p_supervisor_id,'APPROVED',v_new_state,'Supervisor recorded attendance.');
+ END;
+
+ PROCEDURE emergency_release(p_assignment_id IN NUMBER,p_supervisor_id IN NUMBER,
+                             p_reason IN VARCHAR2) IS
+   v_state VARCHAR2(20);
+ BEGIN
+   require_supervisor(p_supervisor_id);
+   IF LENGTH(TRIM(p_reason))<5 OR p_reason IS NULL THEN
+     RAISE_APPLICATION_ERROR(-20518,'Emergency release requires a meaningful reason.');
+   END IF;
+   SELECT assignment_status INTO v_state FROM duty_assignment
+   WHERE assignment_id=p_assignment_id FOR UPDATE;
+   IF v_state NOT IN ('ACTIVE','APPROVED') THEN
+     RAISE_APPLICATION_ERROR(-20519,'Only approved or active duty may be released.');
+   END IF;
+   UPDATE duty_assignment SET assignment_status='RELEASED',
+     released_at=SYSTIMESTAMP,change_reason=p_reason
+    WHERE assignment_id=p_assignment_id;
+   INSERT INTO duty_change_log(assignment_id,changed_by,old_status,new_status,change_reason)
+    VALUES(p_assignment_id,p_supervisor_id,v_state,'RELEASED',p_reason);
+ END;
+
+ PROCEDURE manual_replacement(p_old_assignment_id IN NUMBER,
+                              p_new_officer_id IN NUMBER,p_supervisor_id IN NUMBER,
+                              p_reason IN VARCHAR2,p_new_assignment_id OUT NUMBER) IS
+   v_shift NUMBER;v_post NUMBER;
+ BEGIN
+   require_supervisor(p_supervisor_id);
+   SELECT shift_id,post_id INTO v_shift,v_post FROM duty_assignment
+    WHERE assignment_id=p_old_assignment_id;
+   emergency_release(p_old_assignment_id,p_supervisor_id,p_reason);
+   auto_assign(v_shift,p_new_officer_id,v_post,p_new_assignment_id);
+   UPDATE duty_assignment SET assignment_origin='MANUAL',change_reason=p_reason
+     WHERE assignment_id=p_new_assignment_id;
+   supervisor_approve(p_new_assignment_id,p_supervisor_id);
+   -- New replacement is APPROVED but NOT AVAILABLE until attendance confirmed.
+ END;
+
+ PROCEDURE apply_personnel_event(p_source_code IN VARCHAR2,
+   p_external_event_id IN VARCHAR2,p_officer_id IN NUMBER,
+   p_event_kind IN VARCHAR2,p_effective_at IN TIMESTAMP WITH TIME ZONE,
+   p_occurred_at IN TIMESTAMP WITH TIME ZONE,
+   p_new_village_id IN VARCHAR2 DEFAULT NULL) IS
+   v_previous TIMESTAMP WITH TIME ZONE;
+   v_source VARCHAR2(50);
+   v_status VARCHAR2(20);
+   v_existing NUMBER;
+   v_village_count NUMBER;
+ BEGIN
+   IF p_external_event_id IS NULL OR p_effective_at IS NULL OR p_occurred_at IS NULL THEN
+     RAISE_APPLICATION_ERROR(-20520,'External event identifiers and timestamps required.');
+   END IF;
+   SELECT source_code,last_event_at INTO v_source,v_previous
+   FROM officer_reference WHERE officer_id=p_officer_id FOR UPDATE;
+   IF v_source<>p_source_code THEN
+     RAISE_APPLICATION_ERROR(-20521,'Event source does not match officer source.');
+   END IF;
+   SELECT COUNT(*) INTO v_existing FROM personnel_event
+     WHERE source_code=p_source_code AND external_event_id=p_external_event_id;
+   IF v_existing>0 THEN RETURN; END IF; -- idempotent: no duplicate event row
+   IF p_event_kind='TRANSFERRED' THEN
+     SELECT COUNT(*) INTO v_village_count FROM village WHERE village_id=p_new_village_id;
+     IF v_village_count=0 THEN RAISE_APPLICATION_ERROR(-20522,'Transfer requires valid source village.'); END IF;
+   END IF;
+   v_status:=CASE WHEN p_effective_at<=v_previous THEN 'STALE' ELSE 'APPLIED' END;
+   INSERT INTO personnel_event(source_code,external_event_id,officer_id,event_kind,
+     effective_at,occurred_at,event_status,new_village_id)
+   VALUES(p_source_code,p_external_event_id,p_officer_id,p_event_kind,
+     p_effective_at,p_occurred_at,v_status,p_new_village_id);
+   IF v_status='STALE' THEN RETURN; END IF;
+   IF p_event_kind IN ('SUSPENDED','DISMISSED') THEN
+     UPDATE officer_reference SET eligibility_status=p_event_kind,
+       last_event_at=p_effective_at,last_synced_at=SYSTIMESTAMP
+     WHERE officer_id=p_officer_id;
+   ELSIF p_event_kind='TRANSFERRED' THEN
+     UPDATE officer_reference SET current_village_id=p_new_village_id,
+       last_event_at=p_effective_at,last_synced_at=SYSTIMESTAMP
+     WHERE officer_id=p_officer_id;
+   ELSIF p_event_kind IN ('ENROLLED','REINSTATED') THEN
+     UPDATE officer_reference SET eligibility_status='ACTIVE',
+       last_event_at=p_effective_at,last_synced_at=SYSTIMESTAMP
+     WHERE officer_id=p_officer_id;
+   ELSE
+     RAISE_APPLICATION_ERROR(-20523,'Unrecognized external event kind.');
+   END IF;
+   UPDATE personnel_source SET last_success_at=SYSTIMESTAMP WHERE source_code=p_source_code;
+   -- Official eligibility/area changes immediately cancel current and future
+   -- assignments. Personnel decision came from EXTERNAL system, not this app.
+   IF p_event_kind IN ('SUSPENDED','DISMISSED','TRANSFERRED') THEN
+     UPDATE duty_assignment SET assignment_status='CANCELLED', released_at=SYSTIMESTAMP,
+       change_reason='Authoritative upstream personnel change: '||p_event_kind
+     WHERE officer_id=p_officer_id
+       AND assignment_status IN ('PROPOSED','APPROVED','ACTIVE');
+   END IF;
+ END;
+
+ PROCEDURE search_contacts(p_search_level IN VARCHAR2,p_search_key IN VARCHAR2,
+                           p_client_key IN VARCHAR2,p_results OUT SYS_REFCURSOR,
+                           p_result_count OUT NUMBER,p_fallback OUT CHAR) IS
+   v_level VARCHAR2(15):=UPPER(TRIM(p_search_level));
+   v_exists NUMBER;
+ BEGIN
+   IF v_level NOT IN ('VILLAGE','CELL','SECTOR','DISTRICT') OR v_level IS NULL
+      OR p_search_key IS NULL THEN
+     RAISE_APPLICATION_ERROR(-20530,'Choose village, cell, sector or district.');
+   END IF;
+   IF v_level='VILLAGE' THEN
+     SELECT COUNT(*) INTO v_exists FROM village WHERE village_id=p_search_key;
+   ELSIF v_level='CELL' THEN
+     SELECT COUNT(*) INTO v_exists FROM cell WHERE cell_id=p_search_key;
+   ELSIF v_level='SECTOR' THEN
+     SELECT COUNT(*) INTO v_exists FROM sector WHERE sector_id=p_search_key;
+   ELSE
+     SELECT COUNT(*) INTO v_exists FROM district WHERE district_id=p_search_key;
+   END IF;
+   IF v_exists=0 THEN RAISE_APPLICATION_ERROR(-20531,'Unknown search location.'); END IF;
+
+   SELECT COUNT(*) INTO p_result_count FROM (
+      SELECT DISTINCT post_id,contact_id FROM vw_verified_duty_contacts
+      WHERE (v_level='VILLAGE' AND coverage_village_id=p_search_key)
+         OR (v_level='CELL' AND cell_id=p_search_key)
+         OR (v_level='SECTOR' AND sector_id=p_search_key)
+         OR (v_level='DISTRICT' AND district_id=p_search_key)
+   );
+   p_fallback:=CASE WHEN p_result_count=0 THEN 'Y' ELSE 'N' END;
+   INSERT INTO contact_lookup_audit(client_key,search_level,search_key,result_count,fallback_used)
+   VALUES(p_client_key,v_level,p_search_key,p_result_count,p_fallback);
+   OPEN p_results FOR
+     SELECT post_id,MAX(post_label) AS post_label,
+            contact_id,MAX(display_label) AS contact_label,
+            MAX(contact_value) AS contact_value,
+            MAX(channel_type) AS channel_type,
+            MAX(last_verified_at) AS last_verified_at
+     FROM vw_verified_duty_contacts
+     WHERE (v_level='VILLAGE' AND coverage_village_id=p_search_key)
+        OR (v_level='CELL' AND cell_id=p_search_key)
+        OR (v_level='SECTOR' AND sector_id=p_search_key)
+        OR (v_level='DISTRICT' AND district_id=p_search_key)
+     GROUP BY post_id,contact_id ORDER BY post_label,contact_label;
+   -- Important: searching NEVER updates citizen_location_pref. Explicit
+   -- save_home is the sole method for changing home location.
+   -- When p_fallback='Y', UI should show approved emergency service 112.
+ END;
+END pkg_abanyerondo;
+/
+SHOW ERRORS PACKAGE BODY pkg_abanyerondo
+SELECT object_name,object_type,status FROM user_objects
+WHERE object_name IN ('PKG_ABANYERONDO','VW_VERIFIED_DUTY_CONTACTS')
+ORDER BY object_type,object_name;
