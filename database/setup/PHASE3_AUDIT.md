@@ -27,7 +27,7 @@ Scope: the requirements supplied by the owner and the actual Oracle execution/ev
 | Genuine query output saved | PASS | Six genuine text-output files in screenshots/ |
 | SQL names and organization | PASS | 01 through 06 in database/setup/; 06 separately verifies direct administrator login |
 | Student and project information in every setup SQL script | PASS | Headers in all six setup scripts |
-| GitHub updated successfully | BLOCKED | Local evidence and docs prepared; publication result must be confirmed by remote commit verification |
+| GitHub updated successfully | PASS | Published to main through the authorized GitHub connector; remote head verified at https://github.com/cedcode1/Cedrick_20251sen259/commit/ede974ccb81689474cea345cf90bd76c99e6c864 |
 | GUI tablespace evidence | PASS | 08_em_tablespaces.png shows all three tablespaces, correct PDB and administrator; file-level limits separately rechecked through Oracle |
 | Complete lecturer rubric / naming comparison | PASS | All three pages read and rendered; page 1 permits project-name shortening; page 2 screenshot identity requirement identified |
 | Every submitted screenshot identifies the PDB | PASS | Replacement 04_archive_mode.png shows TARGET_PDB, READ WRITE, ORCL ARCHIVELOG and timestamp; resource-only 07 capture excluded from submission |
@@ -42,4 +42,4 @@ The five console screenshots show actual Oracle output from SQL*Plus executed in
 
 ## Overall status
 
-Live PDB setup, restart behavior, query evidence and EM Express administrator login are verified. All database configuration and evidence requirements in the supplied lecturer PDF are verified. GUI tablespace evidence and lecturer-PDF review are complete. The replacement archive screenshot includes PDB identity. The supplementary resource-only image is excluded from submission. Repository publication is separately verified in the final delivery report.
+Live PDB setup, restart behavior, query evidence and EM Express administrator login are verified. All database configuration and evidence requirements in the supplied lecturer PDF are verified. GUI tablespace evidence and lecturer-PDF review are complete. The replacement archive screenshot includes PDB identity. The supplementary resource-only image is excluded from submission. Repository publication is verified. All checklist items PASS. The GitHub connector published the exact approved file tree after local HTTPS credentials were rejected; the original local commit is preserved.

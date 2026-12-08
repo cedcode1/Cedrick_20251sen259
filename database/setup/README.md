@@ -1,6 +1,6 @@
 # Phase III - ABANYERONDO Oracle PDB creation
 
-**Status: live database configuration verified on 8 December 2026; genuine query and EM Express screenshots captured.** The lecturer PDF has been reviewed and GUI tablespace evidence verified. The replacement archive screenshot includes the PDB name and timestamp. The owner approved commit/push to main; remote publication is the final delivery check. See [the final audit](PHASE3_AUDIT.md).
+**Status: live database configuration verified on 8 December 2026; genuine query and EM Express screenshots captured.** The lecturer PDF has been reviewed and GUI tablespace evidence verified. The replacement archive screenshot includes the PDB name and timestamp. The owner approved publication to main, which has been completed and verified. All Phase III audit items PASS. See [the final audit](PHASE3_AUDIT.md).
 
 ## Verified environment and naming
 
@@ -56,7 +56,7 @@ sqlplus -L /nolog
 
 Script 06 prompts for the verified local host, port and PDB service, then the password. Enter these privately; do not place credentials in screenshots, shell history or GitHub. Run 06 after 05 so its connection evidence remains appended.
 
-## Evidence and remaining checks
+## Evidence and final checks
 
 See [screenshots/README.md](../../screenshots/README.md) for the evidence index. The original query output is preserved, including the preflight NOARCHIVELOG state and the subsequent authorized change; these represent different points in time.
 
@@ -64,4 +64,4 @@ The browser certificate warning was handled manually by the owner. The received 
 
 The lecturer source `docs/Phase3_Database_Creation.pdf` was reviewed in full, including all three rendered pages. Page 1 explicitly permits shortening the project name to fit the 30-character naming rule. Page 2 requires each submitted screenshot to show the PDB name. The replacement archive screenshot shows both the target PDB and ORCL archive mode with a timestamp. A new genuine spooled archive check already includes the PDB name and timestamp. The resource-only browser capture is supplementary and is excluded from the required submission evidence because it omits PDB identity.
 
-All six assignment tasks are implemented and supported by real query output. Database configuration and required evidence checks are complete. The owner explicitly approved the commit and push to main; publication is confirmed separately in the audit. The source PDF and later-phase assignment PDFs are left as owner-provided local reference files; no later-phase work is included.
+All six assignment tasks are implemented and supported by real query output. Database configuration and required evidence checks are complete. The owner explicitly approved publication to main; the published evidence commit and PASS status are recorded in the audit. The source PDF and later-phase assignment PDFs are left as owner-provided local reference files; no later-phase work is included.

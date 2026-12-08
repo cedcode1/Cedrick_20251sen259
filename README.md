@@ -62,7 +62,7 @@ The dataset has seven repeated village-name groups within the same cell; **no ra
 
 ## Phase III – Database (PDB) Creation
 
-**Status: live Oracle setup and query evidence verified on 8 December 2026; EM Express login verified from owner screenshots.** Private local Oracle Enterprise Edition 21.3, CDB `ORCL`, PDB `mon_20251sen259_cedrick_ab_db`, administrator `cedrick_admin`, HTTPS port 5559. The owner confirmed the CEDRICK naming; `ab` keeps the PDB name within 30 characters.
+**Status: Phase III database setup, required evidence and GitHub submission verified on 8 December 2026.** Private local Oracle Enterprise Edition 21.3, CDB `ORCL`, PDB `mon_20251sen259_cedrick_ab_db`, administrator `cedrick_admin`, HTTPS port 5559. The owner confirmed the CEDRICK naming; `ab` keeps the PDB name within 30 characters.
 
 Oracle confirmed READ WRITE mode, saved OPEN state, actual administrator login and PDB DBA role, all requested permanent/temporary file settings, defaults and unlimited quotas. With explicit owner approval, ARCHIVELOG was enabled and a real CDB restart confirmed automatic PDB reopening. Earlier project phases were preserved.
 
@@ -72,4 +72,4 @@ Oracle confirmed READ WRITE mode, saved OPEN state, actual administrator login a
 - [Full Oracle verification output](screenshots/phase3_verification_output.txt)
 - [EM Express login evidence](screenshots/06_em_express.png)
 
-**Lecturer PDF reviewed:** the naming, configuration and GUI requirements are supported by actual evidence, including the EM Express tablespaces page. The replacement archive screenshot includes PDB identity as page 2 requires. Publication to main was explicitly approved by the owner; remote publication is the final delivery check. The new read-only archive check includes both PDB identity and CDB archive mode. No password is stored in the prepared scripts or evidence.
+**Lecturer PDF reviewed:** the naming, configuration and GUI requirements are supported by actual evidence, including the EM Express tablespaces page. The replacement archive screenshot includes PDB identity as page 2 requires. Publication to main was explicitly approved and verified: [evidence commit](https://github.com/cedcode1/Cedrick_20251sen259/commit/ede974ccb81689474cea345cf90bd76c99e6c864). All Phase III audit items PASS. The new read-only archive check includes both PDB identity and CDB archive mode. No password is stored in the prepared scripts or evidence.
