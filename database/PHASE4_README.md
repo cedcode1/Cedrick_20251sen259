@@ -1,6 +1,6 @@
 # Phase IV - COMPLETE ABANYERONDO schema: citizen + authority
 
-**Status: LIVE ORACLE AND HTTP TESTS PASSED ON 8 DECEMBER 2026.** Manual browser screenshots remain owner pending. The evidence index is [here](../screenshots/PHASE4_EVIDENCE_CHECKLIST.md).
+**Status: LIVE ORACLE AND HTTP TESTS PASSED ON 8 DECEMBER 2026.** Homepage, no-result and prior mobile screenshots exist; the positive-contact, saved-home and post-fix mobile captures remain owner pending. The evidence index is [here](../screenshots/PHASE4_EVIDENCE_CHECKLIST.md).
 
 ## Existing environment / nonnegotiable scope
 
@@ -54,7 +54,7 @@ From the repository root, on your authorized Oracle installation:
 22. Run `@database/tests/12_public_role_test.sql` to verify citizen account has no direct supervisor-package or duty/personnel table rights.
 23. In `innovation/citizen-web/`, run `npm install`, `npm run check`, configure untracked `.env` for ABANY_WEB, then `npm start`. Open http://127.0.0.1:3000 and test actual Oracle location searching, saved-home behavior and honest 112 fallback. A real positive result requires an approved synthetic duty fixture; the rollback SQL tests leave no fake contacts.
 24. Run `@database/tests/13_public_login_tests.sql` while connected as `ABANY_WEB`; it tests allowed geography/facade access and denied personnel, duty, internal package, DDL and DML access. Keep credentials private.
-25. Commit genuine spooled text outputs showing PDB, user identity and timestamps. Capture browser and SQL window screenshots manually and label them pending until they exist.
+25. Commit genuine spooled text outputs showing PDB, user identity and timestamps. Follow the citizen-side evidence matrix for the remaining owner captures.
 
 ## Grading and safety checks
 
@@ -68,6 +68,6 @@ From the repository root, on your authorized Oracle installation:
 
 ## Honest status
 
-**Executed locally:** 20 permanent tables and 2 staging tables, 26 FKs, 53 indexes, 6 views and 2 valid packages. SQL*Loader accepted 5 source rows and 17,409 location rows with zero rejects. The load produced 5 snapshots, 5 provinces, 30 districts, 416 sectors, 2,142 cells, 14,816 villages and 14 review flags. Negative constraints, delete rules, citizen flow, least-privilege login and local HTTP/Oracle integration passed; fixtures were rolled back or selectively cleaned. See the linked evidence index for exact files. Manual browser GUI screenshots are still pending.
+**Executed locally:** 20 permanent tables and 2 staging tables, 26 FKs, 53 indexes, 6 views and 2 valid packages. SQL*Loader accepted 5 source rows and 17,409 location rows with zero rejects. The load produced 5 snapshots, 5 provinces, 30 districts, 416 sectors, 2,142 cells, 14,816 villages and 14 review flags. Negative constraints, delete rules, citizen flow, least-privilege login and local HTTP/Oracle integration passed; fixtures were rolled back or selectively cleaned. See the linked evidence index for exact files. Some genuine browser screenshots exist; the complete positive-contact and saved-home visual journey remains pending.
 
 **Automatic assignment detail:** call `PKG_ABANYERONDO.GENERATE_DUTY_PLAN(shift_id, created_count, uncovered_posts)` on a DRAFT shift; it makes PROPOSED assignments only, chosen from eligible officers in the post's authorized sector without overlapping another shift. Supervisor approval and independently confirmed attendance are still mandatory before the public can see approved duty contacts. This is a demonstrable baseline algorithm, not a final fair-roster/maximum-staff optimization policy.

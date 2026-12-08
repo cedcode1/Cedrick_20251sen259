@@ -1,6 +1,6 @@
 # ABANYERONDO — Citizen-first web demonstration
 
-A **real Oracle-backed** Node.js + Express + Handlebars citizen search interface. Local HTTP requests against the owner's PDB passed the [integration test](../../screenshots/phase4_web_integration_output.txt) on 8 December 2026. Manual browser GUI screenshots remain pending.
+A **real Oracle-backed** Node.js + Express + Handlebars citizen search interface. Local HTTP requests against the owner's PDB passed the [integration test](../../screenshots/phase4_web_integration_output.txt) on 8 December 2026. Genuine homepage and no-result browser screenshots exist; saved-home, positive-contact and post-fix mobile captures remain pending.
 
 **Do not present it as an official Rwandan emergency site or publish to the internet.** It is an academic demonstration. No real officer numbers or personal phones are supplied. Oracle is the source of truth for availability; Node.js does not decide who is on duty.
 
@@ -23,6 +23,23 @@ A **real Oracle-backed** Node.js + Express + Handlebars citizen search interface
 5. Run `npm run check` and `npm test`, then `npm start`. The optional live test `node test/oracle.integration.js` requires a running local server and a process-only `ABANY_TEST_ADMIN_PASSWORD`; it creates and cleans up its own synthetic fixtures. Never commit that password.
 6. Open `http://127.0.0.1:3000`. Choose district/sector/cell/village and search. Without a currently approved, verified and confirmed duty fixture the correct result is **no verified contacts** with 112 fallback; this is not a broken search.
 7. To demonstrate a verified result, inspect the [rollback-only SQL acceptance](../../screenshots/phase4_citizen_flow_output.txt) and [live HTTP integration](../../screenshots/phase4_web_integration_output.txt) outputs. These tests clean up synthetic data; they will not leave fake live contacts on screen afterward.
+
+## Controlled owner browser demonstration (approval required)
+
+The owner requested approval before any temporary **committed** synthetic fixture is created. The following workflow is prepared but must not be run until the owner explicitly approves that database change. It uses the existing local HTTP/Oracle integration scenario, pauses at the proposed, approved, attended/unpublished, fully verified and expired states, then cleans up its unique `P4WEB_...` records. Use only the local server on `127.0.0.1`; keep the database password in a process-only environment variable and out of screenshots.
+
+In **cmd**, after approval and with `npm start` running in a separate window:
+
+```bat
+cd /d "C:\cedcode\Abanyerondo project\innovation\citizen-web"
+set "ABANY_TEST_ADMIN_PASSWORD=ENTER_YOUR_PRIVATE_LAB_PASSWORD"
+set "ABANY_DEMO_MANUAL=1"
+node test\oracle.integration.js
+set "ABANY_TEST_ADMIN_PASSWORD="
+set "ABANY_DEMO_MANUAL="
+```
+
+At each pause, search the named village in the actual browser and capture the state described in the [evidence matrix](../../screenshots/PHASE4_EVIDENCE_CHECKLIST.md). Press Enter to advance; after the last capture, press Enter to run cleanup and check `ALL LIVE HTTP / ORACLE INTEGRATION TESTS PASSED`. Do not close the terminal or stop Oracle during the demo. `Ctrl+C` requests cleanup. If the process is killed or power is lost, the ignored `.manual-demo-state.json` retains the unique tag; run `node test\cleanup-demo.js` with the same private password environment variable and check its count-preservation message. If cleanup fails, stop and inspect the error before restarting the demo. The browser's own saved-home preference is not deleted by fixture cleanup.
 
 ## Safety / remaining work
 

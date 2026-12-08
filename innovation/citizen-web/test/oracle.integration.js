@@ -8,18 +8,35 @@ require("dotenv").config();
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
+const readline = require("node:readline/promises");
 const db = require("oracledb");
 db.outFormat = db.OUT_FORMAT_OBJECT;
 const base = process.env.ABANY_TEST_BASE_URL || "http://127.0.0.1:3000";
 if (!/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(base)) throw Error("Use a local test server only");
 if (!process.env.ABANY_TEST_ADMIN_PASSWORD) throw Error("Set private ABANY_TEST_ADMIN_PASSWORD");
-const output = path.resolve(__dirname, "../../../screenshots/phase4_web_integration_output.txt");
+const manualDemo = process.env.ABANY_DEMO_MANUAL === "1";
+const input = manualDemo ? readline.createInterface({ input: process.stdin, output: process.stdout }) : null;
+const demoAbort = new AbortController();
+if (manualDemo) process.on("SIGINT", () => demoAbort.abort());
+const output = path.resolve(__dirname, manualDemo
+ ? "../../../screenshots/phase4_manual_demo_output.txt"
+ : "../../../screenshots/phase4_web_integration_output.txt");
+const demoState = path.resolve(__dirname, "../.manual-demo-state.json");
 fs.writeFileSync(output, "Live HTTP and Oracle integration, " + new Date().toISOString() + "\n");
 function log(s) { console.log(s); fs.appendFileSync(output, s + "\n"); }
+async function pauseForOwner(stage, village) {
+ if (!manualDemo) return;
+ log(`MANUAL DEMO ${stage}: select village ${village} in the separate local browser at ${base}.`);
+ await input.question("Capture the actual browser result, then press Enter to continue; Ctrl+C requests cleanup. ", {signal:demoAbort.signal});
+}
 const jar = new Map();
 let csrf, client, conn, created = false, sup, post, shift, officerA, officerB, assignmentA, assignmentB;
 const tag = "P4WEB_" + Date.now();
 const channel = "DEMO-NOT-A-REAL-NUMBER";
+function persistDemoState(villageId) {
+ if (!manualDemo) return;
+ fs.writeFileSync(demoState, JSON.stringify({tag,clientKey:client,villageId,post,shift,sup}) + "\n", {mode:0o600});
+}
 async function request(url, fields) {
  const response = await fetch(base + url, {
   method: fields ? "POST" : "GET", redirect: "manual",
@@ -103,24 +120,35 @@ async function cleanup() {
   assert.equal((await request("/save-home",{csrf:"invalid",search_level:"VILLAGE",search_key:place.VILLAGE_ID})).response.status,403);
   log("PASS: invalid level and invalid form token rejected without Oracle details");
   await conn.execute("INSERT INTO personnel_source(source_code,source_label,last_success_at) VALUES(:tag,'SYNTHETIC HTTP TEST',SYSTIMESTAMP)",{tag}); created=true;
+  if (manualDemo) {
+   persistDemoState(place.VILLAGE_ID);
+   log(`MANUAL DEMO TAG: ${tag}; emergency cleanup uses node test/cleanup-demo.js`);
+  }
   sup=await insert("INSERT INTO authority_user(login_name,user_role) VALUES(:name,'SUPERVISOR')",{name:tag},"user_id");
+  persistDemoState(place.VILLAGE_ID);
   officerA=await insert("INSERT INTO officer_reference(source_code,external_officer_ref,public_alias,current_village_id,last_event_at,last_synced_at) VALUES(:tag,'WEB-A','SYNTHETIC A',:v,SYSTIMESTAMP-NUMTODSINTERVAL(2,'DAY'),SYSTIMESTAMP)",{tag,v:place.VILLAGE_ID},"officer_id");
   officerB=await insert("INSERT INTO officer_reference(source_code,external_officer_ref,public_alias,current_village_id,last_event_at,last_synced_at) VALUES(:tag,'WEB-B','SYNTHETIC B',:v,SYSTIMESTAMP-NUMTODSINTERVAL(2,'DAY'),SYSTIMESTAMP)",{tag,v:"village-11010103"},"officer_id");
-  post=await insert("INSERT INTO patrol_post(post_label,home_village_id) VALUES('SYNTHETIC DEMO - NOT AN EMERGENCY SERVICE',:v)",{v:place.VILLAGE_ID},"post_id");
+  post=await insert("INSERT INTO patrol_post(post_label,home_village_id) VALUES(:label,:v)",{label:`SYNTHETIC DEMO ${tag} - NOT AN EMERGENCY SERVICE`,v:place.VILLAGE_ID},"post_id");
+  persistDemoState(place.VILLAGE_ID);
   await conn.execute("INSERT INTO post_coverage(post_id,village_id) VALUES(:p,:v)",{p:post,v:place.VILLAGE_ID});
   await conn.execute("INSERT INTO post_coverage(post_id,village_id) VALUES(:p,'village-11010103')",{p:post});
   shift=await insert("INSERT INTO duty_shift(shift_start,shift_end) VALUES(SYSTIMESTAMP-NUMTODSINTERVAL(5,'MINUTE'),SYSTIMESTAMP+NUMTODSINTERVAL(60,'MINUTE'))",{},"shift_id");
+  persistDemoState(place.VILLAGE_ID);
   await conn.execute("INSERT INTO public_duty_contact(post_id,display_label,contact_value,channel_type) VALUES(:p,'SYNTHETIC TEST ONLY',:c,'SERVICE_PHONE')",{p:post,c:channel});
   const gen=await conn.execute("BEGIN pkg_abanyerondo.generate_duty_plan(:s,:made,:missing); END;",{s:shift,made:{dir:db.BIND_OUT,type:db.NUMBER},missing:{dir:db.BIND_OUT,type:db.NUMBER}});
   assert.equal(gen.outBinds.made,1); assignmentA=(await row("SELECT assignment_id FROM duty_assignment WHERE shift_id=:s",{s:shift})).ASSIGNMENT_ID;
   await conn.commit();
   await search("VILLAGE",place.VILLAGE_ID,false,"generated proposal stays hidden in the real website");
+  await pauseForOwner("1 - proposed, contact hidden", place.VILLAGE_NAME);
   await conn.execute("BEGIN pkg_abanyerondo.supervisor_approve(:a,:s); END;",{a:assignmentA,s:sup}); await conn.commit();
   await search("VILLAGE",place.VILLAGE_ID,false,"supervisor-approved duty without attendance stays hidden");
+  await pauseForOwner("2 - approved, no attendance, contact hidden", place.VILLAGE_NAME);
   await conn.execute("BEGIN pkg_abanyerondo.confirm_arrival(:a,:s,'Y'); END;",{a:assignmentA,s:sup}); await conn.commit();
   await search("VILLAGE",place.VILLAGE_ID,false,"attendance without publication approval stays hidden");
+  await pauseForOwner("3 - attended, contact unapproved and hidden", place.VILLAGE_NAME);
   await conn.execute("UPDATE public_duty_contact SET approved_flag='Y',approved_by=:s,approved_at=SYSTIMESTAMP WHERE post_id=:p",{s:sup,p:post}); await conn.commit();
   for(const [level,id] of [["DISTRICT",place.DISTRICT_ID],["SECTOR",place.SECTOR_ID],["CELL",place.CELL_ID],["VILLAGE",place.VILLAGE_ID]]) await search(level,id,true,"verified approved synthetic contact appears for "+level);
+  await pauseForOwner("4 - fully verified synthetic contact visible", place.VILLAGE_NAME);
   const saved=await request("/save-home",{csrf,search_level:"VILLAGE",search_key:place.VILLAGE_ID}); assert.equal(saved.response.status,303);
   await request("/?saved=1");
   await search("VILLAGE","village-11010103",true,"alternate village search works");
@@ -129,6 +157,7 @@ async function cleanup() {
   log("PASS: explicit saved home survives alternate-area and saved-home searches");
   await conn.execute("UPDATE public_duty_contact SET valid_until=SYSTIMESTAMP-NUMTODSINTERVAL(1,'MINUTE') WHERE post_id=:p",{p:post}); await conn.commit();
   await search("VILLAGE",place.VILLAGE_ID,false,"expired duty contact is hidden with honest 112 fallback");
+  await pauseForOwner("5 - approved contact expired and hidden", place.VILLAGE_NAME);
   await conn.execute("UPDATE public_duty_contact SET valid_until=NULL WHERE post_id=:p",{p:post});
   await conn.execute("UPDATE personnel_source SET last_success_at=SYSTIMESTAMP-NUMTODSINTERVAL(1500,'MINUTE') WHERE source_code=:tag",{tag}); await conn.commit();
   await search("VILLAGE",place.VILLAGE_ID,false,"stale upstream feed hides the contact in the real website");
@@ -145,9 +174,10 @@ async function cleanup() {
   log("PASS: invalid source location returns a sanitized 400 response");
  } catch(err) { failure=err; log("FAIL: "+(err.code || err.message)); }
  finally {
-  try { await cleanup(); if(conn&&baseline) {assert.deepEqual(await counts(),baseline); log("PASS: all original geographic row counts unchanged");} }
+  try { await cleanup(); if(manualDemo && created) fs.rmSync(demoState,{force:true}); if(conn&&baseline) {assert.deepEqual(await counts(),baseline); log("PASS: all original geographic row counts unchanged");} }
   catch(err) { failure=failure||err; log("FAIL CLEANUP: "+(err.code||err.message)); }
   if(conn) await conn.close();
+  if(input) input.close();
  }
  if(failure) process.exitCode=1; else log("ALL LIVE HTTP / ORACLE INTEGRATION TESTS PASSED");
 })().catch(err=>{log("FAIL: "+(err.code||err.message));process.exitCode=1;});

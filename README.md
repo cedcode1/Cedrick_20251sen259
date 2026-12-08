@@ -5,7 +5,7 @@
 **Course:** INSY 8311 - Database Development with PL/SQL  
 **Instructor:** Eric Maniraguha  
 **Academic year:** 2026/2027, Semester I  
-**Phase status:** Phase III verified; Phase IV 20-table citizen-first Oracle implementation verified locally; manual browser screenshots pending.
+**Phase status:** Phase III verified; Phase IV Oracle implementation and local HTTP integration verified; remaining citizen-side browser evidence is pending.
 **Web stack:** Node.js, Express, Handlebars; Oracle Database + PL/SQL.
 
 ## Problem
@@ -76,7 +76,7 @@ Oracle confirmed READ WRITE mode, saved OPEN state, actual administrator login a
 
 ## Phase IV – Tables, Data Loading and Validation
 
-**Status: live Oracle and local HTTP integration passed on 8 December 2026; manual browser screenshots pending.** This phase extends Rwanda location normalization into **20 permanent tables**: seven geography/provenance/review tables plus thirteen operational tables for external personnel, hybrid duties, attendance, approved duty contacts, and citizen location search. The original raw JSON is preserved without edits. The source contains 17,409 real location objects; seven same-cell repeated-name groups have distinct IDs and are flagged, not deleted.
+**Status: live Oracle and local HTTP integration passed; remaining citizen-side browser evidence is pending.** This phase extends Rwanda location normalization into **20 permanent tables**: seven geography/provenance/review tables plus thirteen operational tables for external personnel, hybrid duties, attendance, approved duty contacts, and citizen location search. The original raw JSON is preserved without edits. The source contains 17,409 real location objects; seven same-cell repeated-name groups have distinct IDs and are flagged, not deleted.
 
 - [Phase IV execution order and honest verification checklist](database/PHASE4_README.md)
 - [Oracle table/constraint/index/view DDL](database/ddl/)
@@ -98,7 +98,7 @@ The database is not complete unless citizens can locate *verified on-duty* appro
 - [Synthetic self-rollback citizen-search and authority acceptance tests](database/tests/11_citizen_flow_tests.sql)
 - [Complete Phase IV execution order and Oracle verification status](database/PHASE4_README.md)
 
-**Live PDB tests passed for Phase IV.** The Node.js/Express/Handlebars citizen app connected through restricted ABANY_WEB and passed actual HTTP/Oracle tests, including verified positive synthetic results, saved home, fallback and cleanup. Manual browser GUI screenshots remain pending; it does not hardcode available officers.
+**Live PDB tests passed for Phase IV.** The Node.js/Express/Handlebars citizen app connected through restricted ABANY_WEB and passed actual HTTP/Oracle tests, including verified positive synthetic results, saved home, fallback and cleanup. Homepage and 112 fallback screenshots exist; positive-contact, saved-home and post-fix mobile evidence remains owner pending. It does not hardcode available officers.
 
 - [Citizen web app: Node/Express/Handlebars + Oracle](innovation/citizen-web/) · [restricted web database user](database/ddl/10_web_app_role.sql) · [static web CI](.github/workflows/verify-citizen-web.yml)
 
