@@ -25,6 +25,9 @@ DECLARE
  v_fallback CHAR(1);
  v_rows NUMBER;
  v_orig VARCHAR2(100);
+ v_cell_id VARCHAR2(250);
+ v_sector_id VARCHAR2(200);
+ v_district_id VARCHAR2(160);
  v_cursor SYS_REFCURSOR;
  v_now TIMESTAMP WITH TIME ZONE := SYSTIMESTAMP;
  v_test_event VARCHAR2(100) := 'DEMO-SUSPEND-B';
@@ -70,7 +73,7 @@ BEGIN
         SYSTIMESTAMP-NUMTODSINTERVAL(72,'HOUR'),SYSTIMESTAMP)
  RETURNING officer_id INTO v_officer_b;
  INSERT INTO patrol_post(post_label,home_village_id)
- VALUES('DEMO PATROL POST — NOT A REAL SERVICE','village-11010102')
+ VALUES('DEMO PATROL POST - NOT A REAL SERVICE','village-11010102')
  RETURNING post_id INTO v_post;
  INSERT INTO post_coverage(post_id,village_id) VALUES(v_post,'village-11010102');
  INSERT INTO post_coverage(post_id,village_id) VALUES(v_post,'village-11010103');
@@ -95,11 +98,14 @@ BEGIN
  UPDATE public_duty_contact SET approved_flag='Y', approved_by=v_sup,
    approved_at=SYSTIMESTAMP WHERE post_id=v_post;
  lookup('VILLAGE','village-11010102',1);
- lookup('CELL', (SELECT cell_id FROM village WHERE village_id='village-11010103'),1);
- lookup('SECTOR', (SELECT c.sector_id FROM village v JOIN cell c ON c.cell_id=v.cell_id
-                   WHERE v.village_id='village-11010103'),1);
- lookup('DISTRICT', (SELECT s.district_id FROM village v JOIN cell c ON c.cell_id=v.cell_id
- JOIN sector s ON s.sector_id=c.sector_id WHERE v.village_id='village-11010103'),1);
+ SELECT c.cell_id,c.sector_id,s.district_id
+   INTO v_cell_id,v_sector_id,v_district_id
+   FROM village v JOIN cell c ON c.cell_id=v.cell_id
+   JOIN sector s ON s.sector_id=c.sector_id
+   WHERE v.village_id='village-11010103';
+ lookup('CELL',v_cell_id,1);
+ lookup('SECTOR',v_sector_id,1);
+ lookup('DISTRICT',v_district_id,1);
  lookup('VILLAGE','village-11010103',1); -- Different search location.
  SELECT saved_village_id INTO v_orig FROM citizen_location_pref WHERE client_key='PHASE4_DEMO_CLIENT';
  assert_it(v_orig='village-11010102','Searching another village DOES NOT overwrite saved home');
