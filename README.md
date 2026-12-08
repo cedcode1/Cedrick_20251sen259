@@ -54,7 +54,7 @@ This phase uses five **unchanged raw JSON files** from the NISR-derived 2019 Rwa
 - [Unmodified raw files and source notes](data/raw/README.md)
 - [Dataset card: provenance, license, counts and quality findings](data/dataset_card.md)
 - [UNF → 1NF → 2NF → 3NF examples and every field mapping](docs/design/normalization.md)
-- [Logical ERD (PNG)](docs/design/erd.png) · [editable source (DOT)](docs/design/erd.dot)
+- [Original logical ERD (PNG)](docs/design/phase2_logical_erd.png) · [original source (DOT)](docs/design/phase2_logical_erd.dot)
 - [Logical data dictionary (PK, FK, uniqueness and optionality)](docs/design/data_dictionary.md)
 - [Five-minute demonstration guide](docs/design/README.md)
 

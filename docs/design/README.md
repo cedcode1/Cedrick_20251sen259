@@ -5,8 +5,8 @@
 - [Dataset card with source and data-quality counts](../../data/dataset_card.md)
 - [Unchanged original raw JSON sources](../../data/raw/provinces/)
 - [UNF → 1NF → 2NF → 3NF and complete source-field mapping](normalization.md)
-- [Logical ERD, crow's-foot notation](erd.png)
-- [Editable diagram source (Graphviz)](erd.dot)
+- [Original Phase II logical ERD, crow's-foot notation](phase2_logical_erd.png)
+- [Original Phase II diagram source (Graphviz)](phase2_logical_erd.dot)
 - [Logical data dictionary](data_dictionary.md)
 
 ## Summary of the verified source
@@ -21,7 +21,11 @@
 2. Locate `village-11010102` with name `Gihanga` and `nep = GE`.
 3. Follow its enclosing cell `Akabahizi`, sector `Gitega`, district `Nyarugenge`, province `Umujyi wa Kigali`.
 4. Open `normalization.md` and show the first 1NF row with the complete flattened lineage.
-5. Open `erd.png` and show that in 3NF `VILLAGE` stores `cell_id` rather than copying all parent names; follow FK `VILLAGE → CELL → SECTOR → DISTRICT → PROVINCE → SOURCE_SNAPSHOT`.
+5. Open `phase2_logical_erd.png` and show that in 3NF `VILLAGE` stores `cell_id` rather than copying all parent names; follow FK `VILLAGE → CELL → SECTOR → DISTRICT → PROVINCE → SOURCE_SNAPSHOT`.
 6. Show `data_dictionary.md` for PK/FK cardinality and source date. Explain 7 duplicate same-cell village-name groups and why IDs, not names, are the keys.
 
 **Limitation:** These are 2019-era administrative records, not real-time officer or emergency locations. No real officer data was included.
+
+## Preserving the Phase II submission after Phase IV
+
+The exact original Phase II ERD is retained in [phase2_logical_erd.png](phase2_logical_erd.png) and [phase2_logical_erd.dot](phase2_logical_erd.dot). The lecturer's Phase IV deliverable uses [erd.png](erd.png) and the editable [erd.drawio](erd.drawio), which extend the physical design with one data-quality review table. The six original real geography/source tables are unchanged in meaning.
