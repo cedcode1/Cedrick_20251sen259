@@ -25,7 +25,7 @@ EXPECTED = {
 COUNT = dict(province=5, district=30, sector=416, cell=2142, village=14816)
 
 def sha_git_blob(raw: bytes) -> str:
-    return hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\\0" + raw).hexdigest()
+    return hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
