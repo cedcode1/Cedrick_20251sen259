@@ -83,10 +83,8 @@ async function showHome(req, res, extra = {}) {
   const s = session(req);
   try {
     const data = await withConnection(async conn => {
-      const [provinces, home] = await Promise.all([
-        conn.execute("SELECT province_id AS ID, province_name AS NAME FROM cedrick_admin.province ORDER BY province_name"),
-        getHome(conn, s.clientKey)
-      ]);
+      const provinces = await conn.execute("SELECT province_id AS ID, province_name AS NAME FROM cedrick_admin.province ORDER BY province_name");
+      const home = await getHome(conn, s.clientKey);
       return { provinces: provinces.rows, savedHome: home };
     });
     const page = render({ pageTitle: "Find local help", csrf: s.csrf, ...data, ...extra });
