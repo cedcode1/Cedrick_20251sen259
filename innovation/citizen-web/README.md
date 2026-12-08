@@ -8,7 +8,7 @@ A **real Oracle-backed** Node.js + Express + Handlebars citizen search interface
 
 - Search from province through district, sector, cell or village without requiring GPS or an account.
 - Browse the real NISR-derived administrative hierarchy using parameterized SQL and whitelisted queries.
-- Search with `PKG_ABANYERONDO.SEARCH_CONTACTS` and render **only approved, fresh, verified active duty-channel contacts**.
+- Search with `PKG_ABANY_PUBLIC.SEARCH_CONTACTS` and render **only approved, fresh, verified active duty-channel contacts**.
 - Show explicit zero-result state and official emergency fallback **112**.
 - Save home village **only when the citizen clicks Save home**; searching another area never writes the saved preference.
 - Anonymous, pseudonymous cookie session and CSRF token; each search creates an Oracle audit record through the package.
@@ -17,7 +17,7 @@ A **real Oracle-backed** Node.js + Express + Handlebars citizen search interface
 ## Setup (local authorized Oracle environment)
 
 1. Complete all Phase IV geographical and operational SQL scripts in [runbook](../../database/PHASE4_README.md). `PKG_ABANYERONDO` must compile VALID, and synthetic DB tests should pass.
-2. Connect as `CEDRICK_ADMIN` in the project PDB and run `@database/ddl/10_web_app_role.sql` once. It asks for a strong password privately and grants only geography reads and package execution to `ABANY_WEB`.
+2. Connect as `CEDRICK_ADMIN` in the project PDB and run `@database/ddl/10_web_app_role.sql` once. It asks for a strong password privately and grants only geography reads and PUBLIC-facade execution to `ABANY_WEB` (not the internal supervisor package). Run `@database/tests/12_public_role_test.sql` to verify restricted rights.
 3. Install **Node.js 18+**. In this folder run `npm install`.
 4. Copy `.env.example` to `.env`. Enter the local `ABANY_WEB` password, actual PDB listener service, and a random private `SESSION_SECRET` of at least 32 characters. Never commit `.env`.
 5. Run `npm run check` (static JS syntax), then `npm start`.

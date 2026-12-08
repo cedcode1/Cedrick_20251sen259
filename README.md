@@ -101,3 +101,5 @@ The database is not complete unless citizens can locate *verified on-duty* appro
 **No live PDB test is claimed for Phase IV.** A real-Oracle-backed Node.js/Express/Handlebars citizen web scaffold is now present in `innovation/citizen-web/`. It is NOT yet connected to the owner's PDB or manually browser-tested; it does not hardcode available officers.
 
 - [Citizen web app: Node/Express/Handlebars + Oracle](innovation/citizen-web/) · [restricted web database user](database/ddl/10_web_app_role.sql) · [static web CI](.github/workflows/verify-citizen-web.yml)
+
+**Public authorization boundary:** The citizen Express app accesses `PKG_ABANY_PUBLIC` only through a restricted `ABANY_WEB` database user; the internal supervisor/event methods in `PKG_ABANYERONDO` are not granted to the web account. [Facade SQL](database/ddl/11_public_citizen_api.sql) · [permission test](database/tests/12_public_role_test.sql).

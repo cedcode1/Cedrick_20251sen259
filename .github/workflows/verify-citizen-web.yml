@@ -34,11 +34,18 @@ jobs:
           server=Path('innovation/citizen-web/server.js').read_text()
           api=Path('database/ddl/09_operational_api.sql').read_text()
           view=Path('database/ddl/08_operational_views.sql').read_text()
-          for x in ['pkg_abanyerondo.search_contacts','/save-home','/search','SESSION_SECRET','ABANY_DB_USER']:
+          for x in ['pkg_abany_public.search_contacts','/save-home','/search','SESSION_SECRET','ABANY_DB_USER']:
               assert x in server, x
           for x in ['PROCEDURE save_home','PROCEDURE get_home','PROCEDURE search_contacts','PROCEDURE confirm_arrival','PROCEDURE emergency_release','PROCEDURE manual_replacement']:
               assert x in api,x
           for x in ['vw_verified_duty_contacts', "attend.attendance_status='PRESENT'", "a.assignment_status='ACTIVE'", "contact.approved_flag='Y'", "officer.eligibility_status='ACTIVE'"]:
               assert x in view,x
-          print('Citizen-first SQL/web contract checks OK; Oracle execution is separate.')
+          public=Path('database/ddl/11_public_citizen_api.sql').read_text()
+          grant=Path('database/ddl/10_web_app_role.sql').read_text()
+          assert 'GRANT EXECUTE ON pkg_abany_public TO abany_web;' in grant
+          assert 'GRANT EXECUTE ON pkg_abanyerondo TO abany_web;' not in grant
+          assert 'PROCEDURE confirm_arrival' not in public
+          assert 'PROCEDURE apply_personnel_event' not in public
+          assert 'PROCEDURE search_contacts' in public
+          print('Citizen-first SQL/web contract and PUBLIC PRIVILEGE checks OK; Oracle execution is separate.')
           PY

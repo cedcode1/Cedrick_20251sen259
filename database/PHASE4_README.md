@@ -48,9 +48,11 @@ From the repository root, on your authorized Oracle installation:
 17. `@database/tests/08_constraint_tests.sql` and `@database/tests/09_cascade_tests.sql` — original real negative constraint/delete-rule tests using safe rollback.
 18. `@database/tests/11_citizen_flow_tests.sql` — **synthetic, self-rollback** end-to-end Oracle acceptance tests: no attendance => hidden; no public approval => hidden; area search; saved home preserved; fresh external data required; manual replacement requires new check-in; suspension immediately hidden; duplicate event ignored; older transfer does not overwrite new state; audit and fallback.
 19. `@database/tests/10_validation.sql` and `@queries/phase4_queries.sql` — full phase verification on real geography. Add operational constraint/object status verification and genuine screenshot evidence.
-20. After the Oracle package is VALID, run `@database/ddl/10_web_app_role.sql` once to create a least-privileged `ABANY_WEB` login (enter a strong password privately).
-21. In `innovation/citizen-web/`, run `npm install`, `npm run check`, configure untracked `.env` for ABANY_WEB, then `npm start`. Open http://127.0.0.1:3000 and test actual Oracle location searching, saved-home behavior and honest 112 fallback. A real positive result requires an approved synthetic duty fixture; the rollback SQL tests leave no fake contacts.
-22. Only after actual Oracle and browser PASS results, commit genuine spooled text outputs/screenshots showing PDB, user identity and timestamps where possible.
+20. After `PKG_ABANYERONDO` compiles VALID, run `@database/ddl/11_public_citizen_api.sql` to compile a separate definer-rights public-only facade. This facade must NOT expose personnel events or supervisor operations.
+21. Run `@database/ddl/10_web_app_role.sql` once to create restricted `ABANY_WEB` login; grant EXECUTE only on `PKG_ABANY_PUBLIC`, never on the internal package (enter strong password privately).
+22. Run `@database/tests/12_public_role_test.sql` to verify citizen account has no direct supervisor-package or duty/personnel table rights.
+23. In `innovation/citizen-web/`, run `npm install`, `npm run check`, configure untracked `.env` for ABANY_WEB, then `npm start`. Open http://127.0.0.1:3000 and test actual Oracle location searching, saved-home behavior and honest 112 fallback. A real positive result requires an approved synthetic duty fixture; the rollback SQL tests leave no fake contacts.
+24. Only after actual Oracle and browser PASS results, commit genuine spooled text outputs/screenshots showing PDB, user identity and timestamps where possible.
 
 ## Grading and safety checks
 
@@ -59,7 +61,7 @@ From the repository root, on your authorized Oracle installation:
 - Mandatory presence of PK, FK, NN, UQ, CK, DEFAULT, all constraints ENABLED/VALIDATED. Three Oracle referential-action tests and a genuine plan comparison are required.
 - Public results MUST satisfy: current authorized officer, approved assignment, confirmed attendance, active shift, post coverage for selected area, public contact approval and freshness. Never equate *scheduled* with *available*.
 - The external system alone decides dismissals, suspensions or transfers; ABANYERONDO imports and enforces those decisions but does not create them.
-- **The database procedure checks role records, but production authorization also requires a genuinely authenticated supervisor session and restricted SQL privileges.** Do not expose DBA account credentials to a citizen web backend.
+- **The internal database procedure checks authority records, but production supervisor authorization also requires a genuinely authenticated supervisor session. The citizen web account is limited to a PUBLIC-only wrapper package and geography reads.** Do not expose DBA account credentials to a citizen web backend.
 - For public emergencies, absence of verified local contacts is not proof of zero available responders. Show a clear "no verified contacts" message and official number **112**.
 
 ## Honest status

@@ -35,3 +35,5 @@ See [Phase IV execution guide](../database/PHASE4_README.md). Do not mark comple
 - [ ] Real browser evidence of selected-area search, explicit saved home and honest emergency fallback.
 
 Never claim these as PASS based on GitHub SQL files or simulated console text.
+
+- [ ] `PKG_ABANY_PUBLIC` compiles VALID; `12_public_role_test.sql` demonstrates `ABANY_WEB` cannot execute the internal supervisor/official-event package or directly query operational/personnel records.

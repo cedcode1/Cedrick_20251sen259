@@ -68,4 +68,4 @@ execution and should never be claimed as verified from GitHub presence alone.
 **Project governance:** if a future phase only models the authority side, it is
 INCOMPLETE regardless of how strong its SQL, diagrams or screenshots appear.
 
-**Citizen website source path:** `innovation/citizen-web/` (Node.js + Express + Handlebars), which calls the stored Oracle lookup package as a restricted `ABANY_WEB` account. It has NOT yet passed real local Oracle/browser execution; source presence and CI syntax tests are not feature PASS.
+**Citizen website source path:** `innovation/citizen-web/` (Node.js + Express + Handlebars), which calls only the `PKG_ABANY_PUBLIC` citizen facade as restricted `ABANY_WEB`. Never grant the citizen account EXECUTE on internal `PKG_ABANYERONDO` supervisor/event routines. It has NOT yet passed real local Oracle/browser execution; source presence and CI syntax tests are not feature PASS.
