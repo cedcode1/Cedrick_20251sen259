@@ -59,3 +59,15 @@ This phase uses five **unchanged raw JSON files** from the NISR-derived 2019 Rwa
 - [Five-minute demonstration guide](docs/design/README.md)
 
 The dataset has seven repeated village-name groups within the same cell; **no raw file was modified or deduplicated**. Its 2019 source date is a limitation for current real-world operations.
+
+## Phase III – Database (PDB) Creation
+
+**Status: SQL setup scripts prepared; owner execution and genuine screenshots still pending.** The target PDB is `mon_20251sen259_peace_abany_db`, admin `peace_admin`, and requested HTTPS port is 5559. Run the numbered SQL scripts on your authorized Oracle CDB; do not treat script upload as proof that Oracle executed them.
+
+- [Phase III instructions, assumptions and manual screenshot checklist](database/setup/README.md)
+- [01 - Create/open/save PDB](database/setup/01_create_pdb.sql)
+- [02 - Grant PDB DBA role and configure EM Express](database/setup/02_create_user.sql)
+- [03 - Create and configure tablespaces](database/setup/03_tablespaces.sql)
+- [04 - Check CDB ARCHIVELOG mode / local-only steps](database/setup/04_archive_log.sql)
+- [05 - Verify and spool real SQL output](database/setup/05_verify.sql)
+- [Screenshots folder - evidence pending](screenshots/README.md)
