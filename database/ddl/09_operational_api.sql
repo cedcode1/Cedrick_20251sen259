@@ -10,6 +10,7 @@ WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 
 CREATE OR REPLACE PACKAGE pkg_abanyerondo AS
  PROCEDURE save_home(p_client_key IN VARCHAR2, p_village_id IN VARCHAR2);
+ PROCEDURE get_home(p_client_key IN VARCHAR2, p_village_id OUT VARCHAR2);
  PROCEDURE auto_assign(p_shift_id IN NUMBER, p_officer_id IN NUMBER,
                        p_post_id IN NUMBER, p_assignment_id OUT NUMBER);
  PROCEDURE supervisor_approve(p_assignment_id IN NUMBER, p_supervisor_id IN NUMBER);
@@ -114,6 +115,13 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
    WHEN MATCHED THEN UPDATE SET saved_village_id=p_village_id,updated_at=SYSTIMESTAMP
    WHEN NOT MATCHED THEN INSERT(client_key,saved_village_id)
                       VALUES(p_client_key,p_village_id);
+ END;
+
+ PROCEDURE get_home(p_client_key IN VARCHAR2,p_village_id OUT VARCHAR2) IS
+ BEGIN
+   SELECT saved_village_id INTO p_village_id FROM citizen_location_pref
+    WHERE client_key=p_client_key;
+ EXCEPTION WHEN NO_DATA_FOUND THEN p_village_id:=NULL;
  END;
 
  PROCEDURE auto_assign(p_shift_id IN NUMBER,p_officer_id IN NUMBER,
