@@ -1,73 +1,18 @@
-digraph ABANYERONDO_PhaseII {
-  graph [rankdir=TB, bgcolor="white", pad="0.35", nodesep="0.44", ranksep="0.85",
-         splines=polyline, fontname="DejaVu Sans", label="ABANYERONDO  |  Phase II logical ERD\nReal Rwanda administrative locations (2019 source snapshot)", labelloc=t, fontsize=19, fontcolor="#183153"];
-  node [shape=plain, fontname="DejaVu Sans", fontsize=11];
-  edge [color="#47749a", penwidth=1.8, arrowsize=1.05, dir=both, arrowtail=tee, arrowhead=crow, fontsize=10, fontcolor="#375977"];
-
-  SOURCE_SNAPSHOT [label=<
-    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#6088ab">
-      <TR><TD BGCOLOR="#173957"><FONT COLOR="white"><B>SOURCE_SNAPSHOT</B></FONT></TD></TR>
-      <TR><TD ALIGN="LEFT">PK  snapshot_id</TD></TR>
-      <TR><TD ALIGN="LEFT">country, source_title</TD></TR>
-      <TR><TD ALIGN="LEFT">source_date, dataset_version</TD></TR>
-      <TR><TD ALIGN="LEFT">source_version, license</TD></TR>
-      <TR><TD ALIGN="LEFT">code_standard, original_filename</TD></TR>
-      <TR><TD ALIGN="LEFT">source_url, original_git_sha</TD></TR>
-    </TABLE>
-  >];
-
-  PROVINCE [label=<
-    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#6088ab">
-      <TR><TD BGCOLOR="#21577a"><FONT COLOR="white"><B>PROVINCE</B></FONT></TD></TR>
-      <TR><TD ALIGN="LEFT">PK  province_id</TD></TR>
-      <TR><TD ALIGN="LEFT">province_name</TD></TR>
-      <TR><TD ALIGN="LEFT">FK  snapshot_id</TD></TR>
-    </TABLE>
-  >];
-
-  DISTRICT [label=<
-    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#6088ab">
-      <TR><TD BGCOLOR="#21577a"><FONT COLOR="white"><B>DISTRICT</B></FONT></TD></TR>
-      <TR><TD ALIGN="LEFT">PK  district_id</TD></TR>
-      <TR><TD ALIGN="LEFT">district_name</TD></TR>
-      <TR><TD ALIGN="LEFT">FK  province_id</TD></TR>
-    </TABLE>
-  >];
-
-  SECTOR [label=<
-    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#6088ab">
-      <TR><TD BGCOLOR="#21577a"><FONT COLOR="white"><B>SECTOR</B></FONT></TD></TR>
-      <TR><TD ALIGN="LEFT">PK  sector_id</TD></TR>
-      <TR><TD ALIGN="LEFT">sector_name</TD></TR>
-      <TR><TD ALIGN="LEFT">FK  district_id</TD></TR>
-    </TABLE>
-  >];
-
-  CELL [label=<
-    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#6088ab">
-      <TR><TD BGCOLOR="#21577a"><FONT COLOR="white"><B>CELL</B></FONT></TD></TR>
-      <TR><TD ALIGN="LEFT">PK  cell_id</TD></TR>
-      <TR><TD ALIGN="LEFT">cell_name</TD></TR>
-      <TR><TD ALIGN="LEFT">FK  sector_id</TD></TR>
-    </TABLE>
-  >];
-
-  VILLAGE [label=<
-    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#6088ab">
-      <TR><TD BGCOLOR="#21577a"><FONT COLOR="white"><B>VILLAGE</B></FONT></TD></TR>
-      <TR><TD ALIGN="LEFT">PK  village_id</TD></TR>
-      <TR><TD ALIGN="LEFT">village_name</TD></TR>
-      <TR><TD ALIGN="LEFT">source_nep</TD></TR>
-      <TR><TD ALIGN="LEFT">FK  cell_id</TD></TR>
-    </TABLE>
-  >];
-
-  SOURCE_SNAPSHOT -> PROVINCE [xlabel="1 : 0..*"];
-  PROVINCE -> DISTRICT [xlabel="1 : 0..*"];
-  DISTRICT -> SECTOR [xlabel="1 : 0..*"];
-  SECTOR -> CELL [xlabel="1 : 0..*"];
-  CELL -> VILLAGE [xlabel="1 : 0..*"];
-
-  NOTE [shape=note, fontcolor="#576b81", color="#b6c7d4", label="Only relationships backed by real raw geography.\nPersonnel, patrol duty and citizen records are separate future app data.\nCrow foot = many; tee = exactly one. Child FK is required."];
-  VILLAGE -> NOTE [style=invis];
+digraph PhaseIV {
+ graph [rankdir=TB, bgcolor="white", pad="0.3", nodesep="0.65", ranksep="1", splines=polyline, fontname="DejaVu Sans", labelloc=t, fontsize=19, label="ABANYERONDO | Phase IV Oracle 21c Physical ERD (seven permanent tables)"];
+ node [shape=plain, fontname="DejaVu Sans", fontsize=10]; edge [color="#467799", penwidth=1.8, dir=both, fontname="DejaVu Sans", fontsize=10];
+SOURCE_SNAPSHOT [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#67869d"><TR><TD BGCOLOR="#264760"><FONT COLOR="white"><B>SOURCE_SNAPSHOT</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK  snapshot_id VARCHAR2(40)</TD></TR><TR><TD ALIGN="LEFT">country VARCHAR2(40) CK (Rwanda)</TD></TR><TR><TD ALIGN="LEFT">source_title VARCHAR2(400), source_date DATE</TD></TR><TR><TD ALIGN="LEFT">source_version VARCHAR2(30), dataset_version VARCHAR2(30)</TD></TR><TR><TD ALIGN="LEFT">license VARCHAR2(60), code_standard VARCHAR2(400)</TD></TR><TR><TD ALIGN="LEFT">original_filename VARCHAR2(100) UQ</TD></TR><TR><TD ALIGN="LEFT">source_url VARCHAR2(500) UQ</TD></TR><TR><TD ALIGN="LEFT">original_git_sha VARCHAR2(40) UQ</TD></TR></TABLE>>];
+PROVINCE [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#67869d"><TR><TD BGCOLOR="#2f6683"><FONT COLOR="white"><B>PROVINCE</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK  province_id VARCHAR2(120)</TD></TR><TR><TD ALIGN="LEFT">province_name VARCHAR2(120)</TD></TR><TR><TD ALIGN="LEFT">FK  snapshot_id VARCHAR2(40) NN</TD></TR></TABLE>>];
+DISTRICT [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#67869d"><TR><TD BGCOLOR="#2f6683"><FONT COLOR="white"><B>DISTRICT</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK  district_id VARCHAR2(160)</TD></TR><TR><TD ALIGN="LEFT">district_name VARCHAR2(120)</TD></TR><TR><TD ALIGN="LEFT">FK  province_id VARCHAR2(120) NN</TD></TR></TABLE>>];
+SECTOR [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#67869d"><TR><TD BGCOLOR="#2f6683"><FONT COLOR="white"><B>SECTOR</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK  sector_id VARCHAR2(200)</TD></TR><TR><TD ALIGN="LEFT">sector_name VARCHAR2(120)</TD></TR><TR><TD ALIGN="LEFT">FK  district_id VARCHAR2(160) NN</TD></TR></TABLE>>];
+CELL [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#67869d"><TR><TD BGCOLOR="#2f6683"><FONT COLOR="white"><B>CELL</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK  cell_id VARCHAR2(250)</TD></TR><TR><TD ALIGN="LEFT">cell_name VARCHAR2(120)</TD></TR><TR><TD ALIGN="LEFT">FK  sector_id VARCHAR2(200) NN</TD></TR></TABLE>>];
+VILLAGE [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#67869d"><TR><TD BGCOLOR="#2f6683"><FONT COLOR="white"><B>VILLAGE</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK  village_id VARCHAR2(100)</TD></TR><TR><TD ALIGN="LEFT">village_name VARCHAR2(200) (not UQ)</TD></TR><TR><TD ALIGN="LEFT">source_nep VARCHAR2(30) CK</TD></TR><TR><TD ALIGN="LEFT">FK  cell_id VARCHAR2(250) NN</TD></TR></TABLE>>];
+VILLAGE_REVIEW [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="6" COLOR="#67869d"><TR><TD BGCOLOR="#515f7d"><FONT COLOR="white"><B>VILLAGE_REVIEW</B></FONT></TD></TR><TR><TD ALIGN="LEFT">PK  review_id NUMBER(12) DEFAULT sequence</TD></TR><TR><TD ALIGN="LEFT">FK  village_id VARCHAR2(100) NN</TD></TR><TR><TD ALIGN="LEFT">FK  snapshot_id VARCHAR2(40) NULLABLE</TD></TR><TR><TD ALIGN="LEFT">review_reason VARCHAR2(30) CK</TD></TR><TR><TD ALIGN="LEFT">review_status VARCHAR2(20) CK DEFAULT OPEN</TD></TR><TR><TD ALIGN="LEFT">review_note VARCHAR2(500) NN</TD></TR><TR><TD ALIGN="LEFT">created_at TIMESTAMP DEFAULT SYSTIMESTAMP</TD></TR><TR><TD ALIGN="LEFT">UQ  (village_id, review_reason)</TD></TR></TABLE>>];
+SOURCE_SNAPSHOT -> PROVINCE [label="NO ACTION", taillabel="1",headlabel="0..*", arrowtail=tee,arrowhead=odotcrow];
+PROVINCE -> DISTRICT [label="NO ACTION", taillabel="1",headlabel="0..*", arrowtail=tee,arrowhead=odotcrow];
+DISTRICT -> SECTOR [label="NO ACTION", taillabel="1",headlabel="0..*", arrowtail=tee,arrowhead=odotcrow];
+SECTOR -> CELL [label="NO ACTION", taillabel="1",headlabel="0..*", arrowtail=tee,arrowhead=odotcrow];
+CELL -> VILLAGE [label="NO ACTION", taillabel="1",headlabel="0..*", arrowtail=tee,arrowhead=odotcrow];
+VILLAGE -> VILLAGE_REVIEW [label="CASCADE", taillabel="1",headlabel="0..*", arrowtail=tee,arrowhead=odotcrow];
+SOURCE_SNAPSHOT -> VILLAGE_REVIEW [label="SET NULL", taillabel="0..1",headlabel="0..*", arrowtail=odot,arrowhead=odotcrow];
 }

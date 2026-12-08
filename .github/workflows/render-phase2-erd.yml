@@ -1,4 +1,4 @@
-name: Render Phase II ERD PNG
+name: Render Phase IV physical ERD PNG
 on:
   push:
     paths:
@@ -14,7 +14,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: true
-      - name: Render crow-foot ERD
+      - name: Render physical crow-foot ERD
         run: |
           command -v dot || (sudo apt-get update -qq && sudo apt-get install -y graphviz)
           dot -Tpng -Gdpi=140 docs/design/erd.dot -o docs/design/erd.png
@@ -25,6 +25,6 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/design/erd.png
           if ! git diff --cached --quiet; then
-            git commit -m "Render Phase II logical ERD PNG"
+            git commit -m "Render Phase IV physical crow-foot ERD PNG"
             git push
           fi

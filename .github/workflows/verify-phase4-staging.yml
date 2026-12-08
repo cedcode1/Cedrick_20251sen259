@@ -1,0 +1,33 @@
+name: Verify Phase IV source-to-staging transformation
+on:
+  push:
+    paths:
+      - 'scripts/phase4_prepare_staging.py'
+      - 'data/raw/**'
+      - '.github/workflows/verify-phase4-staging.yml'
+  workflow_dispatch:
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build CSV from byte-exact raw JSON and verify counts
+        run: |
+          python3 scripts/phase4_prepare_staging.py
+          python3 - <<'PY'
+          import csv
+          from pathlib import Path
+          for path, expected in [('data/staging/phase4_units.csv',17409),('data/staging/phase4_sources.csv',5)]:
+              with Path(path).open(encoding='utf-8',newline='') as fh:
+                  rows=sum(1 for _ in csv.DictReader(fh))
+              assert rows == expected, (path,rows,expected)
+              print(path,rows)
+          PY
+      - name: Upload derived staging CSVs (not original files)
+        uses: actions/upload-artifact@v4
+        with:
+          name: phase4-derived-staging-csv
+          path: |
+            data/staging/phase4_units.csv
+            data/staging/phase4_sources.csv
+          retention-days: 7

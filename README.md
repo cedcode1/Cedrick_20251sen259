@@ -73,3 +73,16 @@ Oracle confirmed READ WRITE mode, saved OPEN state, actual administrator login a
 - [EM Express login evidence](screenshots/06_em_express.png)
 
 **Lecturer PDF reviewed:** the naming, configuration and GUI requirements are supported by actual evidence, including the EM Express tablespaces page. The replacement archive screenshot includes PDB identity as page 2 requires. Publication to main was explicitly approved and verified: [evidence commit](https://github.com/cedcode1/Cedrick_20251sen259/commit/ede974ccb81689474cea345cf90bd76c99e6c864). All Phase III audit items PASS. The new read-only archive check includes both PDB identity and CDB archive mode. No password is stored in the prepared scripts or evidence.
+
+## Phase IV – Tables, Data Loading and Validation
+
+**Status: source-backed physical Oracle SQL scripts prepared in GitHub; real Oracle execution and screenshots pending.** This phase extends the five-level Rwanda location normalization into seven physical Oracle tables (six provenance/geography tables plus a generated village-name review table). The original raw JSON is preserved without edits. The source contains 17,409 real location objects; seven same-cell repeated-name groups have distinct IDs and are flagged, not deleted.
+
+- [Phase IV execution order and honest verification checklist](database/PHASE4_README.md)
+- [Oracle table/constraint/index/view DDL](database/ddl/)
+- [All-text SQL*Loader staging, cleaning and parent-first load](database/dml/)
+- [PK/FK/NN/UQ/CK, CASCADE/SET NULL/NO ACTION and validation tests](database/tests/)
+- [Join, GROUP BY, subquery and view examples](queries/phase4_queries.sql)
+- [Expanded physical data dictionary and FK decisions](docs/design/data_dictionary.md)
+- [Phase IV physical ERD](docs/design/erd.png) · [editable diagrams.net source](docs/design/erd.drawio)
+- [Owner's real screenshot checklist](screenshots/PHASE4_EVIDENCE_CHECKLIST.md)
