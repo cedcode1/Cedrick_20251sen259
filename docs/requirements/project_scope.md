@@ -69,3 +69,5 @@ execution and should never be claimed as verified from GitHub presence alone.
 INCOMPLETE regardless of how strong its SQL, diagrams or screenshots appear.
 
 **Citizen website source path:** `innovation/citizen-web/` (Node.js + Express + Handlebars), which calls only the `PKG_ABANY_PUBLIC` citizen facade as restricted `ABANY_WEB`. Never grant the citizen account EXECUTE on internal `PKG_ABANYERONDO` supervisor/event routines. It has NOT yet passed real local Oracle/browser execution; source presence and CI syntax tests are not feature PASS.
+
+**Automatic duty plan acceptance:** `PKG_ABANYERONDO.GENERATE_DUTY_PLAN` must propose one eligible/nonoverlapping officer per covered active post in a DRAFT shift and report uncovered posts. This is a prototype scheduling baseline; duty rest/fairness policies are future decisions. A PROPOSED assignment must never appear in citizen search without supervisor approval and PRESENT attendance.

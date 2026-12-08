@@ -30,3 +30,5 @@ A **real Oracle-backed** Node.js + Express + Handlebars citizen search interface
 - Use separate least-privilege database roles, transport TLS, session controls, request throttling, production session storage, accessible UX, authorization audits and a genuine upstream feed before any real-world use.
 - The local citizen frontend does NOT implement the external personnel system, supervisor administrative UI, or real public official phone directory. Those must not be claimed complete.
 - The project must ultimately pass both sides: authority can prepare approved current duty; citizen can find verified results from saved or alternate area.
+
+**Automatic scheduling is internal:** the website intentionally exposes no scheduling or supervisor endpoints. The Oracle internal package now implements `GENERATE_DUTY_PLAN`, which proposes eligible assignments. The citizen account can execute only the public search/saved-home facade, not this procedure.

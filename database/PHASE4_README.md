@@ -44,7 +44,7 @@ From the repository root, on your authorized Oracle installation:
 13. `@database/ddl/06_operational_constraints.sql` — 13 more PKs; named UQ, FK, CK and NN constraints.
 14. `@database/ddl/07_operational_indexes.sql` — all remaining FK/search path indexes in ABANY_IDX.
 15. `@database/ddl/08_operational_views.sql` — gated citizen-visible duty contact view, internal supervisor scheduling view and coverage summary.
-16. `@database/ddl/09_operational_api.sql` — package for automatic assignment, supervisor approval, actual attendance, emergency release/replacement, authoritative external status events, explicit saved-home update and safe citizen lookup.
+16. `@database/ddl/09_operational_api.sql` — package with actual automatic shift-plan proposal generator (one eligible officer per covered post), supervisor approval, actual attendance, emergency release/replacement, authoritative external status events, explicit saved-home update and safe citizen lookup.
 17. `@database/tests/08_constraint_tests.sql` and `@database/tests/09_cascade_tests.sql` — original real negative constraint/delete-rule tests using safe rollback.
 18. `@database/tests/11_citizen_flow_tests.sql` — **synthetic, self-rollback** end-to-end Oracle acceptance tests: no attendance => hidden; no public approval => hidden; area search; saved home preserved; fresh external data required; manual replacement requires new check-in; suspension immediately hidden; duplicate event ignored; older transfer does not overwrite new state; audit and fallback.
 19. `@database/tests/10_validation.sql` and `@queries/phase4_queries.sql` — full phase verification on real geography. Add operational constraint/object status verification and genuine screenshot evidence.
@@ -67,3 +67,5 @@ From the repository root, on your authorized Oracle installation:
 ## Honest status
 
 **Schema + package + synthetic tests prepared in GitHub. Oracle compilation and execution NOT YET VERIFIED. Node.js/Express/Handlebars citizen UI SOURCE prepared but NOT YET RUN or manually tested. Real screenshots and query output PENDING.** Do not label Phase IV complete before these checks.
+
+**Automatic assignment detail:** call `PKG_ABANYERONDO.GENERATE_DUTY_PLAN(shift_id, created_count, uncovered_posts)` on a DRAFT shift; it makes PROPOSED assignments only, chosen from eligible officers in the post's authorized sector without overlapping another shift. Supervisor approval and independently confirmed attendance are still mandatory before the public can see approved duty contacts. This is a demonstrable baseline algorithm, not a final fair-roster/maximum-staff optimization policy.

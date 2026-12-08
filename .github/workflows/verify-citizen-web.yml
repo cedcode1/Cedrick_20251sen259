@@ -3,6 +3,8 @@ on:
   push:
     paths:
       - 'innovation/citizen-web/**'
+      - 'database/ddl/**'
+      - 'database/tests/11_citizen_flow_tests.sql'
       - '.github/workflows/verify-citizen-web.yml'
   workflow_dispatch:
 jobs:
@@ -36,7 +38,7 @@ jobs:
           view=Path('database/ddl/08_operational_views.sql').read_text()
           for x in ['pkg_abany_public.search_contacts','/save-home','/search','SESSION_SECRET','ABANY_DB_USER']:
               assert x in server, x
-          for x in ['PROCEDURE save_home','PROCEDURE get_home','PROCEDURE search_contacts','PROCEDURE confirm_arrival','PROCEDURE emergency_release','PROCEDURE manual_replacement']:
+          for x in ['PROCEDURE save_home','PROCEDURE get_home','PROCEDURE search_contacts','PROCEDURE confirm_arrival','PROCEDURE emergency_release','PROCEDURE manual_replacement','PROCEDURE generate_duty_plan']:
               assert x in api,x
           for x in ['vw_verified_duty_contacts', "attend.attendance_status='PRESENT'", "a.assignment_status='ACTIVE'", "contact.approved_flag='Y'", "officer.eligibility_status='ACTIVE'"]:
               assert x in view,x
