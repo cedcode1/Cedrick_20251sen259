@@ -24,3 +24,46 @@ To show a contact: officer eligible AND currently assigned to the requested area
 - A full day of silent upstream feed generates a freshness warning, not false confidence.
 - No verified contacts -> fallback official emergency number and clear messaging.
 - Citizen can select a different district/sector manually without precise GPS permission.
+
+## PERMANENT NON-NEGOTIABLE: CITIZEN-FIRST END-TO-END COVERAGE
+
+This rule was explicitly reinforced by the project owner after Phase IV initially
+modeled **only geographic data**. **Do not repeat that mistake.**
+
+Every subsequent architecture, database, API, frontend, test, diagram, prompt, and
+phase submission MUST trace **both** the authority-side preparation of verifiable
+current-duty data **and** the citizen-side retrieval of the right approved contact.
+
+**Required citizen journey:**
+1. Citizen opens Node.js/Express + Handlebars website (no login or GPS required for search).
+2. Citizen chooses saved home location OR another district/sector/cell/village.
+3. The selected different location must NOT overwrite saved home preference.
+4. System maps selected area to explicitly configured patrol-post coverage.
+5. Oracle enforces source-eligible officer, correct authorized administrative area,
+   currently active shift, approved duty assignment, supervisor-confirmed arrival,
+   fresh authenticated upstream information and approved/unexpired public contact.
+6. Only verified duty contacts may be displayed (never personal/unapproved numbers).
+7. No verified match → honest "no verified contacts" and official emergency 112 fallback.
+8. Search attempts and result counts are recorded without requiring real citizen identity.
+
+**Authority-side requirements:** external personnel management controls hiring,
+dismissal, suspension, transfer and official village; our system controls automatic
+shift generation, hybrid authorized overrides, patrol posts, actual attendance and
+availability indexing. Emergency release must remove results immediately, propose
+replacement, and require its attendance confirmation anew.
+
+**Acceptance tests required in every future phase:** schedule without check-in hidden;
+unapproved contact hidden; stale feed hidden; emergency release hidden; replacement
+hidden until supervisor confirms attendance; official suspension hidden immediately;
+idempotent duplicate external event; out-of-order transfer cannot override newer state;
+search alternate area preserves saved home; anonymous no-result search returns fallback.
+Use SYNTHETIC officers, shifts and duty contacts, never real officers or personal phones.
+
+**Phase IV implementation paths:** `database/ddl/05_operational_tables.sql`,
+`06_operational_constraints.sql`, `07_operational_indexes.sql`,
+`08_operational_views.sql`, `09_operational_api.sql`, and
+`database/tests/11_citizen_flow_tests.sql`. These scripts require real Oracle
+execution and should never be claimed as verified from GitHub presence alone.
+
+**Project governance:** if a future phase only models the authority side, it is
+INCOMPLETE regardless of how strong its SQL, diagrams or screenshots appear.

@@ -5,7 +5,7 @@
 **Course:** INSY 8311 - Database Development with PL/SQL  
 **Instructor:** Eric Maniraguha  
 **Academic year:** 2026/2027, Semester I  
-**Phase:** 0 - Research, data source and project proposal
+**Phase status:** Phase III verified; Phase IV 20-table citizen-first Oracle implementation prepared (live execution pending).
 **Web stack:** Node.js, Express, Handlebars; Oracle Database + PL/SQL.
 
 ## Problem
@@ -76,7 +76,7 @@ Oracle confirmed READ WRITE mode, saved OPEN state, actual administrator login a
 
 ## Phase IV – Tables, Data Loading and Validation
 
-**Status: source-backed physical Oracle SQL scripts prepared in GitHub; real Oracle execution and screenshots pending.** This phase extends the five-level Rwanda location normalization into seven physical Oracle tables (six provenance/geography tables plus a generated village-name review table). The original raw JSON is preserved without edits. The source contains 17,409 real location objects; seven same-cell repeated-name groups have distinct IDs and are flagged, not deleted.
+**Status: complete citizen-first physical SQL design prepared in GitHub; real Oracle execution and screenshots pending.** This phase extends Rwanda location normalization into **20 permanent tables**: seven geography/provenance/review tables plus thirteen operational tables for external personnel, hybrid duties, attendance, approved duty contacts, and citizen location search. The original raw JSON is preserved without edits. The source contains 17,409 real location objects; seven same-cell repeated-name groups have distinct IDs and are flagged, not deleted.
 
 - [Phase IV execution order and honest verification checklist](database/PHASE4_README.md)
 - [Oracle table/constraint/index/view DDL](database/ddl/)
@@ -86,3 +86,16 @@ Oracle confirmed READ WRITE mode, saved OPEN state, actual administrator login a
 - [Expanded physical data dictionary and FK decisions](docs/design/data_dictionary.md)
 - [Phase IV physical ERD](docs/design/erd.png) · [editable diagrams.net source](docs/design/erd.drawio)
 - [Owner's real screenshot checklist](screenshots/PHASE4_EVIDENCE_CHECKLIST.md)
+
+### Critical citizen-facing coverage (Phase IV correction)
+
+The database is not complete unless citizens can locate *verified on-duty* approved contacts for selected village/cell/sector/district, while authorities separately handle automatic scheduling, manual emergency reassignment and attendance checks. The initial seven-table geography-only Phase IV draft did not meet that purpose; it has now been expanded with 13 operational tables and an Oracle citizen lookup package.
+
+- [Permanent citizen-first project rules](docs/requirements/project_scope.md#permanent-non-negotiable-citizen-first-end-to-end-coverage)
+- [Updated complete 20-table physical ERD](docs/design/erd.png) · [editable draw.io](docs/design/erd.drawio)
+- [All operational table definitions, checks, and indexes](database/ddl/)
+- [Verified-duty public contact view](database/ddl/08_operational_views.sql) and [hybrid scheduling / search API](database/ddl/09_operational_api.sql)
+- [Synthetic self-rollback citizen-search and authority acceptance tests](database/tests/11_citizen_flow_tests.sql)
+- [Complete Phase IV execution order and Oracle verification status](database/PHASE4_README.md)
+
+**No live PDB test is claimed for Phase IV.** The actual Node.js/Express/Handlebars citizen-facing web interface is a later implementation task, not included in these Oracle-only scripts.

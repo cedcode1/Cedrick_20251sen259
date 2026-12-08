@@ -1,67 +1,65 @@
-# Phase IV - Oracle physical implementation
+# Phase IV - COMPLETE ABANYERONDO schema: citizen + authority
 
-**Current status: PREPARED IN GITHUB, NOT EXECUTED ON YOUR ORACLE PDB.** Do not mark this phase complete until SQL*Loader, Oracle DDL/DML tests, actual plan comparison, and genuine screenshots are verified.
+**Status: CODE PREPARED, NOT ORACLE EXECUTED OR SCREENSHOT VERIFIED.** This is an expanded, citizen-first replacement for the original geography-only implementation outline. Do not claim live database setup, integration tests, or a working public web interface based on committed SQL alone.
 
-## Environment and source
+## Existing environment / nonnegotiable scope
 
-- Student: IRAKOZE PEACE CEDRICK | 20251SEN259 | Monday Group I.
-- Existing local Oracle 21c PDB from Phase III: `MON_20251SEN259_CEDRICK_AB_DB`.
-- Connect as `CEDRICK_ADMIN`, not CDB root; password entered privately.
-- Tablespace names: `ABANY_DATA` for data, `ABANY_IDX` for all PK/UQ/FK/search indexes.
-- Five original untouched JSON files are in `data/raw/provinces/` and are verified by exact Git blob hashes.
-- Phase II geographic totals: 5 provinces, 30 districts, 416 sectors, 2,142 cells, 14,816 villages (**17,409** real location records).
-- The **seventh physical table** `VILLAGE_REVIEW` captures flags for 7 same-cell repeated-name groups = 14 distinct source IDs. It demonstrates CASCADE/SET NULL without destructive deletes to real geography.
-- The seven target tables are 3NF; two all-text staging tables are pipeline-only.
+- Student: IRAKOZE PEACE CEDRICK · 20251SEN259 · Monday Group I.
+- Oracle 21c PDB: `MON_20251SEN259_CEDRICK_AB_DB`; local owner account `CEDRICK_ADMIN`.
+- Tablespaces: `ABANY_DATA` for permanent data, `ABANY_IDX` for constraint/search indexes. Preserve completed Phase III; do not recreate PDB or change ARCHIVELOG.
+- Keep all five unchanged 2019-source JSON files (5 provinces, 30 districts, 416 sectors, 2,142 cells, 14,816 villages = 17,409 real geography records).
+- The physical core contains **20 permanent tables**: **7 geography/provenance/review tables** and **13 citizen/operational tables**; 2 all-text staging tables are separate load infrastructure.
+- Every officer, supervisor, patrol assignment and duty contact used for a demonstration must be **synthetic**; do not invent real public Abanyerondo numbers.
+- [Permanent citizen-first design rule](../docs/requirements/project_scope.md#permanent-non-negotiable-citizen-first-end-to-end-coverage) applies to every later phase.
 
-## Run order - IMPORTANT
+## Functional workflows modeled in Phase IV
 
-**Do not recreate the PDB, tablespaces or old Phase III objects. Do not rerun one-time CREATE statements after they succeed.**
+**Authorities:** external personnel system supplies authoritative officers, areas and official status updates; this application creates shifts and posts, automatically proposes assignments, permits authorized supervisor overrides and emergency replacement, confirms attendance, and audits actions.
 
-1. From the **local repository root** run `python scripts/phase4_prepare_staging.py`. Requires Python 3.9+; generates `data/staging/phase4_sources.csv` (5 roots) and `data/staging/phase4_units.csv` (17,409 nested units), leaving the original JSON unchanged. The program aborts if any upstream Git hash or expected count differs. Keep the original JSON untouched.
-2. In SQL*Plus or SQLcl, connect to the verified local **PDB service as CEDRICK_ADMIN**. Example (adjust listener host/port based on actual `lsnrctl status`): `sqlplus -L /nolog` then `CONNECT cedrick_admin@//localhost:1521/mon_20251sen259_cedrick_ab_db`; enter lab password only when prompted. Confirm `SELECT USER,SYS_CONTEXT('USERENV','CON_NAME') FROM dual;`.
-3. `@database/ddl/01_create_tables.sql` - creates seven empty 3NF tables and one sequence in ABANY_DATA.
-4. `@database/ddl/02_constraints.sql` - all named PK/FK/NN/UQ/CK ENABLE VALIDATE, constraint indexes in ABANY_IDX.
-5. `@database/dml/05_staging_load.sql` - creates all-text staging tables. The script does NOT silently load JSON; SQL*Loader actually imports derived CSV.
-6. Exit SQL*Plus to terminal and run **two SQL*Loader commands** (from repo root; credential prompt, no password on command line):
+**Citizens:** select village/cell/sector/district or explicitly save home village, search a different area without overwriting home, receive only verified on-duty *approved duty-channel* contacts, or see official 112 fallback if no suitable verified contact exists. Searches are audited. The public results are produced by Oracle's `VW_VERIFIED_DUTY_CONTACTS` and `PKG_ABANYERONDO.SEARCH_CONTACTS`, **not** by reading all scheduled officers or hardcoding contacts in Express.
+
+**Important boundary:** this phase builds and tests Oracle data support. A real Node.js/Express/Handlebars website is **not yet implemented by these SQL scripts**; future phases must build it, and public access must use authenticated feeds, authenticated authority actions and a least-privilege application database account. This package alone does not establish production-grade security.
+
+## Run order on the local PDB (do not rerun already-created objects)
+
+From the repository root, on your authorized Oracle installation:
+
+1. Inspect PDB service, user, tablespaces and existing objects first. If any Phase IV tables are already present, **stop and reconcile**; do not drop/recreate them without an owner-approved migration.
+2. `python scripts/phase4_prepare_staging.py`: generates the derived CSVs from unchanged JSON and verifies exact raw Git hashes / 17,409 source objects.
+3. Connect to the **PDB** in SQL*Plus/SQLcl as `CEDRICK_ADMIN`, with the password entered privately. Check `SELECT USER,SYS_CONTEXT('USERENV','CON_NAME') FROM dual;`.
+4. `@database/ddl/01_create_tables.sql` — seven original reference/source/review tables.
+5. `@database/ddl/02_constraints.sql` — original geography constraints.
+6. `@database/dml/05_staging_load.sql` — two all-text staging tables.
+7. Exit to shell and run SQL*Loader for both control files, after verifying listener and host:
    ```text
    sqlldr userid=cedrick_admin@//localhost:1521/mon_20251sen259_cedrick_ab_db control=database/dml/stg_sources.ctl log=data/staging/sources.log
    sqlldr userid=cedrick_admin@//localhost:1521/mon_20251sen259_cedrick_ab_db control=database/dml/stg_locations.ctl log=data/staging/units.log
    ```
-   Read the log files and ensure **0 rejected/bad rows**, 5 roots and 17,409 units. If your SQL*Loader version or quoting differs, adjust *client syntax* only; do not embed credentials in a tracked file.
-7. Reconnect as CEDRICK_ADMIN. Run `SELECT COUNT(*) FROM stg_raw_unit;` (17,409), `SELECT COUNT(*) FROM stg_raw_source;` (5). Then `@database/dml/06_clean.sql` (preserves IDs, logs 0 verified duplicates, 7 repeated-name groups, 44 uppercase sectors, and source-date conversion readiness).
-8. `@database/dml/07_load_tables.sql` - copies data parent-first into seven tables. Expected 5+5+30+416+2,142+14,816+14 reviews.
-9. `@database/ddl/03_indexes.sql` - indexes all FK columns and demonstrates a before/after `DBMS_XPLAN` for a case-insensitive village lookup **on loaded data**.
-10. `@database/ddl/04_views.sql` - reporting join, GROUP BY district counts, and `WITH READ ONLY` public location view.
-11. `@database/tests/08_constraint_tests.sql` - genuine rejected inserts for PK/FK/NN/UQ/CK, plus positive DEFAULT check. Uses SAVEPOINT/ROLLBACK.
-12. `@database/tests/09_cascade_tests.sql` - real Oracle CASCADE, SET NULL and NO ACTION tests using safely rolled-back fixtures only.
-13. `@database/tests/10_validation.sql` and `@queries/phase4_queries.sql` - count reconciliation, orphans, ENABLED/VALIDATED, queries/views.
+   Confirm log files show 5 root records, 17,409 location units, **zero rejected rows**. Never commit credentials.
+8. `@database/dml/06_clean.sql`: preserve original IDs; validate exact duplicates, parent references and source date conversion. Seven identical-name groups have unique IDs and must **not** be merged without evidence.
+9. `@database/dml/07_load_tables.sql`: parent-first load; expect 5 snapshot, 5 province, 30 district, 416 sector, 2,142 cell, 14,816 village and 14 derived review flag rows.
+10. `@database/ddl/03_indexes.sql` — core FK indexes and before/after real `DBMS_XPLAN` for composite/function-based village index.
+11. `@database/ddl/04_views.sql` — three original geographic reporting/summary/read-only views.
+12. `@database/ddl/05_operational_tables.sql` — 13 additional operational tables; external personnel, posts/coverage, shifts, assignments, attendance, public duty contacts, citizen saved location and lookup audit.
+13. `@database/ddl/06_operational_constraints.sql` — 13 more PKs; named UQ, FK, CK and NN constraints.
+14. `@database/ddl/07_operational_indexes.sql` — all remaining FK/search path indexes in ABANY_IDX.
+15. `@database/ddl/08_operational_views.sql` — gated citizen-visible duty contact view, internal supervisor scheduling view and coverage summary.
+16. `@database/ddl/09_operational_api.sql` — package for automatic assignment, supervisor approval, actual attendance, emergency release/replacement, authoritative external status events, explicit saved-home update and safe citizen lookup.
+17. `@database/tests/08_constraint_tests.sql` and `@database/tests/09_cascade_tests.sql` — original real negative constraint/delete-rule tests using safe rollback.
+18. `@database/tests/11_citizen_flow_tests.sql` — **synthetic, self-rollback** end-to-end Oracle acceptance tests: no attendance => hidden; no public approval => hidden; area search; saved home preserved; fresh external data required; manual replacement requires new check-in; suspension immediately hidden; duplicate event ignored; older transfer does not overwrite new state; audit and fallback.
+19. `@database/tests/10_validation.sql` and `@queries/phase4_queries.sql` — full phase verification on real geography. Add operational constraint/object status verification and genuine screenshot evidence.
+20. Only after actual Oracle PASS results, commit genuine spooled text outputs/screenshots showing PDB, admin identity and timestamps where possible. Update README and evidence status to VERIFIED based on results, not before.
 
-## Critical grading checks
+## Grading and safety checks
 
-- The final ERD is `docs/design/erd.png`, with editable diagram source `docs/design/erd.drawio`. The supporting DOT file is present for reproducible PNG rendering. Open the editable `.drawio` in diagrams.net and export a PNG if you need a diagram produced specifically by the approved tool.
-- `docs/design/data_dictionary.md` contains the Phase II logical baseline plus the seven-table physical types, nullability, constraints, reasons, FK policies and index choices.
-- Data conversion: source_date text is checked before converting to Oracle DATE. External source IDs and `nep` labels remain text.
-- Verified zero duplicate **IDs**. Seven repeated village-name groups have **distinct IDs**; do **NOT** merge or delete them based solely on spelling.
-- SQL*Loader control files explicitly use text columns and AL32UTF8. All source inputs are local generated CSV derived from unedited JSON; conversion files are *not* the original raw data.
-- Oracle does not support `ON UPDATE CASCADE`. Source IDs should normally be immutable; changing one requires verified mapping and carefully ordered parent/child updates in an audited transaction.
-- Native generated indexes from PK/UQ use `ABANY_IDX`; other FK/composite indexes are created there too.
+- Final physical ERD is [draw.io source](../docs/design/erd.drawio) and [PNG](../docs/design/erd.png), with 20 tables and 26 FKs. Original Phase II ERD remains archived separately.
+- [Full Phase IV data dictionary](../docs/design/data_dictionary.md) includes all original geography and **81 operational columns** with purposes, data types, nullability and relationship decisions.
+- Mandatory presence of PK, FK, NN, UQ, CK, DEFAULT, all constraints ENABLED/VALIDATED. Three Oracle referential-action tests and a genuine plan comparison are required.
+- Public results MUST satisfy: current authorized officer, approved assignment, confirmed attendance, active shift, post coverage for selected area, public contact approval and freshness. Never equate *scheduled* with *available*.
+- The external system alone decides dismissals, suspensions or transfers; ABANYERONDO imports and enforces those decisions but does not create them.
+- **The database procedure checks role records, but production authorization also requires a genuinely authenticated supervisor session and restricted SQL privileges.** Do not expose DBA account credentials to a citizen web backend.
+- For public emergencies, absence of verified local contacts is not proof of zero available responders. Show a clear "no verified contacts" message and official number **112**.
 
-## Genuine evidence to upload
+## Honest status
 
-In `screenshots/`, save actual local screenshots with **PDB name, the connected user, and date/time where possible**, plus these script-produced text logs:
-`phase4_cleaning_output.txt`, `phase4_load_output.txt`,
-`phase4_constraint_tests_output.txt`, `phase4_delete_rules_output.txt`,
-`phase4_validation_output.txt`, `phase4_query_results.txt`.
-
-Also capture screenshots of the ERD, executed `DBMS_XPLAN` before/after output, staging/target counts, a PK/FK/CK failure with the Oracle error, the three delete rule results, and the three queried views. Never invent results or screenshots. The assistant cannot directly run the local Oracle service from GitHub.
-
-## Failure and recovery
-
-- **PDB connect fails:** verify service registration and port first; do not revert to CDB$ROOT.
-- **Missing ABANY_IDX:** Phase III verification already documents it. Investigate current PDB and privileges, do not recreate tablespaces casually.
-- **SQL*Loader rejects rows:** inspect .log/.bad; fix parser or character encoding, **never edit the raw JSON**.
-- **Tables already exist:** run read-only validation first and do not rerun 01/02/05 or 07 blindly.
-- **Constraint rejects source data:** investigate true source discrepancy, do not disable/leave constraints unvalidated.
-- **Optimizer chooses full scan AFTER index:** keep the genuine plan and explain why selectivity/stats can cause that, rather than fabricating an improvement.
-
-**Phase IV status: CODE_WRITTEN; LIVE_ORACLE_PENDING; REAL_SCREENSHOTS_PENDING.**
+**Schema + package + synthetic tests prepared in GitHub. Oracle compilation and execution NOT YET VERIFIED. Node.js/Express/Handlebars citizen UI NOT YET BUILT. Real screenshots and query output PENDING.** Do not label Phase IV complete before these checks.

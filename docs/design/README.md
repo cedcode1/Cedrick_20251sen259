@@ -29,3 +29,9 @@
 ## Preserving the Phase II submission after Phase IV
 
 The exact original Phase II ERD is retained in [phase2_logical_erd.png](phase2_logical_erd.png) and [phase2_logical_erd.dot](phase2_logical_erd.dot). The lecturer's Phase IV deliverable uses [erd.png](erd.png) and the editable [erd.drawio](erd.drawio), which extend the physical design with one data-quality review table. The six original real geography/source tables are unchanged in meaning.
+
+## Phase IV — final physical ERD includes the full product, not only geography
+
+The canonical [Phase IV ERD PNG](erd.png) and editable [draw.io ERD](erd.drawio) now cover **20 permanent tables**: 7 geography/source/review tables plus **13 operational citizen/authority tables**, with 26 FKs. The [full physical data dictionary](data_dictionary.md) describes every additional operational column. The original six source/geographic tables from Phase II remain preserved, and the original exact Phase II diagram is archived separately.
+
+**Important:** A source geography-only diagram misses the central ABANYERONDO business requirement, where a citizen selects an area and sees only approved, supervisor-verified, currently active duty contacts. The supporting Oracle source code is in [database/ddl/05–09](../../database/ddl/) and acceptance tests in [citizen-flow tests](../../database/tests/11_citizen_flow_tests.sql). Those scripts still require real local Oracle compilation and execution. The permanent [citizen-first acceptance contract](../requirements/project_scope.md#permanent-non-negotiable-citizen-first-end-to-end-coverage) must be used in all future phases.

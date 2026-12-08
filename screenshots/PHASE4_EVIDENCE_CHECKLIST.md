@@ -17,3 +17,19 @@ Capture **actual** local Oracle SQL*Plus/SQL Developer windows in PDB `MON_20251
 - [ ] Screenshot identifies target PDB and date/time
 
 See [Phase IV execution guide](../database/PHASE4_README.md). Do not mark complete unless this evidence exists.
+
+## Added required citizen-facing evidence (13 additional operational tables)
+
+- [ ] Live Oracle `USER_TABLES` shows **20 permanent source/operational tables**, plus 2 separate staging tables.
+- [ ] `USER_CONSTRAINTS` shows 26 FKs and all constraint states ENABLED/VALIDATED.
+- [ ] Verified `VW_VERIFIED_DUTY_CONTACTS` and `PKG_ABANYERONDO` compile without errors.
+- [ ] `database/tests/11_citizen_flow_tests.sql` genuinely runs on the owner's Oracle PDB, writes `screenshots/phase4_citizen_flow_output.txt` and shows all PASS cases.
+- [ ] Screenshot demonstrates scheduled/approved officer is still hidden before supervisor attendance.
+- [ ] Screenshot demonstrates approved contact is hidden until publication approval.
+- [ ] Screenshot demonstrates citizen search in another location does not change saved home location.
+- [ ] Screenshot demonstrates manual emergency release and new replacement attendance verification.
+- [ ] Screenshot demonstrates authoritative suspension, duplicate/out-of-order event handling and upstream freshness checks.
+- [ ] Screenshot shows no verified contacts => fallback indicator for official emergency 112.
+- [ ] Future Node.js + Express + Handlebars UI has NOT been implemented by these SQL files; do not claim a working website yet.
+
+Never claim these as PASS based on GitHub SQL files or simulated console text.
