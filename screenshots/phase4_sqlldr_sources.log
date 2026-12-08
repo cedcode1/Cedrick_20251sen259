@@ -1,0 +1,61 @@
+
+SQL*Loader: Release 21.0.0.0.0 - Production on Tue Dec 8 17:24:54 2026
+Version 21.3.0.0.0
+
+Copyright (c) 1982, 2021, Oracle and/or its affiliates.  All rights reserved.
+
+Control File:   database/dml/stg_sources.ctl
+Character Set AL32UTF8 specified for all input.
+
+Data File:      data/staging/phase4_sources.csv
+  Bad File:     data/staging/phase4_sources.bad
+  Discard File:  none specified
+ 
+ (Allow all discards)
+
+Number to load: ALL
+Number to skip: 1
+Errors allowed: 0
+Bind array:     250 rows, maximum of 1048576 bytes
+Continuation:    none specified
+Path used:      Conventional
+
+Table STG_RAW_SOURCE, loaded from every logical record.
+Insert option in effect for this table: INSERT
+TRAILING NULLCOLS option in effect
+
+   Column Name                  Position   Len  Term Encl Datatype
+------------------------------ ---------- ----- ---- ---- ---------------------
+SNAPSHOT_ID                         FIRST    40   ,  O(") CHARACTER            
+COUNTRY                              NEXT    60   ,  O(") CHARACTER            
+SOURCE_TITLE                         NEXT   600   ,  O(") CHARACTER            
+SOURCE_DATE_TEXT                     NEXT    50   ,  O(") CHARACTER            
+SOURCE_VERSION                       NEXT    50   ,  O(") CHARACTER            
+DATASET_VERSION                      NEXT    50   ,  O(") CHARACTER            
+LICENSE                              NEXT   100   ,  O(") CHARACTER            
+CODE_STANDARD                        NEXT   500   ,  O(") CHARACTER            
+ORIGINAL_FILENAME                    NEXT   150   ,  O(") CHARACTER            
+SOURCE_URL                           NEXT   600   ,  O(") CHARACTER            
+ORIGINAL_GIT_SHA                     NEXT    50   ,  O(") CHARACTER            
+
+
+Table STG_RAW_SOURCE:
+  5 Rows successfully loaded.
+  0 Rows not loaded due to data errors.
+  0 Rows not loaded because all WHEN clauses were failed.
+  0 Rows not loaded because all fields were null.
+
+
+Space allocated for bind array:                 568000 bytes(250 rows)
+Read   buffer bytes: 1048576
+
+Total logical records skipped:          1
+Total logical records read:             5
+Total logical records rejected:         0
+Total logical records discarded:        0
+
+Run began on Tue Dec 08 17:24:54 2026
+Run ended on Tue Dec 08 17:25:03 2026
+
+Elapsed time was:     00:00:08.61
+CPU time was:         00:00:00.02

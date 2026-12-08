@@ -1,0 +1,15 @@
+
+CONNECTED_USER   PDB_NAME                         CAPTURED_AT
+---------------- -------------------------------- --------------------------
+CEDRICK_ADMIN    MON_20251SEN259_CEDRICK_AB_DB    2026-12-08 22:53:14 +02:00
+
+PASS CASCADE: deleting test village deleted dependent review.
+PASS SET NULL: review kept; missing source reference became NULL.
+PASS NO ACTION: Oracle -2292 prevented deleting occupied cell. ORA-02292: integrity constraint (CEDRICK_ADMIN.FK_VILLAGE_CELL) violated - child record found
+PASS: CASCADE, SET NULL and NO ACTION tested without changing real data.
+
+PL/SQL procedure successfully completed.
+
+
+Rollback complete.
+

@@ -1,6 +1,6 @@
 # ABANYERONDO — Citizen-first web demonstration
 
-A **real Oracle-backed** Node.js + Express + Handlebars citizen search interface. This is source code only: it has not been connected to the owner's local Oracle PDB or manually GUI-tested in this conversation.
+A **real Oracle-backed** Node.js + Express + Handlebars citizen search interface. Local HTTP requests against the owner's PDB passed the [integration test](../../screenshots/phase4_web_integration_output.txt) on 8 December 2026. Manual browser GUI screenshots remain pending.
 
 **Do not present it as an official Rwandan emergency site or publish to the internet.** It is an academic demonstration. No real officer numbers or personal phones are supplied. Oracle is the source of truth for availability; Node.js does not decide who is on duty.
 
@@ -18,11 +18,11 @@ A **real Oracle-backed** Node.js + Express + Handlebars citizen search interface
 
 1. Complete all Phase IV geographical and operational SQL scripts in [runbook](../../database/PHASE4_README.md). `PKG_ABANYERONDO` must compile VALID, and synthetic DB tests should pass.
 2. Connect as `CEDRICK_ADMIN` in the project PDB and run `@database/ddl/10_web_app_role.sql` once. It asks for a strong password privately and grants only geography reads and PUBLIC-facade execution to `ABANY_WEB` (not the internal supervisor package). Run `@database/tests/12_public_role_test.sql` to verify restricted rights.
-3. Install **Node.js 18+**. In this folder run `npm install`.
+3. Install **Node.js 18+**. In this folder run `npm ci` using the committed lockfile.
 4. Copy `.env.example` to `.env`. Enter the local `ABANY_WEB` password, actual PDB listener service, and a random private `SESSION_SECRET` of at least 32 characters. Never commit `.env`.
-5. Run `npm run check` (static JS syntax), then `npm start`.
+5. Run `npm run check` and `npm test`, then `npm start`. The optional live test `node test/oracle.integration.js` requires a running local server and a process-only `ABANY_TEST_ADMIN_PASSWORD`; it creates and cleans up its own synthetic fixtures. Never commit that password.
 6. Open `http://127.0.0.1:3000`. Choose district/sector/cell/village and search. Without a currently approved, verified and confirmed duty fixture the correct result is **no verified contacts** with 112 fallback; this is not a broken search.
-7. To demonstrate a verified result, run the **rollback-only** SQL acceptance test `database/tests/11_citizen_flow_tests.sql` directly on Oracle and inspect its PASS output. The test inserts temporary synthetic data only and rolls it back; it will not leave fake live contacts on screen afterward.
+7. To demonstrate a verified result, inspect the [rollback-only SQL acceptance](../../screenshots/phase4_citizen_flow_output.txt) and [live HTTP integration](../../screenshots/phase4_web_integration_output.txt) outputs. These tests clean up synthetic data; they will not leave fake live contacts on screen afterward.
 
 ## Safety / remaining work
 

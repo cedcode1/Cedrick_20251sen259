@@ -37,7 +37,8 @@ CREATE OR REPLACE VIEW vw_district_counts AS
 -- View 3: public/read-only geography; never expose source internals or
 -- allow application users to change source rows through this view.
 CREATE OR REPLACE VIEW vw_public_villages AS
- SELECT village_id, village_name, cell_id FROM village WITH READ ONLY;
+ SELECT village_id, village_name, cell_id FROM village
+ WITH READ ONLY CONSTRAINT ck_vw_public_villages_ro;
 
 PROMPT === REPORTING VIEW SAMPLE ===
 SELECT * FROM vw_village_location WHERE ROWNUM<=5;

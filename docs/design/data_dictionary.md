@@ -86,15 +86,15 @@ The raw snapshot actually has **at least one child in every recorded branch**. T
 
 The six tables here normalize the **real dataset supplied for Phase II**. They are not the entire future application's schema. Officer eligibility, automatic patrol-post schedules, supervisor overrides, attendance and citizen contact search will require **additional application tables and synthetic demonstration fixtures** in later implementation work. None of those tables is falsely presented as containing real officer data today.
 
-See [normalization.md](normalization.md) for row samples, UNF→3NF transformations, and full field mapping, and [erd.png](erd.png) for the crow's-foot ERD.
+See [normalization.md](normalization.md) for row samples, UNF→3NF transformations, and full field mapping, and [phase2_logical_erd.png](phase2_logical_erd.png) for the original crow's-foot ERD.
 
 ---
 
 ## Phase IV – Physical Oracle 21c dictionary and design decisions
 
-**Status:** Physical SQL prepared, NOT yet executed against the local PDB in this session. The real Phase II data remains six geographic/source tables. Phase IV adds a seventh **VILLAGE_REVIEW** child table containing generated data-quality flags (not officer or citizen data) so realistic CASCADE/SET NULL behavior can be demonstrated without deleting the original geography. Two all-text staging tables are temporary pipeline structures and are *not* part of the seven-table logical ERD.
+The Phase IV schema has **20 permanent business tables and 26 foreign keys**. The seven tables in this section include six sourced geography and provenance tables and **VILLAGE_REVIEW**, which holds derived data-quality flags and demonstrates CASCADE and SET NULL. The thirteen operational tables are documented below. Two all-text staging structures support ingestion and are outside the physical business ERD.
 
-**Storage:** all seven permanent tables use `ABANY_DATA`; PK/UQ and search/FK indexes use `ABANY_IDX`. Source IDs are **natural string keys** kept unchanged. The new review entity uses a **surrogate sequence-based NUMBER key** because flags are generated independently of upstream identifiers. No schema change is claimed to have been executed.
+**Storage** uses `ABANY_DATA` for permanent tables and `ABANY_IDX` for PK/UQ and search/FK indexes. Source IDs are **natural string keys** kept unchanged. The review entity uses a **surrogate sequence-based NUMBER key** because flags are generated independently of upstream identifiers.
 
 ### Table purposes and normalization (3NF)
 
@@ -193,7 +193,7 @@ See [normalization.md](normalization.md) for row samples, UNF→3NF transformati
 | Default `NO ACTION` | Supported; omit ON DELETE clause. `RESTRICT` keyword not accepted | Oracle rejects the parent deletion if it would leave referenced children | Protect real province/district/sector/cell/village records and mandatory source links |
 | `ON UPDATE CASCADE` | **Not supported** by Oracle foreign keys | Oracle does not automatically rewrite child keys when a parent PK changes | Treat real IDs as immutable; if remapping is required, update parent/child references through reviewed, ordered, auditable transactions |
 
-### Foreign-key decision table: every FK covered
+### Geography and review foreign-key decisions
 
 | Foreign key | Child → parent | Oracle rule | What happens if parent is deleted | Why used |
 |---|---|---|---|---|
@@ -233,7 +233,7 @@ See [normalization.md](normalization.md) for row samples, UNF→3NF transformati
 
 `vw_village_location` joins the real five-level hierarchy for readable citizen location lookup (14,816 expected rows).
 `vw_district_counts` groups villages/cells/sectors per real district (30 expected rows).
-`vw_public_villages` exposes only village identifiers/names and cell IDs `WITH READ ONLY`; it does not expose private officer contacts (14,816 rows).
+`vw_public_villages` exposes village identifiers, names, and cell IDs (14,816 rows). Its named `WITH READ ONLY CONSTRAINT ck_vw_public_villages_ro` appears in Oracle as constraint type `O`, `ENABLED`, `NOT VALIDATED`. Oracle rejected an attempted update with ORA-42399. Table constraints of types `C`, `P`, `R`, and `U` are enabled and validated.
 
 Expected raw staging: 17,409 nested location objects and five source-file roots. Expected physical: 5 SOURCE_SNAPSHOT + 5 PROVINCE + 30 DISTRICT + 416 SECTOR + 2,142 CELL + 14,816 VILLAGE = **17,414** rows across six tables because source snapshots add five metadata records. The 14 `VILLAGE_REVIEW` rows represent **generated review flags**, not extra Rwanda locations. The original 17,409 geographical observations reconcile exactly to the geography tables (5+30+416+2,142+14,816).
 
@@ -426,13 +426,13 @@ All thirteen tables use `ABANY_DATA`; PK/UQ and lookup/FK indexes use `ABANY_IDX
 | `fk_pe_officer` | `PERSONNEL_EVENT` → `OFFICER_REFERENCE` | NO ACTION | Parent deletion is blocked while dependent operational or audited records exist; historical references remain traceable. |
 | `fk_pe_village` | `PERSONNEL_EVENT` → `VILLAGE` | NO ACTION | Parent deletion is blocked while dependent operational or audited records exist; historical references remain traceable. |
 | `fk_post_village` | `PATROL_POST` → `VILLAGE` | NO ACTION | Parent deletion is blocked while dependent operational or audited records exist; historical references remain traceable. |
-| `fk_pc_post` | `POST_COVERAGE` → `PATROL_POST` | NO ACTION | Parent deletion is blocked while dependent operational or audited records exist; historical references remain traceable. |
+| `fk_pc_post` | `POST_COVERAGE` → `PATROL_POST` | ON DELETE CASCADE | A post's coverage memberships are removed with the post. |
 | `fk_pc_village` | `POST_COVERAGE` → `VILLAGE` | NO ACTION | Parent deletion is blocked while dependent operational or audited records exist; historical references remain traceable. |
 | `fk_da_shift` | `DUTY_ASSIGNMENT` → `DUTY_SHIFT` | NO ACTION | Parent deletion is blocked while dependent operational or audited records exist; historical references remain traceable. |
 | `fk_da_officer` | `DUTY_ASSIGNMENT` → `OFFICER_REFERENCE` | NO ACTION | Parent deletion is blocked while dependent operational or audited records exist; historical references remain traceable. |
 | `fk_da_post` | `DUTY_ASSIGNMENT` → `PATROL_POST` | NO ACTION | Parent deletion is blocked while dependent operational or audited records exist; historical references remain traceable. |
 | `fk_da_approver` | `DUTY_ASSIGNMENT` → `AUTHORITY_USER` | NO ACTION | Parent deletion is blocked while dependent operational or audited records exist; historical references remain traceable. |
-| `fk_att_assignment` | `DUTY_ATTENDANCE` → `DUTY_ASSIGNMENT` | NO ACTION | Parent deletion is blocked while dependent operational or audited records exist; historical references remain traceable. |
+| `fk_att_assignment` | `DUTY_ATTENDANCE` → `DUTY_ASSIGNMENT` | NO ACTION | Each attendance row requires one assignment. `uq_att_assignment` allows zero or one attendance row per assignment. A recorded confirmation blocks assignment deletion. |
 | `fk_att_supervisor` | `DUTY_ATTENDANCE` → `AUTHORITY_USER` | NO ACTION | Parent deletion is blocked while dependent operational or audited records exist; historical references remain traceable. |
 | `fk_ch_assignment` | `DUTY_CHANGE_LOG` → `DUTY_ASSIGNMENT` | NO ACTION | Parent deletion is blocked while dependent operational or audited records exist; historical references remain traceable. |
 | `fk_ch_user` | `DUTY_CHANGE_LOG` → `AUTHORITY_USER` | NO ACTION | Parent deletion is blocked while dependent operational or audited records exist; historical references remain traceable. |
@@ -444,6 +444,35 @@ All thirteen tables use `ABANY_DATA`; PK/UQ and lookup/FK indexes use `ABANY_IDX
 
 **Operational availability:** `vw_verified_duty_contacts` is deliberately a gated view: only eligible current officers with fresh external data, current approved shifts, supervisor-approved assignments, independently confirmed attendance, and non-expired approved public duty channels can appear. The citizen query must never read a raw officer or assignment table directly.
 
-**No false completion claim:** These are prepared SQL definitions, not verified Oracle execution results. Server-side identity verification and official upstream transport authentication remain required before real public use.
+### Operational cardinality and keys
+
+Each operational FK has one required parent per child except `fk_pe_village`, `fk_da_approver`, and `fk_ct_approver`, which allow zero or one. An assignment requires its approver for APPROVED and ACTIVE statuses. A public contact requires its approver when marked approved. Each parent permits zero or many referencing operational rows except an assignment's attendance, which permits zero or one.
+
+Column tags in the ERD show key membership. The composite PK is `POST_COVERAGE(post_id, village_id)`. The composite UQs are `VILLAGE_REVIEW(village_id, review_reason)`, `OFFICER_REFERENCE(source_code, external_officer_ref)`, `PERSONNEL_EVENT(source_code, external_event_id)`, `DUTY_ASSIGNMENT(shift_id, officer_id)`, and `PUBLIC_DUTY_CONTACT(post_id, contact_value)`. Each UQ applies to the entire combination.
+
+### Operational index rationale
+
+| Index | Leading column(s) | Why |
+|---|---|---|
+| `idx_or_village` | `current_village_id` | Officer eligibility lookups by authorized village |
+| `idx_pe_officer` | `officer_id` | Event history by officer |
+| `idx_pe_village` | `new_village_id` | Transfer events by destination village |
+| `idx_post_village` | `home_village_id` | Patrol posts by home village |
+| `idx_pc_village` | `village_id` | Reverse lookup from a covered village to patrol posts |
+| `idx_da_officer` | `officer_id` | Assignment history and scheduling checks by officer |
+| `idx_da_post` | `post_id` | Assignments by patrol post |
+| `idx_da_approver` | `approved_by` | Assignment approvals by authority |
+| `idx_att_supervisor` | `supervisor_id` | Attendance confirmations by supervisor |
+| `idx_ch_assignment` | `assignment_id` | Status-change history for one assignment |
+| `idx_ch_user` | `changed_by` | Operational changes by authority |
+| `idx_ct_approver` | `approved_by` | Contact-channel approvals by authority |
+| `idx_cp_village` | `saved_village_id` | Saved preferences referencing a village |
+| `idx_ds_status_times` | `shift_status, shift_start, shift_end` | Current-shift filtering by status and time |
+| `idx_da_status_shift` | `assignment_status, shift_id` | Active assignment filtering by status and shift |
+| `idx_la_search` | `search_level, search_key, looked_at` | Audit lookups by scope, location, and time |
+
+The PK/UQ indexes also cover the FK columns `OFFICER_REFERENCE.source_code`, `PERSONNEL_EVENT.source_code`, `POST_COVERAGE.post_id`, `DUTY_ASSIGNMENT.shift_id`, `DUTY_ATTENDANCE.assignment_id`, and `PUBLIC_DUTY_CONTACT.post_id` as leading columns. Every operational FK has a supporting index through one of these keys or an explicit index.
+
+Production use requires server-side identity verification and official upstream transport authentication.
 
 **Scheduling process (business logic linked to this physical model):** `PKG_ABANYERONDO.GENERATE_DUTY_PLAN` creates PROPOSED duty assignments using current upstream eligibility, source freshness, authorized sector, and no-overlap checks. `SUPERVISOR_APPROVE` records the human decision; `CONFIRM_ARRIVAL` marks PRESENT/ACTIVE; `EMERGENCY_RELEASE` and `MANUAL_REPLACEMENT` preserve change history. Only the separate verified-duty contact view feeds anonymous citizen lookup. A shift proposal does NOT itself prove availability.

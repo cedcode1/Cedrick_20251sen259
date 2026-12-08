@@ -19,6 +19,9 @@ jobs:
         run: |
           node --check innovation/citizen-web/server.js
           node --check innovation/citizen-web/public/search.js
+      - name: Test citizen search and location selection
+        working-directory: innovation/citizen-web
+        run: npm test
       - name: Validate package syntax and expected dependencies
         run: |
           node - <<'NODE'

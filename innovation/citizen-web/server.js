@@ -19,8 +19,8 @@ if (secret.length < 32 || secret.startsWith("REPLACE")) {
 if (!process.env.ABANY_DB_USER || !process.env.ABANY_DB_PASSWORD || !process.env.ABANY_DB_CONNECT) {
   throw new Error("Set ABANY_DB_USER, ABANY_DB_PASSWORD and ABANY_DB_CONNECT in .env.");
 }
-if (process.env.ABANY_DB_USER.toLowerCase() === "cedrick_admin") {
-  throw new Error("Never connect the public citizen website using a PDB DBA account.");
+if (process.env.ABANY_DB_USER.toUpperCase() !== "ABANY_WEB") {
+  throw new Error("Connect the public citizen website as ABANY_WEB.");
 }
 oracledb.outFormat = oracledb.OUT_FORMAT_OBJECT;
 app.disable("x-powered-by");
@@ -49,7 +49,7 @@ function session(req) {
   return req.session;
 }
 function validCsrf(req) {
-  return req.session && req.session.csrf && req.body.csrf === req.session.csrf;
+  return req.session && req.session.csrf && req.body?.csrf === req.session.csrf;
 }
 const locationTables = {
   district: { table: "district", key: "district_id", label: "district_name", parent: "province_id" },
@@ -57,7 +57,11 @@ const locationTables = {
   cell: { table: "cell", key: "cell_id", label: "cell_name", parent: "sector_id" },
   village: { table: "village", key: "village_id", label: "village_name", parent: "cell_id" }
 };
-const allowedLevels = new Set(["VILLAGE", "CELL", "SECTOR", "DISTRICT"]);
+function locationTable(level) {
+  if (typeof level !== "string") return undefined;
+  const kind = level.toLowerCase();
+  return Object.hasOwn(locationTables, kind) ? locationTables[kind] : undefined;
+}
 async function withConnection(run) {
   const conn = await oracledb.getConnection({
     user: process.env.ABANY_DB_USER,
@@ -70,40 +74,51 @@ async function withConnection(run) {
 async function getHome(conn, key) {
   const { outBinds } = await conn.execute(
     "BEGIN cedrick_admin.pkg_abany_public.get_home(:client,:home); END;",
-    { client: key, home: { dir: oracledb.BIND_OUT, type: oracledb.STRING, maxSize: 100 } }
+    { client: key, home: { dir: oracledb.BIND_OUT, type: oracledb.STRING, maxSize: 400 } }
   );
   return outBinds.home || null;
 }
 function cleanId(value) {
-  const result = String(value || "").trim();
+  const result = typeof value === "string" ? value.trim() : "";
   if (!result || result.length > 250) throw new Error("Select a valid location.");
   return result;
 }
-async function showHome(req, res, extra = {}) {
+async function getLocationName(conn, def, id) {
+  const { rows } = await conn.execute(
+    `SELECT ${def.label} AS NAME FROM cedrick_admin.${def.table} WHERE ${def.key}=:id`,
+    { id }
+  );
+  return rows[0]?.NAME;
+}
+async function getPageData(conn, clientKey) {
+  const { rows: provinces } = await conn.execute(
+    "SELECT province_id AS ID, province_name AS NAME FROM cedrick_admin.province ORDER BY province_name"
+  );
+  const homeId = await getHome(conn, clientKey);
+  const savedHome = homeId ? await getLocationName(conn, locationTables.village, homeId) : undefined;
+  return { provinces, homeId, savedHome };
+}
+function sendHome(res, s, data, status = 200) {
+  const page = render({ pageTitle: "Find local help", csrf: s.csrf, ...data }, status);
+  return res.set("Cache-Control", "no-store").status(page.status).send(page.html);
+}
+async function showHome(req, res, extra = {}, status = 200) {
   const s = session(req);
   try {
-    const data = await withConnection(async conn => {
-      const provinces = await conn.execute("SELECT province_id AS ID, province_name AS NAME FROM cedrick_admin.province ORDER BY province_name");
-      const home = await getHome(conn, s.clientKey);
-      return { provinces: provinces.rows, savedHome: home };
-    });
-    const page = render({ pageTitle: "Find local help", csrf: s.csrf, ...data, ...extra });
-    res.status(page.status).send(page.html);
+    const data = await withConnection(conn => getPageData(conn, s.clientKey));
+    return sendHome(res, s, { ...data, ...extra }, status);
   } catch (err) {
     console.error("Location search service unavailable:", err.code || err.message);
-    const page = render({
-      pageTitle: "Service unavailable", csrf: s.csrf, provinces: [],
-      error: "Verified security contact search is temporarily unavailable. If there is an emergency, use the official emergency number 112.",
-      fallback: true, ...extra
+    return sendHome(res, s, {
+      pageTitle: "Service unavailable", provinces: [],
+      error: "Verified security contact search is temporarily unavailable.",
+      fallback: true
     }, 503);
-    res.status(page.status).send(page.html);
   }
 }
-app.get("/", (req, res) => showHome(req, res, { notice: req.query.saved ? "Home location saved." : null }));
+app.get("/", (req, res) => showHome(req, res, { notice: req.query.saved === "1" ? "Home location saved." : null }));
 app.get("/location-options", async (req, res) => {
-  session(req);
-  const kind = String(req.query.level || "").toLowerCase();
-  const def = locationTables[kind];
+  const def = locationTable(req.query.level);
   if (!def) return res.status(400).json({ error: "Invalid location level" });
   let parent;
   try { parent = cleanId(req.query.parent); } catch { return res.status(400).json({ error: "Missing parent location" }); }
@@ -124,62 +139,81 @@ app.get("/location-options", async (req, res) => {
 });
 app.post("/save-home", async (req, res) => {
   const s = session(req);
+  res.set("Cache-Control", "no-store");
   if (!validCsrf(req)) return res.status(403).send("Invalid form token");
-  if (String(req.body.search_level).toUpperCase() !== "VILLAGE") {
-    return showHome(req, res, { error: "Choose a village before saving home." });
+  if (locationTable(req.body.search_level) !== locationTables.village) {
+    return showHome(req, res, { error: "Choose a village before saving home." }, 400);
   }
+  let village;
+  try { village = cleanId(req.body.search_key); }
+  catch { return showHome(req, res, { error: "Choose a village before saving home." }, 400); }
   try {
-    const village = cleanId(req.body.search_key);
     await withConnection(async conn => {
       await conn.execute("BEGIN cedrick_admin.pkg_abany_public.save_home(:client,:village); END;",
         { client: s.clientKey, village }, { autoCommit: true });
     });
-    return res.redirect("/?saved=1");
+    return res.redirect(303, "/?saved=1");
   } catch (err) {
+    if (err.errorNum === 20511) {
+      return showHome(req, res, { error: "Could not find that village. Choose a village again." }, 400);
+    }
     console.error("Save home failed:", err.code || err.message);
-    return showHome(req, res, { error: "Could not save that home village. Please choose a valid village." });
+    return showHome(req, res, { error: "Home location could not be saved. Try again later.", fallback: true }, 503);
   }
 });
 app.post("/search", async (req, res) => {
   const s = session(req);
+  res.set("Cache-Control", "no-store");
   if (!validCsrf(req)) return res.status(403).send("Invalid form token");
-  const level = String(req.body.search_level || "").toUpperCase();
-  if (!allowedLevels.has(level)) return showHome(req, res, { error: "Select a village, cell, sector, or district." });
+  const useHome = req.body.action === "home";
+  const def = useHome ? locationTables.village : locationTable(req.body.search_level);
+  if (!def) return showHome(req, res, { error: "Select a village, cell, sector, or district." }, 400);
   let key;
-  try { key = cleanId(req.body.search_key); } catch { return showHome(req, res, { error: "Choose a location." }); }
+  if (!useHome) {
+    try { key = cleanId(req.body.search_key); }
+    catch { return showHome(req, res, { error: "Choose a location." }, 400); }
+  }
   try {
-    const found = await withConnection(async conn => {
+    const page = await withConnection(async conn => {
+      const data = await getPageData(conn, s.clientKey);
+      const selectedKey = useHome ? data.homeId : key;
+      if (!selectedKey) return { data: { ...data, error: "Save a village as home before searching there." }, status: 400 };
+      const selectedName = useHome ? data.savedHome : await getLocationName(conn, def, selectedKey);
+      if (!selectedName) return { data: { ...data, error: "Could not find that location. Choose a location again." }, status: 400 };
       let cur;
       try {
         const r = await conn.execute(
           "BEGIN cedrick_admin.pkg_abany_public.search_contacts(:level,:place,:client,:contacts,:total,:fallback); END;",
-          { level, place: key, client: s.clientKey,
+          { level: def.table.toUpperCase(), place: selectedKey, client: s.clientKey,
             contacts: { dir: oracledb.BIND_OUT, type: oracledb.CURSOR },
             total: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER },
             fallback: { dir: oracledb.BIND_OUT, type: oracledb.STRING, maxSize: 1 } }
         );
         cur = r.outBinds.contacts;
-        // For an academic demo, cap display size. If count >100 say more exist.
-        const data = await cur.getRows(100);
+        // The extra row detects truncation from the same cursor as the visible results.
+        const rows = await cur.getRows(101);
         await cur.close(); cur = null;
         await conn.commit();  // persist audit row only after successful fetch
-        return { total: r.outBinds.total, fallback: r.outBinds.fallback === "Y",
-                 rows: data.map(x => ({
-                   post: x.POST_LABEL, label: x.CONTACT_LABEL,
-                   value: x.CONTACT_VALUE, channel: x.CHANNEL_TYPE,
-                   verified: x.LAST_VERIFIED_AT ? new Date(x.LAST_VERIFIED_AT).toLocaleString("en-RW", { timeZone: "Africa/Kigali" }) : ""
-                 })) };
+        const contacts = rows.slice(0, 100).map(x => ({
+          post: x.POST_LABEL, label: x.CONTACT_LABEL,
+          value: x.CONTACT_VALUE, channel: x.CHANNEL_TYPE,
+          verified: x.LAST_VERIFIED_AT ? new Date(x.LAST_VERIFIED_AT).toLocaleString("en-RW", { timeZone: "Africa/Kigali" }) : ""
+        }));
+        return { data: {
+          ...data, searchDone: true, contacts, resultCount: contacts.length,
+          truncated: rows.length > contacts.length, fallback: contacts.length === 0,
+          selectedName, selectedLevel: def.table
+        }, status: 200 };
       } catch (err) { await conn.rollback(); throw err; }
       finally { if (cur) await cur.close(); }
     });
-    return showHome(req, res, {
-      searchDone: true, contacts: found.rows, resultCount: found.total,
-      truncated: found.total > found.rows.length, fallback: found.fallback,
-      selectedLevel: level, selectedKey: key
-    });
+    return sendHome(res, s, page.data, page.status);
   } catch (err) {
+    if (err.errorNum === 20531) {
+      return showHome(req, res, { error: "Could not find that location. Choose a location again." }, 400);
+    }
     console.error("Contact search failed:", err.code || err.message);
-    return showHome(req, res, { error: "The system could not verify active contacts for that location. Please use official emergency services if needed.", fallback: true });
+    return showHome(req, res, { error: "Verified security contact search is temporarily unavailable.", fallback: true }, 503);
   }
 });
 app.listen(PORT, "127.0.0.1", () => {

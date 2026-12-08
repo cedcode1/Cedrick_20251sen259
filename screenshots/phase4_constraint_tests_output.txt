@@ -1,0 +1,81 @@
+
+CONNECTED_USER   PDB_NAME                         CAPTURED_AT
+---------------- -------------------------------- --------------------------
+CEDRICK_ADMIN    MON_20251SEN259_CEDRICK_AB_DB    2026-12-08 22:53:12 +02:00
+
+PASS: PRIMARY KEY -> Oracle -1 ORA-00001: unique constraint (CEDRICK_ADMIN.PK_PROVINCE) violated
+PASS: FOREIGN KEY -> Oracle -2291 ORA-02291: integrity constraint (CEDRICK_ADMIN.FK_DISTRICT_PROVINCE) violated - parent key not found
+PASS: NOT NULL -> Oracle -1400 ORA-01400: cannot insert NULL into ("CEDRICK_ADMIN"."PROVINCE"."PROVINCE_ID")
+PASS: UNIQUE -> Oracle -1 ORA-00001: unique constraint (CEDRICK_ADMIN.UQ_SS_FILENAME) violated
+PASS: CHECK -> Oracle -2290 ORA-02290: check constraint (CEDRICK_ADMIN.CK_VREVIEW_STATUS) violated
+PASS: READ ONLY VIEW -> Oracle -42399 ORA-42399: cannot perform a DML operation on a read-only view
+PASS: DEFAULT populated OPEN, timestamp and sequence ID.
+PASS: all negative tests rolled back; real rows preserved.
+
+PL/SQL procedure successfully completed.
+
+
+Rollback complete.
+
+=== CONSTRAINT STATES ===
+
+TABLE_NAME                 CONSTRAINT_NAME                      C STATUS   VALIDATED
+-------------------------- ------------------------------------ - -------- -------------
+CELL                       NN_CELL_ID                           C ENABLED  VALIDATED
+CELL                       NN_CELL_NAME                         C ENABLED  VALIDATED
+CELL                       NN_CELL_SECTOR                       C ENABLED  VALIDATED
+CELL                       PK_CELL                              P ENABLED  VALIDATED
+CELL                       FK_CELL_SECTOR                       R ENABLED  VALIDATED
+DISTRICT                   NN_DIST_ID                           C ENABLED  VALIDATED
+DISTRICT                   NN_DIST_NAME                         C ENABLED  VALIDATED
+DISTRICT                   NN_DIST_PROV                         C ENABLED  VALIDATED
+DISTRICT                   PK_DISTRICT                          P ENABLED  VALIDATED
+DISTRICT                   FK_DISTRICT_PROVINCE                 R ENABLED  VALIDATED
+PROVINCE                   NN_PROV_ID                           C ENABLED  VALIDATED
+PROVINCE                   NN_PROV_NAME                         C ENABLED  VALIDATED
+PROVINCE                   NN_PROV_SNAP                         C ENABLED  VALIDATED
+PROVINCE                   PK_PROVINCE                          P ENABLED  VALIDATED
+PROVINCE                   FK_PROVINCE_SNAPSHOT                 R ENABLED  VALIDATED
+SECTOR                     NN_SECTOR_DIST                       C ENABLED  VALIDATED
+SECTOR                     NN_SECTOR_ID                         C ENABLED  VALIDATED
+SECTOR                     NN_SECTOR_NAME                       C ENABLED  VALIDATED
+SECTOR                     PK_SECTOR                            P ENABLED  VALIDATED
+SECTOR                     FK_SECTOR_DISTRICT                   R ENABLED  VALIDATED
+SOURCE_SNAPSHOT            CK_SS_COUNTRY                        C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            NN_SS_CODESTD                        C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            NN_SS_COUNTRY                        C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            NN_SS_DATASETVER                     C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            NN_SS_DATE                           C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            NN_SS_FILENAME                       C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            NN_SS_GITSHA                         C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            NN_SS_ID                             C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            NN_SS_LICENSE                        C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            NN_SS_TITLE                          C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            NN_SS_URL                            C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            NN_SS_VERSION                        C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            PK_SOURCE_SNAPSHOT                   P ENABLED  VALIDATED
+SOURCE_SNAPSHOT            UQ_SS_FILENAME                       U ENABLED  VALIDATED
+SOURCE_SNAPSHOT            UQ_SS_GITSHA                         U ENABLED  VALIDATED
+SOURCE_SNAPSHOT            UQ_SS_SOURCE_URL                     U ENABLED  VALIDATED
+VILLAGE                    CK_VILLAGE_NEP                       C ENABLED  VALIDATED
+VILLAGE                    NN_VILLAGE_CELL                      C ENABLED  VALIDATED
+VILLAGE                    NN_VILLAGE_ID                        C ENABLED  VALIDATED
+VILLAGE                    NN_VILLAGE_NAME                      C ENABLED  VALIDATED
+VILLAGE                    NN_VILLAGE_NEP                       C ENABLED  VALIDATED
+VILLAGE                    PK_VILLAGE                           P ENABLED  VALIDATED
+VILLAGE                    FK_VILLAGE_CELL                      R ENABLED  VALIDATED
+VILLAGE_REVIEW             CK_VREVIEW_REASON                    C ENABLED  VALIDATED
+VILLAGE_REVIEW             CK_VREVIEW_STATUS                    C ENABLED  VALIDATED
+VILLAGE_REVIEW             NN_VREVIEW_CREATED                   C ENABLED  VALIDATED
+VILLAGE_REVIEW             NN_VREVIEW_ID                        C ENABLED  VALIDATED
+VILLAGE_REVIEW             NN_VREVIEW_NOTE                      C ENABLED  VALIDATED
+VILLAGE_REVIEW             NN_VREVIEW_REASON                    C ENABLED  VALIDATED
+VILLAGE_REVIEW             NN_VREVIEW_STATUS                    C ENABLED  VALIDATED
+VILLAGE_REVIEW             NN_VREVIEW_VILLAGE                   C ENABLED  VALIDATED
+VILLAGE_REVIEW             PK_VILLAGE_REVIEW                    P ENABLED  VALIDATED
+VILLAGE_REVIEW             FK_VREVIEW_SNAPSHOT                  R ENABLED  VALIDATED
+VILLAGE_REVIEW             FK_VREVIEW_VILLAGE                   R ENABLED  VALIDATED
+VILLAGE_REVIEW             UQ_VREVIEW_VILLAGE_REASON            U ENABLED  VALIDATED
+
+55 rows selected.
+

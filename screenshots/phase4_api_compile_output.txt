@@ -1,0 +1,18 @@
+
+Package created.
+
+No errors.
+
+Package body created.
+
+No errors.
+
+OBJECT_NAME                                                                                                                      OBJECT_TYPE             STATUS                     
+-------------------------------------------------------------------------------------------------------------------------------- ----------------------- -------                    
+PKG_ABANYERONDO                                                                                                                  PACKAGE                 VALID                      
+PKG_ABANYERONDO                                                                                                                  PACKAGE BODY            VALID                      
+VW_VERIFIED_DUTY_CONTACTS                                                                                                        VIEW                    VALID                      
+
+
+PL/SQL procedure successfully completed.
+

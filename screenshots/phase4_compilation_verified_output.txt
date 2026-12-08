@@ -1,0 +1,206 @@
+
+View created.
+
+
+View created.
+
+
+View created.
+
+=== REPORTING VIEW SAMPLE ===
+
+VILLAGE_ID                                                                                                                                                                          
+----------------------------------------------------------------------------------------------------                                                                                
+VILLAGE_NAME                                                                                                                                                                        
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SOURCE_NEP                                                                                                                                                                          
+------------------------------                                                                                                                                                      
+CELL_ID                                                                                                                                                                             
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+CELL_NAME                                                                                                                                                                           
+------------------------------------------------------------------------------------------------------------------------                                                            
+SECTOR_ID                                                                                                                                                                           
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SECTOR_NAME                                                                                                                                                                         
+------------------------------------------------------------------------------------------------------------------------                                                            
+DISTRICT_ID                                                                                                                                                                         
+----------------------------------------------------------------------------------------------------------------------------------------------------------------                    
+DISTRICT_NAME                                                                                                                                                                       
+------------------------------------------------------------------------------------------------------------------------                                                            
+PROVINCE_ID                                                                                                                                                                         
+------------------------------------------------------------------------------------------------------------------------                                                            
+PROVINCE_NAME                                                                                                                                                                       
+------------------------------------------------------------------------------------------------------------------------                                                            
+village-42030207                                                                                                                                                                    
+Musebeya                                                                                                                                                                            
+GE                                                                                                                                                                                  
+province-amajyaruguru-district-gakenke-sector-cyabingo-cell-muhororo                                                                                                                
+Muhororo                                                                                                                                                                            
+province-amajyaruguru-district-gakenke-sector-cyabingo                                                                                                                              
+Cyabingo                                                                                                                                                                            
+province-amajyaruguru-district-gakenke                                                                                                                                              
+Gakenke                                                                                                                                                                             
+province-amajyaruguru                                                                                                                                                               
+Amajyaruguru                                                                                                                                                                        
+                                                                                                                                                                                    
+village-42030201                                                                                                                                                                    
+Butaraga                                                                                                                                                                            
+Microgrid                                                                                                                                                                           
+province-amajyaruguru-district-gakenke-sector-cyabingo-cell-muhororo                                                                                                                
+Muhororo                                                                                                                                                                            
+province-amajyaruguru-district-gakenke-sector-cyabingo                                                                                                                              
+Cyabingo                                                                                                                                                                            
+province-amajyaruguru-district-gakenke                                                                                                                                              
+Gakenke                                                                                                                                                                             
+province-amajyaruguru                                                                                                                                                               
+Amajyaruguru                                                                                                                                                                        
+                                                                                                                                                                                    
+village-42030304                                                                                                                                                                    
+Musebeya                                                                                                                                                                            
+GE                                                                                                                                                                                  
+province-amajyaruguru-district-gakenke-sector-cyabingo-cell-muramba                                                                                                                 
+Muramba                                                                                                                                                                             
+province-amajyaruguru-district-gakenke-sector-cyabingo                                                                                                                              
+Cyabingo                                                                                                                                                                            
+province-amajyaruguru-district-gakenke                                                                                                                                              
+Gakenke                                                                                                                                                                             
+province-amajyaruguru                                                                                                                                                               
+Amajyaruguru                                                                                                                                                                        
+                                                                                                                                                                                    
+village-42030306                                                                                                                                                                    
+Rwobe                                                                                                                                                                               
+GE                                                                                                                                                                                  
+province-amajyaruguru-district-gakenke-sector-cyabingo-cell-muramba                                                                                                                 
+Muramba                                                                                                                                                                             
+province-amajyaruguru-district-gakenke-sector-cyabingo                                                                                                                              
+Cyabingo                                                                                                                                                                            
+province-amajyaruguru-district-gakenke                                                                                                                                              
+Gakenke                                                                                                                                                                             
+province-amajyaruguru                                                                                                                                                               
+Amajyaruguru                                                                                                                                                                        
+                                                                                                                                                                                    
+village-42030303                                                                                                                                                                    
+Gatare                                                                                                                                                                              
+SAS                                                                                                                                                                                 
+province-amajyaruguru-district-gakenke-sector-cyabingo-cell-muramba                                                                                                                 
+Muramba                                                                                                                                                                             
+province-amajyaruguru-district-gakenke-sector-cyabingo                                                                                                                              
+Cyabingo                                                                                                                                                                            
+province-amajyaruguru-district-gakenke                                                                                                                                              
+Gakenke                                                                                                                                                                             
+province-amajyaruguru                                                                                                                                                               
+Amajyaruguru                                                                                                                                                                        
+                                                                                                                                                                                    
+
+=== SUMMARY VIEW SAMPLE ===
+
+PROVINCE_NAME                                                                                                                                                                       
+------------------------------------------------------------------------------------------------------------------------                                                            
+DISTRICT_ID                                                                                                                                                                         
+----------------------------------------------------------------------------------------------------------------------------------------------------------------                    
+DISTRICT_NAME                                                                                                            SECTOR_COUNT CELL_COUNT VILLAGE_COUNT                      
+------------------------------------------------------------------------------------------------------------------------ ------------ ---------- -------------                      
+Amajyepfo                                                                                                                                                                           
+province-amajyepfo-district-huye                                                                                                                                                    
+Huye                                                                                                                               14         77           508                      
+                                                                                                                                                                                    
+Amajyepfo                                                                                                                                                                           
+province-amajyepfo-district-nyanza                                                                                                                                                  
+Nyanza                                                                                                                             10         51           420                      
+                                                                                                                                                                                    
+Amajyepfo                                                                                                                                                                           
+province-amajyepfo-district-kamonyi                                                                                                                                                 
+Kamonyi                                                                                                                            12         59           317                      
+                                                                                                                                                                                    
+Amajyepfo                                                                                                                                                                           
+province-amajyepfo-district-muhanga                                                                                                                                                 
+Muhanga                                                                                                                            12         63           331                      
+                                                                                                                                                                                    
+Amajyepfo                                                                                                                                                                           
+province-amajyepfo-district-ruhango                                                                                                                                                 
+Ruhango                                                                                                                             9         59           533                      
+                                                                                                                                                                                    
+
+=== READ ONLY VIEW SAMPLE ===
+
+VILLAGE_ID                                                                                                                                                                          
+----------------------------------------------------------------------------------------------------                                                                                
+VILLAGE_NAME                                                                                                                                                                        
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+CELL_ID                                                                                                                                                                             
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+village-42030207                                                                                                                                                                    
+Musebeya                                                                                                                                                                            
+province-amajyaruguru-district-gakenke-sector-cyabingo-cell-muhororo                                                                                                                
+                                                                                                                                                                                    
+village-42030201                                                                                                                                                                    
+Butaraga                                                                                                                                                                            
+province-amajyaruguru-district-gakenke-sector-cyabingo-cell-muhororo                                                                                                                
+                                                                                                                                                                                    
+village-42030304                                                                                                                                                                    
+Musebeya                                                                                                                                                                            
+province-amajyaruguru-district-gakenke-sector-cyabingo-cell-muramba                                                                                                                 
+                                                                                                                                                                                    
+village-42030306                                                                                                                                                                    
+Rwobe                                                                                                                                                                               
+province-amajyaruguru-district-gakenke-sector-cyabingo-cell-muramba                                                                                                                 
+                                                                                                                                                                                    
+village-42030303                                                                                                                                                                    
+Gatare                                                                                                                                                                              
+province-amajyaruguru-district-gakenke-sector-cyabingo-cell-muramba                                                                                                                 
+                                                                                                                                                                                    
+
+
+Package created.
+
+No errors.
+
+Package body created.
+
+No errors.
+
+OBJECT_NAME                                                                                                                      OBJECT_TYPE             STATUS                     
+-------------------------------------------------------------------------------------------------------------------------------- ----------------------- -------                    
+PKG_ABANY_PUBLIC                                                                                                                 PACKAGE                 VALID                      
+PKG_ABANY_PUBLIC                                                                                                                 PACKAGE BODY            VALID                      
+
+
+no rows selected
+
+
+TABLE_NAME                                                                                                                          COLUMNS                                         
+-------------------------------------------------------------------------------------------------------------------------------- ----------                                         
+AUTHORITY_USER                                                                                                                            4                                         
+CELL                                                                                                                                      3                                         
+CITIZEN_LOCATION_PREF                                                                                                                     3                                         
+CONTACT_LOOKUP_AUDIT                                                                                                                      7                                         
+DISTRICT                                                                                                                                  3                                         
+DUTY_ASSIGNMENT                                                                                                                          11                                         
+DUTY_ATTENDANCE                                                                                                                           5                                         
+DUTY_CHANGE_LOG                                                                                                                           7                                         
+DUTY_SHIFT                                                                                                                                5                                         
+OFFICER_REFERENCE                                                                                                                         8                                         
+PATROL_POST                                                                                                                               4                                         
+PERSONNEL_EVENT                                                                                                                          11                                         
+PERSONNEL_SOURCE                                                                                                                          5                                         
+POST_COVERAGE                                                                                                                             2                                         
+PROVINCE                                                                                                                                  3                                         
+PUBLIC_DUTY_CONTACT                                                                                                                       9                                         
+SECTOR                                                                                                                                    3                                         
+SOURCE_SNAPSHOT                                                                                                                          11                                         
+STG_RAW_SOURCE                                                                                                                           11                                         
+STG_RAW_UNIT                                                                                                                              9                                         
+VILLAGE                                                                                                                                   4                                         
+VILLAGE_REVIEW                                                                                                                            7                                         
+VW_ACTIVE_COVERAGE_SUMMARY                                                                                                                5                                         
+VW_DISTRICT_COUNTS                                                                                                                        6                                         
+VW_PUBLIC_VILLAGES                                                                                                                        3                                         
+VW_SUPERVISOR_DUTY_PLAN                                                                                                                  11                                         
+VW_VERIFIED_DUTY_CONTACTS                                                                                                                14                                         
+VW_VILLAGE_LOCATION                                                                                                                      11                                         
+
+28 rows selected.
+
+
+no rows selected
+

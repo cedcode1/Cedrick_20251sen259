@@ -1,0 +1,8 @@
+**/.env
+**/node_modules/
+/tmp/
+/data/staging/*.csv
+/data/staging/*.log
+/data/staging/*.bad
+/data/staging/*.dsc
+**/__pycache__/

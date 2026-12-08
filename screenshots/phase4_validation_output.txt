@@ -1,0 +1,609 @@
+=== IDENTITY / CAPTURE TIME ===
+
+CONNECTED_USER   PDB_NAME                         CAPTURED_AT
+---------------- -------------------------------- --------------------------
+CEDRICK_ADMIN    MON_20251SEN259_CEDRICK_AB_DB    2026-12-08 22:53:14 +02:00
+
+=== STAGING VS 3NF COUNTS ===
+
+ITEM          ROW_COUNT
+------------ ----------
+STAGE_UNITS       17409
+SOURCE_FILES          5
+PROVINCE              5
+DISTRICT             30
+SECTOR              416
+CELL               2142
+VILLAGE           14816
+REVIEWS              14
+
+8 rows selected.
+
+=== PARENTS MISSING: EXPECT ALL ZERO ===
+
+LINK               ORPHAN_ROWS
+------------------ -----------
+DISTRICT->PROVINCE           0
+SECTOR->DISTRICT             0
+CELL->SECTOR                 0
+VILLAGE->CELL                0
+PROVINCE->SOURCE             0
+REVIEW->VILLAGE              0
+
+6 rows selected.
+
+=== ALL CONSTRAINTS MUST BE ENABLED AND VALIDATED ===
+
+TABLE_NAME                 CONSTRAINT_NAME                      C STATUS   VALIDATED     DELETE_RU
+-------------------------- ------------------------------------ - -------- ------------- ---------
+CELL                       FK_CELL_SECTOR                       R ENABLED  VALIDATED     NO ACTION
+CELL                       NN_CELL_ID                           C ENABLED  VALIDATED
+CELL                       NN_CELL_NAME                         C ENABLED  VALIDATED
+CELL                       NN_CELL_SECTOR                       C ENABLED  VALIDATED
+CELL                       PK_CELL                              P ENABLED  VALIDATED
+DISTRICT                   FK_DISTRICT_PROVINCE                 R ENABLED  VALIDATED     NO ACTION
+DISTRICT                   NN_DIST_ID                           C ENABLED  VALIDATED
+DISTRICT                   NN_DIST_NAME                         C ENABLED  VALIDATED
+DISTRICT                   NN_DIST_PROV                         C ENABLED  VALIDATED
+DISTRICT                   PK_DISTRICT                          P ENABLED  VALIDATED
+PROVINCE                   FK_PROVINCE_SNAPSHOT                 R ENABLED  VALIDATED     NO ACTION
+PROVINCE                   NN_PROV_ID                           C ENABLED  VALIDATED
+PROVINCE                   NN_PROV_NAME                         C ENABLED  VALIDATED
+PROVINCE                   NN_PROV_SNAP                         C ENABLED  VALIDATED
+PROVINCE                   PK_PROVINCE                          P ENABLED  VALIDATED
+SECTOR                     FK_SECTOR_DISTRICT                   R ENABLED  VALIDATED     NO ACTION
+SECTOR                     NN_SECTOR_DIST                       C ENABLED  VALIDATED
+SECTOR                     NN_SECTOR_ID                         C ENABLED  VALIDATED
+SECTOR                     NN_SECTOR_NAME                       C ENABLED  VALIDATED
+SECTOR                     PK_SECTOR                            P ENABLED  VALIDATED
+SOURCE_SNAPSHOT            CK_SS_COUNTRY                        C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            NN_SS_CODESTD                        C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            NN_SS_COUNTRY                        C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            NN_SS_DATASETVER                     C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            NN_SS_DATE                           C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            NN_SS_FILENAME                       C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            NN_SS_GITSHA                         C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            NN_SS_ID                             C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            NN_SS_LICENSE                        C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            NN_SS_TITLE                          C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            NN_SS_URL                            C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            NN_SS_VERSION                        C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            PK_SOURCE_SNAPSHOT                   P ENABLED  VALIDATED
+SOURCE_SNAPSHOT            UQ_SS_FILENAME                       U ENABLED  VALIDATED
+SOURCE_SNAPSHOT            UQ_SS_GITSHA                         U ENABLED  VALIDATED
+SOURCE_SNAPSHOT            UQ_SS_SOURCE_URL                     U ENABLED  VALIDATED
+VILLAGE                    CK_VILLAGE_NEP                       C ENABLED  VALIDATED
+VILLAGE                    FK_VILLAGE_CELL                      R ENABLED  VALIDATED     NO ACTION
+VILLAGE                    NN_VILLAGE_CELL                      C ENABLED  VALIDATED
+VILLAGE                    NN_VILLAGE_ID                        C ENABLED  VALIDATED
+VILLAGE                    NN_VILLAGE_NAME                      C ENABLED  VALIDATED
+VILLAGE                    NN_VILLAGE_NEP                       C ENABLED  VALIDATED
+VILLAGE                    PK_VILLAGE                           P ENABLED  VALIDATED
+VILLAGE_REVIEW             CK_VREVIEW_REASON                    C ENABLED  VALIDATED
+VILLAGE_REVIEW             CK_VREVIEW_STATUS                    C ENABLED  VALIDATED
+VILLAGE_REVIEW             FK_VREVIEW_SNAPSHOT                  R ENABLED  VALIDATED     SET NULL
+VILLAGE_REVIEW             FK_VREVIEW_VILLAGE                   R ENABLED  VALIDATED     CASCADE
+VILLAGE_REVIEW             NN_VREVIEW_CREATED                   C ENABLED  VALIDATED
+VILLAGE_REVIEW             NN_VREVIEW_ID                        C ENABLED  VALIDATED
+VILLAGE_REVIEW             NN_VREVIEW_NOTE                      C ENABLED  VALIDATED
+VILLAGE_REVIEW             NN_VREVIEW_REASON                    C ENABLED  VALIDATED
+VILLAGE_REVIEW             NN_VREVIEW_STATUS                    C ENABLED  VALIDATED
+VILLAGE_REVIEW             NN_VREVIEW_VILLAGE                   C ENABLED  VALIDATED
+VILLAGE_REVIEW             PK_VILLAGE_REVIEW                    P ENABLED  VALIDATED
+VILLAGE_REVIEW             UQ_VREVIEW_VILLAGE_REASON            U ENABLED  VALIDATED
+
+55 rows selected.
+
+
+DISABLED_OR_UNVALIDATED
+-----------------------
+                      0
+
+=== REAL JOIN, GROUP BY, SUBQUERY, VIEWS ===
+
+VILLAGE_ID
+----------------------------------------------------------------------------------------------------
+VILLAGE_NAME
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SOURCE_NEP
+------------------------------
+CELL_ID
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+CELL_NAME
+------------------------------------------------------------------------------------------------------------------------
+SECTOR_ID
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SECTOR_NAME
+------------------------------------------------------------------------------------------------------------------------
+DISTRICT_ID
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+DISTRICT_NAME
+------------------------------------------------------------------------------------------------------------------------
+PROVINCE_ID
+------------------------------------------------------------------------------------------------------------------------
+PROVINCE_NAME
+------------------------------------------------------------------------------------------------------------------------
+village-42030207
+Musebeya
+GE
+province-amajyaruguru-district-gakenke-sector-cyabingo-cell-muhororo
+Muhororo
+province-amajyaruguru-district-gakenke-sector-cyabingo
+Cyabingo
+province-amajyaruguru-district-gakenke
+Gakenke
+province-amajyaruguru
+Amajyaruguru
+
+village-42030201
+Butaraga
+Microgrid
+province-amajyaruguru-district-gakenke-sector-cyabingo-cell-muhororo
+Muhororo
+province-amajyaruguru-district-gakenke-sector-cyabingo
+Cyabingo
+province-amajyaruguru-district-gakenke
+Gakenke
+province-amajyaruguru
+Amajyaruguru
+
+village-42030304
+Musebeya
+GE
+province-amajyaruguru-district-gakenke-sector-cyabingo-cell-muramba
+Muramba
+province-amajyaruguru-district-gakenke-sector-cyabingo
+Cyabingo
+province-amajyaruguru-district-gakenke
+Gakenke
+province-amajyaruguru
+Amajyaruguru
+
+village-42030306
+Rwobe
+GE
+province-amajyaruguru-district-gakenke-sector-cyabingo-cell-muramba
+Muramba
+province-amajyaruguru-district-gakenke-sector-cyabingo
+Cyabingo
+province-amajyaruguru-district-gakenke
+Gakenke
+province-amajyaruguru
+Amajyaruguru
+
+village-42030303
+Gatare
+SAS
+province-amajyaruguru-district-gakenke-sector-cyabingo-cell-muramba
+Muramba
+province-amajyaruguru-district-gakenke-sector-cyabingo
+Cyabingo
+province-amajyaruguru-district-gakenke
+Gakenke
+province-amajyaruguru
+Amajyaruguru
+
+
+
+PROVINCE_NAME
+------------------------------------------------------------------------------------------------------------------------
+DISTRICT_ID
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+DISTRICT_NAME                                                                                                            SECTOR_COUNT CELL_COUNT VILLAGE_COUNT
+------------------------------------------------------------------------------------------------------------------------ ------------ ---------- -------------
+Amajyepfo
+province-amajyepfo-district-huye
+Huye                                                                                                                               14         77           508
+
+Amajyepfo
+province-amajyepfo-district-nyanza
+Nyanza                                                                                                                             10         51           420
+
+Amajyepfo
+province-amajyepfo-district-kamonyi
+Kamonyi                                                                                                                            12         59           317
+
+Amajyepfo
+province-amajyepfo-district-muhanga
+Muhanga                                                                                                                            12         63           331
+
+Amajyepfo
+province-amajyepfo-district-ruhango
+Ruhango                                                                                                                             9         59           533
+
+
+
+VILLAGE_ID
+----------------------------------------------------------------------------------------------------
+VILLAGE_NAME
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+village-11010104
+Izuba
+
+village-11010106
+Nyenyeri
+
+village-11010108
+Ubumwe
+
+village-11010111
+Umurabyo
+
+village-11010113
+Vugizo
+
+village-11010201
+Akinyambo
+
+village-11010203
+Gitwa
+
+village-11010205
+Mpazi
+
+village-11010403
+Umubano
+
+village-11010405
+Umuhoza
+
+
+10 rows selected.
+
+
+VILLAGE_ID
+----------------------------------------------------------------------------------------------------
+VILLAGE_NAME
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+CELL_ID
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+village-42030207
+Musebeya
+province-amajyaruguru-district-gakenke-sector-cyabingo-cell-muhororo
+
+village-42030201
+Butaraga
+province-amajyaruguru-district-gakenke-sector-cyabingo-cell-muhororo
+
+village-42030304
+Musebeya
+province-amajyaruguru-district-gakenke-sector-cyabingo-cell-muramba
+
+village-42030306
+Rwobe
+province-amajyaruguru-district-gakenke-sector-cyabingo-cell-muramba
+
+village-42030303
+Gatare
+province-amajyaruguru-district-gakenke-sector-cyabingo-cell-muramba
+
+
+=== CITIZEN-FIRST OPERATIONAL SCHEMA VALIDATION ===
+
+TABLE_NAME
+--------------------------
+AUTHORITY_USER
+CITIZEN_LOCATION_PREF
+CONTACT_LOOKUP_AUDIT
+DUTY_ASSIGNMENT
+DUTY_ATTENDANCE
+DUTY_CHANGE_LOG
+DUTY_SHIFT
+OFFICER_REFERENCE
+PATROL_POST
+PERSONNEL_EVENT
+PERSONNEL_SOURCE
+POST_COVERAGE
+PUBLIC_DUTY_CONTACT
+
+13 rows selected.
+
+
+EXPECTED_20_PERMANENT_TABLES
+----------------------------
+                          20
+
+
+EXPECTED_26_FK_CONSTRAINTS
+--------------------------
+                        26
+
+
+no rows selected
+
+
+OBJECT_NAME                          OBJECT_TYPE             STATUS
+------------------------------------ ----------------------- -------
+PKG_ABANYERONDO                      PACKAGE                 VALID
+PKG_ABANYERONDO                      PACKAGE BODY            VALID
+VW_ACTIVE_COVERAGE_SUMMARY           VIEW                    VALID
+VW_SUPERVISOR_DUTY_PLAN              VIEW                    VALID
+VW_VERIFIED_DUTY_CONTACTS            VIEW                    VALID
+
+
+CURRENTLY_VERIFIED_DUTY_ROWS
+----------------------------
+                           0
+
+
+LOOKUP_AUDIT_ROWS
+-----------------
+                0
+
+=== COMPLETE SCHEMA / INDEX / COMPILATION AUDIT ===
+
+TABLE_NAME                 CONSTRAINT_NAME                      C STATUS   VALIDATED     DELETE_RU
+-------------------------- ------------------------------------ - -------- ------------- ---------
+AUTHORITY_USER             CK_AU_ACTIVE                         C ENABLED  VALIDATED
+AUTHORITY_USER             CK_AU_ROLE                           C ENABLED  VALIDATED
+AUTHORITY_USER             NN_AU_ACTIVE                         C ENABLED  VALIDATED
+AUTHORITY_USER             NN_AU_ID                             C ENABLED  VALIDATED
+AUTHORITY_USER             NN_AU_LOGIN                          C ENABLED  VALIDATED
+AUTHORITY_USER             NN_AU_ROLE                           C ENABLED  VALIDATED
+AUTHORITY_USER             PK_AUTHORITY_USER                    P ENABLED  VALIDATED
+AUTHORITY_USER             UQ_AU_LOGIN                          U ENABLED  VALIDATED
+CELL                       FK_CELL_SECTOR                       R ENABLED  VALIDATED     NO ACTION
+CELL                       NN_CELL_ID                           C ENABLED  VALIDATED
+CELL                       NN_CELL_NAME                         C ENABLED  VALIDATED
+CELL                       NN_CELL_SECTOR                       C ENABLED  VALIDATED
+CELL                       PK_CELL                              P ENABLED  VALIDATED
+CITIZEN_LOCATION_PREF      FK_CP_VILLAGE                        R ENABLED  VALIDATED     NO ACTION
+CITIZEN_LOCATION_PREF      NN_CP_KEY                            C ENABLED  VALIDATED
+CITIZEN_LOCATION_PREF      NN_CP_UPDATED                        C ENABLED  VALIDATED
+CITIZEN_LOCATION_PREF      NN_CP_VILLAGE                        C ENABLED  VALIDATED
+CITIZEN_LOCATION_PREF      PK_CITIZEN_LOCATION_PREF             P ENABLED  VALIDATED
+CONTACT_LOOKUP_AUDIT       CK_LA_COUNT                          C ENABLED  VALIDATED
+CONTACT_LOOKUP_AUDIT       CK_LA_FALLBACK                       C ENABLED  VALIDATED
+CONTACT_LOOKUP_AUDIT       CK_LA_LEVEL                          C ENABLED  VALIDATED
+CONTACT_LOOKUP_AUDIT       NN_LA_AT                             C ENABLED  VALIDATED
+CONTACT_LOOKUP_AUDIT       NN_LA_COUNT                          C ENABLED  VALIDATED
+CONTACT_LOOKUP_AUDIT       NN_LA_FALLBACK                       C ENABLED  VALIDATED
+CONTACT_LOOKUP_AUDIT       NN_LA_ID                             C ENABLED  VALIDATED
+CONTACT_LOOKUP_AUDIT       NN_LA_KEY                            C ENABLED  VALIDATED
+CONTACT_LOOKUP_AUDIT       NN_LA_LEVEL                          C ENABLED  VALIDATED
+CONTACT_LOOKUP_AUDIT       PK_CONTACT_LOOKUP_AUDIT              P ENABLED  VALIDATED
+DISTRICT                   FK_DISTRICT_PROVINCE                 R ENABLED  VALIDATED     NO ACTION
+DISTRICT                   NN_DIST_ID                           C ENABLED  VALIDATED
+DISTRICT                   NN_DIST_NAME                         C ENABLED  VALIDATED
+DISTRICT                   NN_DIST_PROV                         C ENABLED  VALIDATED
+DISTRICT                   PK_DISTRICT                          P ENABLED  VALIDATED
+DUTY_ASSIGNMENT            CK_DA_ACTIVE                         C ENABLED  VALIDATED
+DUTY_ASSIGNMENT            CK_DA_APPROVAL                       C ENABLED  VALIDATED
+DUTY_ASSIGNMENT            CK_DA_ORIGIN                         C ENABLED  VALIDATED
+DUTY_ASSIGNMENT            CK_DA_STATUS                         C ENABLED  VALIDATED
+DUTY_ASSIGNMENT            FK_DA_APPROVER                       R ENABLED  VALIDATED     NO ACTION
+DUTY_ASSIGNMENT            FK_DA_OFFICER                        R ENABLED  VALIDATED     NO ACTION
+DUTY_ASSIGNMENT            FK_DA_POST                           R ENABLED  VALIDATED     NO ACTION
+DUTY_ASSIGNMENT            FK_DA_SHIFT                          R ENABLED  VALIDATED     NO ACTION
+DUTY_ASSIGNMENT            NN_DA_ID                             C ENABLED  VALIDATED
+DUTY_ASSIGNMENT            NN_DA_OFFICER                        C ENABLED  VALIDATED
+DUTY_ASSIGNMENT            NN_DA_ORIGIN                         C ENABLED  VALIDATED
+DUTY_ASSIGNMENT            NN_DA_POST                           C ENABLED  VALIDATED
+DUTY_ASSIGNMENT            NN_DA_SHIFT                          C ENABLED  VALIDATED
+DUTY_ASSIGNMENT            NN_DA_STATUS                         C ENABLED  VALIDATED
+DUTY_ASSIGNMENT            PK_DUTY_ASSIGNMENT                   P ENABLED  VALIDATED
+DUTY_ASSIGNMENT            UQ_DA_SHIFT_OFFICER                  U ENABLED  VALIDATED
+DUTY_ATTENDANCE            CK_ATT_STATUS                        C ENABLED  VALIDATED
+DUTY_ATTENDANCE            FK_ATT_ASSIGNMENT                    R ENABLED  VALIDATED     NO ACTION
+DUTY_ATTENDANCE            FK_ATT_SUPERVISOR                    R ENABLED  VALIDATED     NO ACTION
+DUTY_ATTENDANCE            NN_ATT_ASSIGN                        C ENABLED  VALIDATED
+DUTY_ATTENDANCE            NN_ATT_AT                            C ENABLED  VALIDATED
+DUTY_ATTENDANCE            NN_ATT_ID                            C ENABLED  VALIDATED
+DUTY_ATTENDANCE            NN_ATT_STATUS                        C ENABLED  VALIDATED
+DUTY_ATTENDANCE            NN_ATT_SUPERVISOR                    C ENABLED  VALIDATED
+DUTY_ATTENDANCE            PK_DUTY_ATTENDANCE                   P ENABLED  VALIDATED
+DUTY_ATTENDANCE            UQ_ATT_ASSIGNMENT                    U ENABLED  VALIDATED
+DUTY_CHANGE_LOG            FK_CH_ASSIGNMENT                     R ENABLED  VALIDATED     NO ACTION
+DUTY_CHANGE_LOG            FK_CH_USER                           R ENABLED  VALIDATED     NO ACTION
+DUTY_CHANGE_LOG            NN_CH_ASSIGN                         C ENABLED  VALIDATED
+DUTY_CHANGE_LOG            NN_CH_AT                             C ENABLED  VALIDATED
+DUTY_CHANGE_LOG            NN_CH_ID                             C ENABLED  VALIDATED
+DUTY_CHANGE_LOG            NN_CH_NEW                            C ENABLED  VALIDATED
+DUTY_CHANGE_LOG            NN_CH_OLD                            C ENABLED  VALIDATED
+DUTY_CHANGE_LOG            NN_CH_REASON                         C ENABLED  VALIDATED
+DUTY_CHANGE_LOG            NN_CH_USER                           C ENABLED  VALIDATED
+DUTY_CHANGE_LOG            PK_DUTY_CHANGE_LOG                   P ENABLED  VALIDATED
+DUTY_SHIFT                 CK_DS_STATUS                         C ENABLED  VALIDATED
+DUTY_SHIFT                 CK_DS_TIMES                          C ENABLED  VALIDATED
+DUTY_SHIFT                 NN_DS_CREATED                        C ENABLED  VALIDATED
+DUTY_SHIFT                 NN_DS_END                            C ENABLED  VALIDATED
+DUTY_SHIFT                 NN_DS_ID                             C ENABLED  VALIDATED
+DUTY_SHIFT                 NN_DS_START                          C ENABLED  VALIDATED
+DUTY_SHIFT                 NN_DS_STATUS                         C ENABLED  VALIDATED
+DUTY_SHIFT                 PK_DUTY_SHIFT                        P ENABLED  VALIDATED
+OFFICER_REFERENCE          CK_OR_STATUS                         C ENABLED  VALIDATED
+OFFICER_REFERENCE          FK_OR_SOURCE                         R ENABLED  VALIDATED     NO ACTION
+OFFICER_REFERENCE          FK_OR_VILLAGE                        R ENABLED  VALIDATED     NO ACTION
+OFFICER_REFERENCE          NN_OR_ALIAS                          C ENABLED  VALIDATED
+OFFICER_REFERENCE          NN_OR_EVENTAT                        C ENABLED  VALIDATED
+OFFICER_REFERENCE          NN_OR_EXT                            C ENABLED  VALIDATED
+OFFICER_REFERENCE          NN_OR_ID                             C ENABLED  VALIDATED
+OFFICER_REFERENCE          NN_OR_SOURCE                         C ENABLED  VALIDATED
+OFFICER_REFERENCE          NN_OR_STATUS                         C ENABLED  VALIDATED
+OFFICER_REFERENCE          NN_OR_SYNCED                         C ENABLED  VALIDATED
+OFFICER_REFERENCE          NN_OR_VILLAGE                        C ENABLED  VALIDATED
+OFFICER_REFERENCE          PK_OFFICER_REFERENCE                 P ENABLED  VALIDATED
+OFFICER_REFERENCE          UQ_OR_SOURCE_REF                     U ENABLED  VALIDATED
+PATROL_POST                CK_POST_ENABLED                      C ENABLED  VALIDATED
+PATROL_POST                FK_POST_VILLAGE                      R ENABLED  VALIDATED     NO ACTION
+PATROL_POST                NN_POST_ENABLED                      C ENABLED  VALIDATED
+PATROL_POST                NN_POST_ID                           C ENABLED  VALIDATED
+PATROL_POST                NN_POST_LABEL                        C ENABLED  VALIDATED
+PATROL_POST                NN_POST_VILLAGE                      C ENABLED  VALIDATED
+PATROL_POST                PK_PATROL_POST                       P ENABLED  VALIDATED
+PERSONNEL_EVENT            CK_PE_KIND                           C ENABLED  VALIDATED
+PERSONNEL_EVENT            CK_PE_STATE                          C ENABLED  VALIDATED
+PERSONNEL_EVENT            FK_PE_OFFICER                        R ENABLED  VALIDATED     NO ACTION
+PERSONNEL_EVENT            FK_PE_SOURCE                         R ENABLED  VALIDATED     NO ACTION
+PERSONNEL_EVENT            FK_PE_VILLAGE                        R ENABLED  VALIDATED     NO ACTION
+PERSONNEL_EVENT            NN_PE_EFFECTIVE                      C ENABLED  VALIDATED
+PERSONNEL_EVENT            NN_PE_EXTERNAL                       C ENABLED  VALIDATED
+PERSONNEL_EVENT            NN_PE_ID                             C ENABLED  VALIDATED
+PERSONNEL_EVENT            NN_PE_KIND                           C ENABLED  VALIDATED
+PERSONNEL_EVENT            NN_PE_OCCURRED                       C ENABLED  VALIDATED
+PERSONNEL_EVENT            NN_PE_OFFICER                        C ENABLED  VALIDATED
+PERSONNEL_EVENT            NN_PE_RECEIVED                       C ENABLED  VALIDATED
+PERSONNEL_EVENT            NN_PE_SOURCE                         C ENABLED  VALIDATED
+PERSONNEL_EVENT            NN_PE_STATUS                         C ENABLED  VALIDATED
+PERSONNEL_EVENT            PK_PERSONNEL_EVENT                   P ENABLED  VALIDATED
+PERSONNEL_EVENT            UQ_PE_SOURCE_EVENT                   U ENABLED  VALIDATED
+PERSONNEL_SOURCE           CK_PS_AGE                            C ENABLED  VALIDATED
+PERSONNEL_SOURCE           CK_PS_ENABLED                        C ENABLED  VALIDATED
+PERSONNEL_SOURCE           NN_PS_CODE                           C ENABLED  VALIDATED
+PERSONNEL_SOURCE           NN_PS_ENABLED                        C ENABLED  VALIDATED
+
+TABLE_NAME                 CONSTRAINT_NAME                      C STATUS   VALIDATED     DELETE_RU
+-------------------------- ------------------------------------ - -------- ------------- ---------
+PERSONNEL_SOURCE           NN_PS_LABEL                          C ENABLED  VALIDATED
+PERSONNEL_SOURCE           NN_PS_MAXAGE                         C ENABLED  VALIDATED
+PERSONNEL_SOURCE           PK_PERSONNEL_SOURCE                  P ENABLED  VALIDATED
+POST_COVERAGE              FK_PC_POST                           R ENABLED  VALIDATED     CASCADE
+POST_COVERAGE              FK_PC_VILLAGE                        R ENABLED  VALIDATED     NO ACTION
+POST_COVERAGE              NN_PC_POST                           C ENABLED  VALIDATED
+POST_COVERAGE              NN_PC_VILLAGE                        C ENABLED  VALIDATED
+POST_COVERAGE              PK_POST_COVERAGE                     P ENABLED  VALIDATED
+PROVINCE                   FK_PROVINCE_SNAPSHOT                 R ENABLED  VALIDATED     NO ACTION
+PROVINCE                   NN_PROV_ID                           C ENABLED  VALIDATED
+PROVINCE                   NN_PROV_NAME                         C ENABLED  VALIDATED
+PROVINCE                   NN_PROV_SNAP                         C ENABLED  VALIDATED
+PROVINCE                   PK_PROVINCE                          P ENABLED  VALIDATED
+PUBLIC_DUTY_CONTACT        CK_CT_APPROVED                       C ENABLED  VALIDATED
+PUBLIC_DUTY_CONTACT        CK_CT_AUTHORITY                      C ENABLED  VALIDATED
+PUBLIC_DUTY_CONTACT        CK_CT_TYPE                           C ENABLED  VALIDATED
+PUBLIC_DUTY_CONTACT        FK_CT_APPROVER                       R ENABLED  VALIDATED     NO ACTION
+PUBLIC_DUTY_CONTACT        FK_CT_POST                           R ENABLED  VALIDATED     NO ACTION
+PUBLIC_DUTY_CONTACT        NN_CT_APPROVED                       C ENABLED  VALIDATED
+PUBLIC_DUTY_CONTACT        NN_CT_ID                             C ENABLED  VALIDATED
+PUBLIC_DUTY_CONTACT        NN_CT_LABEL                          C ENABLED  VALIDATED
+PUBLIC_DUTY_CONTACT        NN_CT_POST                           C ENABLED  VALIDATED
+PUBLIC_DUTY_CONTACT        NN_CT_TYPE                           C ENABLED  VALIDATED
+PUBLIC_DUTY_CONTACT        NN_CT_VALUE                          C ENABLED  VALIDATED
+PUBLIC_DUTY_CONTACT        PK_PUBLIC_DUTY_CONTACT               P ENABLED  VALIDATED
+PUBLIC_DUTY_CONTACT        UQ_CT_POST_VALUE                     U ENABLED  VALIDATED
+SECTOR                     FK_SECTOR_DISTRICT                   R ENABLED  VALIDATED     NO ACTION
+SECTOR                     NN_SECTOR_DIST                       C ENABLED  VALIDATED
+SECTOR                     NN_SECTOR_ID                         C ENABLED  VALIDATED
+SECTOR                     NN_SECTOR_NAME                       C ENABLED  VALIDATED
+SECTOR                     PK_SECTOR                            P ENABLED  VALIDATED
+SOURCE_SNAPSHOT            CK_SS_COUNTRY                        C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            NN_SS_CODESTD                        C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            NN_SS_COUNTRY                        C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            NN_SS_DATASETVER                     C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            NN_SS_DATE                           C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            NN_SS_FILENAME                       C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            NN_SS_GITSHA                         C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            NN_SS_ID                             C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            NN_SS_LICENSE                        C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            NN_SS_TITLE                          C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            NN_SS_URL                            C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            NN_SS_VERSION                        C ENABLED  VALIDATED
+SOURCE_SNAPSHOT            PK_SOURCE_SNAPSHOT                   P ENABLED  VALIDATED
+SOURCE_SNAPSHOT            UQ_SS_FILENAME                       U ENABLED  VALIDATED
+SOURCE_SNAPSHOT            UQ_SS_GITSHA                         U ENABLED  VALIDATED
+SOURCE_SNAPSHOT            UQ_SS_SOURCE_URL                     U ENABLED  VALIDATED
+VILLAGE                    CK_VILLAGE_NEP                       C ENABLED  VALIDATED
+VILLAGE                    FK_VILLAGE_CELL                      R ENABLED  VALIDATED     NO ACTION
+VILLAGE                    NN_VILLAGE_CELL                      C ENABLED  VALIDATED
+VILLAGE                    NN_VILLAGE_ID                        C ENABLED  VALIDATED
+VILLAGE                    NN_VILLAGE_NAME                      C ENABLED  VALIDATED
+VILLAGE                    NN_VILLAGE_NEP                       C ENABLED  VALIDATED
+VILLAGE                    PK_VILLAGE                           P ENABLED  VALIDATED
+VILLAGE_REVIEW             CK_VREVIEW_REASON                    C ENABLED  VALIDATED
+VILLAGE_REVIEW             CK_VREVIEW_STATUS                    C ENABLED  VALIDATED
+VILLAGE_REVIEW             FK_VREVIEW_SNAPSHOT                  R ENABLED  VALIDATED     SET NULL
+VILLAGE_REVIEW             FK_VREVIEW_VILLAGE                   R ENABLED  VALIDATED     CASCADE
+VILLAGE_REVIEW             NN_VREVIEW_CREATED                   C ENABLED  VALIDATED
+VILLAGE_REVIEW             NN_VREVIEW_ID                        C ENABLED  VALIDATED
+VILLAGE_REVIEW             NN_VREVIEW_NOTE                      C ENABLED  VALIDATED
+VILLAGE_REVIEW             NN_VREVIEW_REASON                    C ENABLED  VALIDATED
+VILLAGE_REVIEW             NN_VREVIEW_STATUS                    C ENABLED  VALIDATED
+VILLAGE_REVIEW             NN_VREVIEW_VILLAGE                   C ENABLED  VALIDATED
+VILLAGE_REVIEW             PK_VILLAGE_REVIEW                    P ENABLED  VALIDATED
+VILLAGE_REVIEW             UQ_VREVIEW_VILLAGE_REASON            U ENABLED  VALIDATED
+VW_PUBLIC_VILLAGES         CK_VW_PUBLIC_VILLAGES_RO             O ENABLED  NOT VALIDATED
+
+184 rows selected.
+
+
+INDEX_NAME                           TABLE_NAME                 INDEX_TYPE                  UNIQUENES TABLESPACE_NAME                STATUS
+------------------------------------ -------------------------- --------------------------- --------- ------------------------------ --------
+PK_AUTHORITY_USER                    AUTHORITY_USER             NORMAL                      UNIQUE    ABANY_IDX                      VALID
+UQ_AU_LOGIN                          AUTHORITY_USER             NORMAL                      UNIQUE    ABANY_IDX                      VALID
+IDX_CELL_SECTOR                      CELL                       NORMAL                      NONUNIQUE ABANY_IDX                      VALID
+PK_CELL                              CELL                       NORMAL                      UNIQUE    ABANY_IDX                      VALID
+IDX_CP_VILLAGE                       CITIZEN_LOCATION_PREF      NORMAL                      NONUNIQUE ABANY_IDX                      VALID
+PK_CITIZEN_LOCATION_PREF             CITIZEN_LOCATION_PREF      NORMAL                      UNIQUE    ABANY_IDX                      VALID
+IDX_LA_SEARCH                        CONTACT_LOOKUP_AUDIT       FUNCTION-BASED NORMAL       NONUNIQUE ABANY_IDX                      VALID
+PK_CONTACT_LOOKUP_AUDIT              CONTACT_LOOKUP_AUDIT       NORMAL                      UNIQUE    ABANY_IDX                      VALID
+IDX_DISTRICT_PROVINCE                DISTRICT                   NORMAL                      NONUNIQUE ABANY_IDX                      VALID
+PK_DISTRICT                          DISTRICT                   NORMAL                      UNIQUE    ABANY_IDX                      VALID
+IDX_DA_APPROVER                      DUTY_ASSIGNMENT            NORMAL                      NONUNIQUE ABANY_IDX                      VALID
+IDX_DA_OFFICER                       DUTY_ASSIGNMENT            NORMAL                      NONUNIQUE ABANY_IDX                      VALID
+IDX_DA_POST                          DUTY_ASSIGNMENT            NORMAL                      NONUNIQUE ABANY_IDX                      VALID
+IDX_DA_STATUS_SHIFT                  DUTY_ASSIGNMENT            NORMAL                      NONUNIQUE ABANY_IDX                      VALID
+PK_DUTY_ASSIGNMENT                   DUTY_ASSIGNMENT            NORMAL                      UNIQUE    ABANY_IDX                      VALID
+UQ_DA_SHIFT_OFFICER                  DUTY_ASSIGNMENT            NORMAL                      UNIQUE    ABANY_IDX                      VALID
+IDX_ATT_SUPERVISOR                   DUTY_ATTENDANCE            NORMAL                      NONUNIQUE ABANY_IDX                      VALID
+PK_DUTY_ATTENDANCE                   DUTY_ATTENDANCE            NORMAL                      UNIQUE    ABANY_IDX                      VALID
+UQ_ATT_ASSIGNMENT                    DUTY_ATTENDANCE            NORMAL                      UNIQUE    ABANY_IDX                      VALID
+IDX_CH_ASSIGNMENT                    DUTY_CHANGE_LOG            NORMAL                      NONUNIQUE ABANY_IDX                      VALID
+IDX_CH_USER                          DUTY_CHANGE_LOG            NORMAL                      NONUNIQUE ABANY_IDX                      VALID
+PK_DUTY_CHANGE_LOG                   DUTY_CHANGE_LOG            NORMAL                      UNIQUE    ABANY_IDX                      VALID
+IDX_DS_STATUS_TIMES                  DUTY_SHIFT                 FUNCTION-BASED NORMAL       NONUNIQUE ABANY_IDX                      VALID
+PK_DUTY_SHIFT                        DUTY_SHIFT                 NORMAL                      UNIQUE    ABANY_IDX                      VALID
+IDX_OR_VILLAGE                       OFFICER_REFERENCE          NORMAL                      NONUNIQUE ABANY_IDX                      VALID
+PK_OFFICER_REFERENCE                 OFFICER_REFERENCE          NORMAL                      UNIQUE    ABANY_IDX                      VALID
+UQ_OR_SOURCE_REF                     OFFICER_REFERENCE          NORMAL                      UNIQUE    ABANY_IDX                      VALID
+IDX_POST_VILLAGE                     PATROL_POST                NORMAL                      NONUNIQUE ABANY_IDX                      VALID
+PK_PATROL_POST                       PATROL_POST                NORMAL                      UNIQUE    ABANY_IDX                      VALID
+IDX_PE_OFFICER                       PERSONNEL_EVENT            NORMAL                      NONUNIQUE ABANY_IDX                      VALID
+IDX_PE_VILLAGE                       PERSONNEL_EVENT            NORMAL                      NONUNIQUE ABANY_IDX                      VALID
+PK_PERSONNEL_EVENT                   PERSONNEL_EVENT            NORMAL                      UNIQUE    ABANY_IDX                      VALID
+UQ_PE_SOURCE_EVENT                   PERSONNEL_EVENT            NORMAL                      UNIQUE    ABANY_IDX                      VALID
+PK_PERSONNEL_SOURCE                  PERSONNEL_SOURCE           NORMAL                      UNIQUE    ABANY_IDX                      VALID
+IDX_PC_VILLAGE                       POST_COVERAGE              NORMAL                      NONUNIQUE ABANY_IDX                      VALID
+PK_POST_COVERAGE                     POST_COVERAGE              NORMAL                      UNIQUE    ABANY_IDX                      VALID
+IDX_PROVINCE_SNAPSHOT                PROVINCE                   NORMAL                      NONUNIQUE ABANY_IDX                      VALID
+PK_PROVINCE                          PROVINCE                   NORMAL                      UNIQUE    ABANY_IDX                      VALID
+IDX_CT_APPROVER                      PUBLIC_DUTY_CONTACT        NORMAL                      NONUNIQUE ABANY_IDX                      VALID
+PK_PUBLIC_DUTY_CONTACT               PUBLIC_DUTY_CONTACT        NORMAL                      UNIQUE    ABANY_IDX                      VALID
+UQ_CT_POST_VALUE                     PUBLIC_DUTY_CONTACT        NORMAL                      UNIQUE    ABANY_IDX                      VALID
+IDX_SECTOR_DISTRICT                  SECTOR                     NORMAL                      NONUNIQUE ABANY_IDX                      VALID
+PK_SECTOR                            SECTOR                     NORMAL                      UNIQUE    ABANY_IDX                      VALID
+PK_SOURCE_SNAPSHOT                   SOURCE_SNAPSHOT            NORMAL                      UNIQUE    ABANY_IDX                      VALID
+UQ_SS_FILENAME                       SOURCE_SNAPSHOT            NORMAL                      UNIQUE    ABANY_IDX                      VALID
+UQ_SS_GITSHA                         SOURCE_SNAPSHOT            NORMAL                      UNIQUE    ABANY_IDX                      VALID
+UQ_SS_SOURCE_URL                     SOURCE_SNAPSHOT            NORMAL                      UNIQUE    ABANY_IDX                      VALID
+IDX_VILLAGE_CELL_NAME                VILLAGE                    FUNCTION-BASED NORMAL       NONUNIQUE ABANY_IDX                      VALID
+PK_VILLAGE                           VILLAGE                    NORMAL                      UNIQUE    ABANY_IDX                      VALID
+IDX_VREVIEW_SNAPSHOT                 VILLAGE_REVIEW             NORMAL                      NONUNIQUE ABANY_IDX                      VALID
+IDX_VREVIEW_VILLAGE                  VILLAGE_REVIEW             NORMAL                      NONUNIQUE ABANY_IDX                      VALID
+PK_VILLAGE_REVIEW                    VILLAGE_REVIEW             NORMAL                      UNIQUE    ABANY_IDX                      VALID
+UQ_VREVIEW_VILLAGE_REASON            VILLAGE_REVIEW             NORMAL                      UNIQUE    ABANY_IDX                      VALID
+
+53 rows selected.
+
+
+no rows selected
+
+PASS: 20 application + 2 staging tables = 22
+PASS: Foreign keys = 26
+PASS: Source snapshots = 5
+PASS: Provinces = 5
+PASS: Districts = 30
+PASS: Sectors = 416
+PASS: Cells = 2142
+PASS: Villages = 14816
+PASS: Distinct-ID village review flags = 14
+PASS: Disabled or unvalidated table constraints = 0
+PASS: System-named constraints = 0
+PASS: Tables outside ABANY_DATA = 0
+PASS: Invalid indexes or indexes outside ABANY_IDX = 0
+PASS: Invalid objects = 0
+PASS: Compilation errors = 0
+PASS: Foreign keys without a leading-column index = 0
+PASS: all schema, geography, constraint, index and compilation assertions passed
+
+PL/SQL procedure successfully completed.
+
+=== END OF READ-ONLY VALIDATION ===

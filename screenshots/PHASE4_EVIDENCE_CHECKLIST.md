@@ -1,39 +1,29 @@
-# Phase IV - evidence checklist
+# Phase IV evidence index — 8 December 2026
 
-**MANUAL_OWNER_PENDING** - no Phase IV Oracle output or screenshots have been produced or verified yet.
+All PASS entries come from execution against `MON_20251SEN259_CEDRICK_AB_DB`. Text files are genuine SQL*Plus, SQL*Loader, Python or HTTP output. Browser GUI capture was interrupted; GUI screenshots remain **MANUAL_OWNER_PENDING**.
 
-Capture **actual** local Oracle SQL*Plus/SQL Developer windows in PDB `MON_20251SEN259_CEDRICK_AB_DB` and commit the real query spools, not invented results.
+| Requirement | Result | Evidence |
+| --- | --- | --- |
+| Five unchanged JSON hashes; 17,409 units | PASS | [source profile](phase4_source_profile_output.txt) |
+| SQL*Loader: 5 source and 17,409 unit rows; zero rejects | PASS | [sources](phase4_sqlldr_sources.log), [units](phase4_sqlldr_units.log) |
+| Cleaning and seven distinct-ID duplicate-name groups | PASS | [cleaning](phase4_cleaning_output.txt) |
+| Parent-first load and 14 review flags | PASS | [load](phase4_load_output.txt), [validation](phase4_validation_output.txt) |
+| 20 permanent tables, 2 staging, 26 FKs, 53 indexes, 6 views, 2 valid packages | PASS | [validation](phase4_validation_output.txt), [live metadata](phase4_schema_metadata_output.txt) |
+| PK, FK, NOT NULL, UNIQUE, CHECK, DEFAULT, read-only view rejection | PASS | [constraint tests](phase4_constraint_tests_output.txt) |
+| CASCADE, SET NULL, NO ACTION and rollback | PASS | [delete tests](phase4_delete_rules_output.txt) |
+| Real before/after access plans | PASS | [plans](phase4_schema_and_plans_output.txt) |
+| Join, group, subquery and views | PASS | [queries](phase4_query_results.txt) |
+| Citizen and authority workflow, expiry, replacement, suspension and audit | PASS | [flow](phase4_citizen_flow_output.txt) |
+| Restricted ABANY_WEB grants and actual denied/allowed login | PASS | [grants](phase4_public_grants_output.txt), [login](phase4_public_login_output.txt) |
+| Local HTTP and Oracle integration, saved home, 112 fallback, cleanup | PASS | [integration](phase4_web_integration_output.txt) |
+| Browser GUI, narrow viewport, SQL window screenshots | MANUAL_OWNER_PENDING | Steps below |
 
-- [ ] Target table schema, constraints ENABLED/VALIDATED
-- [ ] Stage source roots 5; stage units 17,409; SQL*Loader .log zero rejected
-- [ ] Source date conversion, raw audit counts and cleaning decisions
-- [ ] Target source snapshots 5, provinces 5, districts 30, sectors 416, cells 2,142, villages 14,816; review flags 14
-- [ ] PK/NN/FK/UQ/CK rejection examples with actual ORA errors
-- [ ] CASCADE, SET NULL and NO ACTION demonstration, rollback confirmed
-- [ ] Indexes in ABANY_IDX, `DBMS_XPLAN` BEFORE/AFTER output
-- [ ] Results of join, GROUP BY, subquery and three views
-- [ ] No source orphan rows or disabled/unvalidated constraints
-- [ ] Physical ERD in approved tool and updated data dictionary match SQL tables
-- [ ] Screenshot identifies target PDB and date/time
+Oracle's read-only view marker is type O, ENABLED/NOT VALIDATED. All permanent **table** constraints (P/U/R/C) are ENABLED/VALIDATED. UPDATE on the view rejects with ORA-42399. An initial package compilation error appears in the plan transcript; [final compilation verification](phase4_compilation_verified_output.txt) shows the corrected valid state.
 
-See [Phase IV execution guide](../database/PHASE4_README.md). Do not mark complete unless this evidence exists.
+## Owner capture steps
 
-## Added required citizen-facing evidence (13 additional operational tables)
+1. In SQL Developer or SQL*Plus, connect as CEDRICK_ADMIN to the target PDB. Run `SELECT USER, SYS_CONTEXT('USERENV','CON_NAME') AS PDB, SYSTIMESTAMP FROM dual;` and `@database/tests/10_validation.sql`. Screenshot the real identity, date/time and assertions.
+2. Start the citizen app with its private `.env` using `npm start`. Open `http://127.0.0.1:3000`. Capture location selection and the honest empty-result 112 fallback. Capture a narrow viewport too.
+3. The automated positive cases use synthetic contacts and clean them up. Their positive results are proven by the transcripts. A positive browser screenshot needs a separately authorized, clearly synthetic fixture and controlled cleanup. Never use real officer numbers.
 
-- [ ] Live Oracle `USER_TABLES` shows **20 permanent source/operational tables**, plus 2 separate staging tables.
-- [ ] `USER_CONSTRAINTS` shows 26 FKs and all constraint states ENABLED/VALIDATED.
-- [ ] Verified `VW_VERIFIED_DUTY_CONTACTS` and `PKG_ABANYERONDO` compile without errors.
-- [ ] `database/tests/11_citizen_flow_tests.sql` genuinely runs on the owner's Oracle PDB, writes `screenshots/phase4_citizen_flow_output.txt` and shows all PASS cases.
-- [ ] Screenshot demonstrates scheduled/approved officer is still hidden before supervisor attendance.
-- [ ] Screenshot demonstrates approved contact is hidden until publication approval.
-- [ ] Screenshot demonstrates citizen search in another location does not change saved home location.
-- [ ] Screenshot demonstrates manual emergency release and new replacement attendance verification.
-- [ ] Screenshot demonstrates authoritative suspension, duplicate/out-of-order event handling and upstream freshness checks.
-- [ ] Screenshot shows no verified contacts => fallback indicator for official emergency 112.
-- [ ] Node.js + Express + Handlebars citizen UI source is in `innovation/citizen-web/`; actual Oracle connection and manual browser/screenshot test is pending.
-- [ ] Restricted ABANY_WEB account created; public website is never connected using CEDRICK_ADMIN.
-- [ ] Real browser evidence of selected-area search, explicit saved home and honest emergency fallback.
-
-Never claim these as PASS based on GitHub SQL files or simulated console text.
-
-- [ ] `PKG_ABANY_PUBLIC` compiles VALID; `12_public_role_test.sql` demonstrates `ABANY_WEB` cannot execute the internal supervisor/official-event package or directly query operational/personnel records.
+Do not mark a manual screenshot PASS until the actual image exists and is reviewed.

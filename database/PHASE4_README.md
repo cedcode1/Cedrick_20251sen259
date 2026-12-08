@@ -1,6 +1,6 @@
 # Phase IV - COMPLETE ABANYERONDO schema: citizen + authority
 
-**Status: CODE PREPARED, NOT ORACLE EXECUTED OR SCREENSHOT VERIFIED.** This is an expanded, citizen-first replacement for the original geography-only implementation outline. Do not claim live database setup, integration tests, or a working public web interface based on committed SQL alone.
+**Status: LIVE ORACLE AND HTTP TESTS PASSED ON 8 DECEMBER 2026.** Manual browser screenshots remain owner pending. The evidence index is [here](../screenshots/PHASE4_EVIDENCE_CHECKLIST.md).
 
 ## Existing environment / nonnegotiable scope
 
@@ -18,7 +18,7 @@
 
 **Citizens:** select village/cell/sector/district or explicitly save home village, search a different area without overwriting home, receive only verified on-duty *approved duty-channel* contacts, or see official 112 fallback if no suitable verified contact exists. Searches are audited. The public results are produced by Oracle's `VW_VERIFIED_DUTY_CONTACTS` and `PKG_ABANYERONDO.SEARCH_CONTACTS`, **not** by reading all scheduled officers or hardcoding contacts in Express.
 
-**Important boundary:** this phase builds Oracle data support AND now contains a citizen web prototype (`innovation/citizen-web/`) that queries live PL/SQL rather than mocking available duty contacts. The web code has NOT yet run against the local PDB. Before any public use, authenticated external feeds and supervisor sessions, least privileges and deployment security remain mandatory.
+**Important boundary:** the local web prototype (`innovation/citizen-web/`) has passed live HTTP and Oracle integration tests using `ABANY_WEB`. This is an academic demonstration; authenticated external feeds, supervisor sessions and production deployment security remain future work.
 
 ## Run order on the local PDB (do not rerun already-created objects)
 
@@ -32,8 +32,9 @@ From the repository root, on your authorized Oracle installation:
 6. `@database/dml/05_staging_load.sql` — two all-text staging tables.
 7. Exit to shell and run SQL*Loader for both control files, after verifying listener and host:
    ```text
-   sqlldr userid=cedrick_admin@//localhost:1521/mon_20251sen259_cedrick_ab_db control=database/dml/stg_sources.ctl log=data/staging/sources.log
-   sqlldr userid=cedrick_admin@//localhost:1521/mon_20251sen259_cedrick_ab_db control=database/dml/stg_locations.ctl log=data/staging/units.log
+   set LOCAL=//pc:1521/mon_20251sen259_cedrick_ab_db
+   sqlldr userid=cedrick_admin control=database/dml/stg_sources.ctl log=screenshots/phase4_sqlldr_sources.log
+   sqlldr userid=cedrick_admin control=database/dml/stg_locations.ctl log=screenshots/phase4_sqlldr_units.log
    ```
    Confirm log files show 5 root records, 17,409 location units, **zero rejected rows**. Never commit credentials.
 8. `@database/dml/06_clean.sql`: preserve original IDs; validate exact duplicates, parent references and source date conversion. Seven identical-name groups have unique IDs and must **not** be merged without evidence.
@@ -52,13 +53,14 @@ From the repository root, on your authorized Oracle installation:
 21. Run `@database/ddl/10_web_app_role.sql` once to create restricted `ABANY_WEB` login; grant EXECUTE only on `PKG_ABANY_PUBLIC`, never on the internal package (enter strong password privately).
 22. Run `@database/tests/12_public_role_test.sql` to verify citizen account has no direct supervisor-package or duty/personnel table rights.
 23. In `innovation/citizen-web/`, run `npm install`, `npm run check`, configure untracked `.env` for ABANY_WEB, then `npm start`. Open http://127.0.0.1:3000 and test actual Oracle location searching, saved-home behavior and honest 112 fallback. A real positive result requires an approved synthetic duty fixture; the rollback SQL tests leave no fake contacts.
-24. Only after actual Oracle and browser PASS results, commit genuine spooled text outputs/screenshots showing PDB, user identity and timestamps where possible.
+24. Run `@database/tests/13_public_login_tests.sql` while connected as `ABANY_WEB`; it tests allowed geography/facade access and denied personnel, duty, internal package, DDL and DML access. Keep credentials private.
+25. Commit genuine spooled text outputs showing PDB, user identity and timestamps. Capture browser and SQL window screenshots manually and label them pending until they exist.
 
 ## Grading and safety checks
 
 - Final physical ERD is [draw.io source](../docs/design/erd.drawio) and [PNG](../docs/design/erd.png), with 20 tables and 26 FKs. Original Phase II ERD remains archived separately.
 - [Full Phase IV data dictionary](../docs/design/data_dictionary.md) includes all original geography and **81 operational columns** with purposes, data types, nullability and relationship decisions.
-- Mandatory presence of PK, FK, NN, UQ, CK, DEFAULT, all constraints ENABLED/VALIDATED. Three Oracle referential-action tests and a genuine plan comparison are required.
+- PK, FK, NN, UQ, CK and DEFAULT behavior passed actual tests. All **table** constraints (P/U/R/C) are ENABLED/VALIDATED. Oracle's read-only **view** marker `CK_VW_PUBLIC_VILLAGES_RO` is type O, ENABLED/NOT VALIDATED; UPDATE on that view is rejected with ORA-42399. Three referential-action tests and a real plan comparison are captured.
 - Public results MUST satisfy: current authorized officer, approved assignment, confirmed attendance, active shift, post coverage for selected area, public contact approval and freshness. Never equate *scheduled* with *available*.
 - The external system alone decides dismissals, suspensions or transfers; ABANYERONDO imports and enforces those decisions but does not create them.
 - **The internal database procedure checks authority records, but production supervisor authorization also requires a genuinely authenticated supervisor session. The citizen web account is limited to a PUBLIC-only wrapper package and geography reads.** Do not expose DBA account credentials to a citizen web backend.
@@ -66,6 +68,6 @@ From the repository root, on your authorized Oracle installation:
 
 ## Honest status
 
-**Schema + package + synthetic tests prepared in GitHub. Oracle compilation and execution NOT YET VERIFIED. Node.js/Express/Handlebars citizen UI SOURCE prepared but NOT YET RUN or manually tested. Real screenshots and query output PENDING.** Do not label Phase IV complete before these checks.
+**Executed locally:** 20 permanent tables and 2 staging tables, 26 FKs, 53 indexes, 6 views and 2 valid packages. SQL*Loader accepted 5 source rows and 17,409 location rows with zero rejects. The load produced 5 snapshots, 5 provinces, 30 districts, 416 sectors, 2,142 cells, 14,816 villages and 14 review flags. Negative constraints, delete rules, citizen flow, least-privilege login and local HTTP/Oracle integration passed; fixtures were rolled back or selectively cleaned. See the linked evidence index for exact files. Manual browser GUI screenshots are still pending.
 
 **Automatic assignment detail:** call `PKG_ABANYERONDO.GENERATE_DUTY_PLAN(shift_id, created_count, uncovered_posts)` on a DRAFT shift; it makes PROPOSED assignments only, chosen from eligible officers in the post's authorized sector without overlapping another shift. Supervisor approval and independently confirmed attendance are still mandatory before the public can see approved duty contacts. This is a demonstrable baseline algorithm, not a final fair-roster/maximum-staff optimization policy.

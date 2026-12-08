@@ -14,6 +14,8 @@ WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 
 -- Real data queries; expected results may vary only if source data changes.
 SPOOL screenshots/phase4_query_results.txt
+SELECT USER AS connected_user, SYS_CONTEXT('USERENV','CON_NAME') AS pdb_name,
+ TO_CHAR(SYSTIMESTAMP,'YYYY-MM-DD HH24:MI:SS TZH:TZM') AS captured_at FROM dual;
 PROMPT A. JOIN: village -> all administrative ancestors.
 SELECT * FROM vw_village_location WHERE UPPER(village_name)='GIHANGA' AND ROWNUM<=10;
 PROMPT B. GROUP BY: villages per province.

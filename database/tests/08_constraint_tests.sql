@@ -14,7 +14,10 @@ WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 
 -- Run only AFTER real data load. All deliberately invalid DML is rolled back.
 SPOOL screenshots/phase4_constraint_tests_output.txt
+SELECT USER AS connected_user, SYS_CONTEXT('USERENV','CON_NAME') AS pdb_name,
+ TO_CHAR(SYSTIMESTAMP,'YYYY-MM-DD HH24:MI:SS TZH:TZM') AS captured_at FROM dual;
 DECLARE
+ n NUMBER;
  PROCEDURE expect_failure(label_text VARCHAR2, sql_text VARCHAR2, expected_code NUMBER) IS
  BEGIN
    SAVEPOINT test_one;
@@ -30,7 +33,6 @@ DECLARE
    END;
    ROLLBACK TO test_one;
  END;
- n NUMBER;
 BEGIN
  expect_failure('PRIMARY KEY',
  'INSERT INTO province(province_id,province_name,snapshot_id) SELECT province_id,province_name,snapshot_id FROM province WHERE ROWNUM=1',-1);
@@ -42,6 +44,8 @@ BEGIN
  'INSERT INTO source_snapshot(snapshot_id,country,source_title,source_date,source_version,dataset_version,license,code_standard,original_filename,source_url,original_git_sha) SELECT ''phase4_fake'',country,source_title,source_date,source_version,dataset_version,license,code_standard,original_filename,source_url,original_git_sha FROM source_snapshot WHERE ROWNUM=1',-1);
  expect_failure('CHECK',
  'INSERT INTO village_review(village_id,review_reason,review_status,review_note) SELECT MIN(village_id),''MANUAL_REVIEW'',''NOT_A_VALID_STATUS'',''test'' FROM village',-2290);
+ expect_failure('READ ONLY VIEW',
+ 'UPDATE vw_public_villages SET village_name=''forbidden'' WHERE 1=0',-42399);
  SAVEPOINT default_test;
  INSERT INTO village_review(village_id,review_reason,review_note)
  SELECT MIN(village_id),'MANUAL_REVIEW','Check DEFAULT on review_status, created_at and review_id' FROM village;

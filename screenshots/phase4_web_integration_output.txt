@@ -1,0 +1,28 @@
+Live HTTP and Oracle integration, 2026-12-08T16:05:43.100Z
+Actual Oracle identity: {"CONNECTED_USER":"CEDRICK_ADMIN","PDB_NAME":"MON_20251SEN259_CEDRICK_AB_DB","CAPTURED_AT":"2026-12-08T16:05:45.756Z"}
+PASS: anonymous homepage loads real Oracle provinces without registration
+PASS: real district options contain the expected source location
+PASS: real sector options contain the expected source location
+PASS: real cell options contain the expected source location
+PASS: real village options contain the expected source location
+PASS: invalid level and invalid form token rejected without Oracle details
+PASS: generated proposal stays hidden in the real website
+PASS: supervisor-approved duty without attendance stays hidden
+PASS: attendance without publication approval stays hidden
+PASS: verified approved synthetic contact appears for DISTRICT
+PASS: verified approved synthetic contact appears for SECTOR
+PASS: verified approved synthetic contact appears for CELL
+PASS: verified approved synthetic contact appears for VILLAGE
+PASS: alternate village search works
+PASS: saved-home button resolves the stored home instead of submitted key
+PASS: explicit saved home survives alternate-area and saved-home searches
+PASS: expired duty contact is hidden with honest 112 fallback
+PASS: stale upstream feed hides the contact in the real website
+PASS: emergency replacement stays hidden until new attendance
+PASS: replacement becomes visible only after attendance confirmation
+PASS: official suspension immediately hides the contact
+PASS: actual HTTP searches create Oracle audit rows
+PASS: invalid source location returns a sanitized 400 response
+PASS: only newly created synthetic web fixtures and this test client's rows cleaned up
+PASS: all original geographic row counts unchanged
+ALL LIVE HTTP / ORACLE INTEGRATION TESTS PASSED

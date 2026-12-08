@@ -1,0 +1,38 @@
+
+5 rows created.
+
+
+5 rows created.
+
+
+30 rows created.
+
+
+416 rows created.
+
+
+2142 rows created.
+
+
+14816 rows created.
+
+
+14 rows created.
+
+
+Commit complete.
+
+=== LOADED COUNTS (EXPECTED: 5,5,30,416,2142,14816,14 REVIEW FLAGS) ===
+
+ENTITY           ROW_COUNT                                                                                                                                                               
+--------------- ----------                                                                                                                                                               
+SOURCE_SNAPSHOT          5                                                                                                                                                               
+PROVINCE                 5                                                                                                                                                               
+DISTRICT                30                                                                                                                                                               
+SECTOR                 416                                                                                                                                                               
+CELL                  2142                                                                                                                                                               
+VILLAGE              14816                                                                                                                                                               
+VILLAGE_REVIEW          14                                                                                                                                                               
+
+7 rows selected.
+

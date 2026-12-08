@@ -16,6 +16,8 @@ WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 -- Exact source IDs remain distinct. Do NOT delete seven same-cell name groups;
 -- those records have unique IDs and may describe genuinely distinct villages.
 SPOOL screenshots/phase4_cleaning_output.txt
+SELECT USER AS connected_user, SYS_CONTEXT('USERENV','CON_NAME') AS pdb_name,
+ TO_CHAR(SYSTIMESTAMP,'YYYY-MM-DD HH24:MI:SS TZH:TZM') AS captured_at FROM dual;
 PROMPT === PRE-CLEAN RAW DATA QUALITY AUDIT ===
 SELECT COUNT(*) AS loaded_units FROM stg_raw_unit;
 SELECT COUNT(*) AS loaded_source_files FROM stg_raw_source;

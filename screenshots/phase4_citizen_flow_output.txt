@@ -1,0 +1,96 @@
+
+CONNECTED_USER   PDB_NAME                         CAPTURED_AT
+---------------- -------------------------------- --------------------------
+CEDRICK_ADMIN    MON_20251SEN259_CEDRICK_AB_DB    2026-12-08 22:53:14 +02:00
+
+=== CITIZEN FIRST, SELF-ROLLBACK PHASE IV ACCEPTANCE TEST ===
+Target PDB: MON_20251SEN259_CEDRICK_AB_DB
+PASS: Connected to intended Phase III PDB
+PASS: Two actual adjacent source villages exist
+PASS: Source-provisioned eligible officer enrollment recorded
+PASS: Citizen saves home village
+PASS: Automatic generator selects one eligible officer for the patrol post.
+PASS: Fetched citizen rows match reported count
+PASS: Citizen VILLAGE search: expected 0 verified contact(s), actual 0
+PASS: Emergency fallback flag correct
+PASS: unauthorized supervisor rejected: ORA-20501: Active authorized supervisor required.
+PASS: Fetched citizen rows match reported count
+PASS: Citizen VILLAGE search: expected 0 verified contact(s), actual 0
+PASS: Emergency fallback flag correct
+PASS: Fetched citizen rows match reported count
+PASS: Citizen VILLAGE search: expected 0 verified contact(s), actual 0
+PASS: Emergency fallback flag correct
+PASS: Fetched citizen rows match reported count
+PASS: Citizen VILLAGE search: expected 1 verified contact(s), actual 1
+PASS: Emergency fallback flag correct
+PASS: Fetched citizen rows match reported count
+PASS: Citizen VILLAGE search: expected 0 verified contact(s), actual 0
+PASS: Emergency fallback flag correct
+PASS: expired public contact is hidden
+PASS: Fetched citizen rows match reported count
+PASS: Citizen VILLAGE search: expected 0 verified contact(s), actual 0
+PASS: Emergency fallback flag correct
+PASS: stale individual officer record is hidden
+PASS: Fetched citizen rows match reported count
+PASS: Citizen VILLAGE search: expected 1 verified contact(s), actual 1
+PASS: Emergency fallback flag correct
+PASS: overlapping assignment rejected: ORA-20513: Overlapping assignment: officer already scheduled.
+PASS: unauthorized sector assignment rejected: ORA-20504: Cannot assign an officer outside source-authorized sector.
+PASS: Fetched citizen rows match reported count
+PASS: Citizen VILLAGE search: expected 0 verified contact(s), actual 0
+PASS: Emergency fallback flag correct
+PASS: out-of-sector coverage cannot publish a contact
+PASS: invalid replacement rejected: ORA-01403: no data found
+PASS: Failed replacement rolls back release of original officer
+PASS: Fetched citizen rows match reported count
+PASS: Citizen CELL search: expected 1 verified contact(s), actual 1
+PASS: Emergency fallback flag correct
+PASS: Fetched citizen rows match reported count
+PASS: Citizen SECTOR search: expected 1 verified contact(s), actual 1
+PASS: Emergency fallback flag correct
+PASS: Fetched citizen rows match reported count
+PASS: Citizen DISTRICT search: expected 1 verified contact(s), actual 1
+PASS: Emergency fallback flag correct
+PASS: Fetched citizen rows match reported count
+PASS: Citizen VILLAGE search: expected 1 verified contact(s), actual 1
+PASS: Emergency fallback flag correct
+PASS: Searching another village DOES NOT overwrite saved home
+PASS: Fetched citizen rows match reported count
+PASS: Citizen VILLAGE search: expected 0 verified contact(s), actual 0
+PASS: Emergency fallback flag correct
+PASS: Fetched citizen rows match reported count
+PASS: Citizen VILLAGE search: expected 1 verified contact(s), actual 1
+PASS: Emergency fallback flag correct
+PASS: Fetched citizen rows match reported count
+PASS: Citizen VILLAGE search: expected 0 verified contact(s), actual 0
+PASS: Emergency fallback flag correct
+PASS: Fetched citizen rows match reported count
+PASS: Citizen VILLAGE search: expected 1 verified contact(s), actual 1
+PASS: Emergency fallback flag correct
+PASS: Emergency release recorded in duty change log
+PASS: Fetched citizen rows match reported count
+PASS: Citizen VILLAGE search: expected 0 verified contact(s), actual 0
+PASS: Emergency fallback flag correct
+PASS: Duplicate official event processed once (idempotency)
+PASS: Late personnel event quarantined from current officer state
+PASS: Late transfer did not reactivate suspended officer
+PASS: Official dismissal recorded
+PASS: Fetched citizen rows match reported count
+PASS: Citizen VILLAGE search: expected 0 verified contact(s), actual 0
+PASS: Emergency fallback flag correct
+PASS: Official reinstatement recorded
+PASS: Fetched citizen rows match reported count
+PASS: Citizen VILLAGE search: expected 0 verified contact(s), actual 0
+PASS: Emergency fallback flag correct
+PASS: reinstatement does not reactivate a cancelled duty
+PASS: New official transfer updates authorized location
+PASS: Citizen searches audited (including zero-result searches)
+PASS: all synthetic rows and audit lookups rolled back.
+=== ALL CITIZEN / AUTHORITY INTEGRATION TESTS PASSED ===
+Verified PDB: MON_20251SEN259_CEDRICK_AB_DB at 2026-12-08 22:53:14 +02:00
+
+PL/SQL procedure successfully completed.
+
+
+Rollback complete.
+

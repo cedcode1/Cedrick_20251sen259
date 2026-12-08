@@ -1,6 +1,6 @@
 # Phase IV — citizen-first local Oracle execution brief for Antigravity / coding agent
 
-**Goal:** Execute and VERIFY the full Phase IV SQL in the owner's Oracle 21c Windows PDB, then commit genuine evidence. A geography-only submission is NOT acceptable. The 20-table schema covers both the authoritative personnel/supervisor side and the actual citizen-search purpose.
+**Goal achieved locally on 8 December 2026:** The Phase IV SQL was executed and verified in the owner's Oracle 21c Windows PDB. Live HTTP/Oracle integration also passed. See the [evidence index](../screenshots/PHASE4_EVIDENCE_CHECKLIST.md). Manual browser GUI screenshots remain owner pending. The 20-table schema covers both the authoritative personnel/supervisor side and the actual citizen-search purpose.
 
 1. Read the uploaded lecturer Phase IV PDF (if attached), [full Phase IV runbook](PHASE4_README.md) and [nonnegotiable scope](../docs/requirements/project_scope.md). Existing local PDB: `MON_20251SEN259_CEDRICK_AB_DB`, admin `CEDRICK_ADMIN`. Do not recreate Phase III PDB, indexes, or CDB archive configuration.
 2. Read all 9 SQL scripts in `database/ddl/`, `database/dml/` staging/clean/load steps and both test groups, especially `11_citizen_flow_tests.sql`. Do NOT execute until you have checked the actual PDB and that the objects are not already created. Never drop real user tables without approval.

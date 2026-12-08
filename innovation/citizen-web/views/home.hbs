@@ -1,10 +1,16 @@
 <section class="intro">
 <h1>Find available local security assistance</h1>
 <p>Choose a location to search for <strong>verified officers currently on duty</strong> and their <strong>approved duty contacts</strong>. You do not need to sign in or share GPS coordinates.</p>
-{{#if savedHome}}<p class="notice">Saved home location ID: <code>{{savedHome}}</code>. Searching another area will not change it.</p>{{/if}}
 {{#if notice}}<p class="notice">{{notice}}</p>{{/if}}
 {{#if error}}<p class="warning" role="alert">{{error}}</p>{{/if}}
 </section>
+{{#if savedHome}}
+<form method="post" action="/search" class="notice">
+<input type="hidden" name="csrf" value="{{csrf}}">
+<p>Saved home village <strong>{{savedHome}}</strong></p>
+<button type="submit" name="action" value="home">Search saved home</button>
+</form>
+{{/if}}
 <form id="location-form" method="post" action="/search" class="panel">
 <input type="hidden" name="csrf" value="{{csrf}}">
 <input type="hidden" name="search_level" id="search-level">
@@ -22,15 +28,17 @@
 <label for="village">Village (optional for search)</label>
 <select id="village" disabled><option value="">Choose a village</option></select>
 <p class="hint">You can search by district, sector, cell or village. To save your home location, choose a village.</p>
+<div id="location-status" role="status"></div>
+<noscript><p class="warning">Enable JavaScript to browse or change locations.</p></noscript>
 <div class="actions">
 <button type="submit" name="action" value="search">Search verified duty contacts</button>
 <button type="submit" class="secondary" name="action" value="save" formaction="/save-home">Save this village as home</button>
 </div>
 </form>
 {{#if searchDone}}
-<section class="results" aria-live="polite">
-<h2>Verified contact results</h2>
-<p>{{resultCount}} approved duty contact(s) currently verified for the selected {{selectedLevel}}.</p>
+<section class="results">
+<h2>Verified duty contacts for {{selectedName}}</h2>
+<p>{{#if truncated}}Showing the first {{resultCount}}{{else}}{{resultCount}}{{/if}} verified contacts for this {{selectedLevel}}.</p>
 {{#each contacts}}
 <article class="contact">
 <h3>{{this.post}}</h3>
@@ -42,7 +50,7 @@
 {{/if}}
 {{#if fallback}}
 <aside class="warning" role="status">
-<strong>No verified local duty contact is available in the current results.</strong>
-<p>This does not prove nobody is working. In an emergency, call the official emergency number <a href="tel:112"><strong>112</strong></a>.</p>
+{{#unless error}}<strong>No verified local duty contact is available for this location.</strong>{{/unless}}
+<p>In an emergency, call the official emergency number <a href="tel:112"><strong>112</strong></a>.</p>
 </aside>
 {{/if}}

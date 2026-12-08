@@ -1,0 +1,61 @@
+=== PRE-CLEAN RAW DATA QUALITY AUDIT ===
+
+LOADED_UNITS                                                                                                                                                                             
+------------                                                                                                                                                                             
+       17409                                                                                                                                                                             
+
+
+LOADED_SOURCE_FILES                                                                                                                                                                      
+-------------------                                                                                                                                                                      
+                  5                                                                                                                                                                      
+
+
+RAW_LEVEL                      ROWS_LOADED                                                                                                                                               
+------------------------------ -----------                                                                                                                                               
+cell                                  2142                                                                                                                                               
+district                                30                                                                                                                                               
+province                                 5                                                                                                                                               
+sector                                 416                                                                                                                                               
+village                              14816                                                                                                                                               
+
+
+ROWS_THAT_NEED_TRIMMING                                                                                                                                                                  
+-----------------------                                                                                                                                                                  
+                      0                                                                                                                                                                  
+
+
+DUPLICATE_RAW_IDS                                                                                                                                                                        
+-----------------                                                                                                                                                                        
+                0                                                                                                                                                                        
+
+
+UPPERCASE_SECTOR_NAMES_PRESERVED                                                                                                                                                         
+--------------------------------                                                                                                                                                         
+                              44                                                                                                                                                         
+
+
+REPEATED_VILLAGE_NAME_GROUPS                                                                                                                                                             
+----------------------------                                                                                                                                                             
+                           7                                                                                                                                                             
+
+
+BAD_SOURCE_DATES                                                                                                                                                                         
+----------------                                                                                                                                                                         
+               0                                                                                                                                                                         
+
+CLEAN-PREFLIGHT PASS: real IDs, source dates, NEP and parents validated                                                                                                                  
+
+PL/SQL procedure successfully completed.
+
+
+17409 rows updated.
+
+
+Commit complete.
+
+=== CLEANING DECISIONS ===
+Source IDs renamed: 0; duplicate source ID rows removed: 0.
+Spelling merges: 0 (not independently verified; do not merge same-cell names).
+44 uppercase sector names preserved in original case; search uses UPPER() index.
+7 same-cell repeated-name GROUPS are flagged for follow-up, not deleted.
+Source dates remain TEXT in staging and convert via TO_DATE in final load.

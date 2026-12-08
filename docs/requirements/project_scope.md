@@ -62,12 +62,11 @@ Use SYNTHETIC officers, shifts and duty contacts, never real officers or persona
 **Phase IV implementation paths:** `database/ddl/05_operational_tables.sql`,
 `06_operational_constraints.sql`, `07_operational_indexes.sql`,
 `08_operational_views.sql`, `09_operational_api.sql`, and
-`database/tests/11_citizen_flow_tests.sql`. These scripts require real Oracle
-execution and should never be claimed as verified from GitHub presence alone.
+`database/tests/11_citizen_flow_tests.sql`. These scripts passed real Oracle execution on 8 December 2026; see the [Phase IV evidence index](../../screenshots/PHASE4_EVIDENCE_CHECKLIST.md).
 
 **Project governance:** if a future phase only models the authority side, it is
 INCOMPLETE regardless of how strong its SQL, diagrams or screenshots appear.
 
-**Citizen website source path:** `innovation/citizen-web/` (Node.js + Express + Handlebars), which calls only the `PKG_ABANY_PUBLIC` citizen facade as restricted `ABANY_WEB`. Never grant the citizen account EXECUTE on internal `PKG_ABANYERONDO` supervisor/event routines. It has NOT yet passed real local Oracle/browser execution; source presence and CI syntax tests are not feature PASS.
+**Citizen website source path:** `innovation/citizen-web/` (Node.js + Express + Handlebars), which calls only the `PKG_ABANY_PUBLIC` citizen facade as restricted `ABANY_WEB`. Never grant the citizen account EXECUTE on internal `PKG_ABANYERONDO` supervisor/event routines. It passed live local HTTP/Oracle integration on 8 December 2026. Manual browser GUI screenshots remain pending; source presence and CI syntax tests alone are not feature PASS.
 
 **Automatic duty plan acceptance:** `PKG_ABANYERONDO.GENERATE_DUTY_PLAN` must propose one eligible/nonoverlapping officer per covered active post in a DRAFT shift and report uncovered posts. This is a prototype scheduling baseline; duty rest/fairness policies are future decisions. A PROPOSED assignment must never appear in citizen search without supervisor approval and PRESENT attendance.

@@ -87,6 +87,57 @@ SELECT object_name,object_type,status FROM user_objects
  ORDER BY object_type,object_name;
 SELECT COUNT(*) AS currently_verified_duty_rows FROM vw_verified_duty_contacts;
 SELECT COUNT(*) AS lookup_audit_rows FROM contact_lookup_audit;
+PROMPT === COMPLETE SCHEMA / INDEX / COMPILATION AUDIT ===
+COLUMN table_name FORMAT A26
+COLUMN constraint_name FORMAT A36
+COLUMN index_name FORMAT A36
+SELECT table_name,constraint_name,constraint_type,status,validated,delete_rule
+ FROM user_constraints ORDER BY table_name,constraint_name;
+SELECT index_name,table_name,index_type,uniqueness,tablespace_name,status
+ FROM user_indexes ORDER BY table_name,index_name;
+SELECT name,type,line,position,text FROM user_errors ORDER BY name,sequence;
+DECLARE
+ n NUMBER;
+ PROCEDURE require_count(label VARCHAR2,actual NUMBER,expected NUMBER) IS
+ BEGIN
+  IF actual<>expected THEN RAISE_APPLICATION_ERROR(-20810,label||': expected '||expected||', got '||actual); END IF;
+  DBMS_OUTPUT.PUT_LINE('PASS: '||label||' = '||actual);
+ END;
+BEGIN
+ IF USER<>'CEDRICK_ADMIN' OR SYS_CONTEXT('USERENV','CON_NAME')<>'MON_20251SEN259_CEDRICK_AB_DB'
+ THEN RAISE_APPLICATION_ERROR(-20811,'Wrong validation user or PDB'); END IF;
+ SELECT COUNT(*) INTO n FROM user_tables; require_count('20 application + 2 staging tables',n,22);
+ SELECT COUNT(*) INTO n FROM user_constraints WHERE constraint_type='R'; require_count('Foreign keys',n,26);
+ SELECT COUNT(*) INTO n FROM source_snapshot; require_count('Source snapshots',n,5);
+ SELECT COUNT(*) INTO n FROM province; require_count('Provinces',n,5);
+ SELECT COUNT(*) INTO n FROM district; require_count('Districts',n,30);
+ SELECT COUNT(*) INTO n FROM sector; require_count('Sectors',n,416);
+ SELECT COUNT(*) INTO n FROM cell; require_count('Cells',n,2142);
+ SELECT COUNT(*) INTO n FROM village; require_count('Villages',n,14816);
+ SELECT COUNT(*) INTO n FROM village_review; require_count('Distinct-ID village review flags',n,14);
+ -- Oracle reports WITH READ ONLY as a view-level O marker with NOT VALIDATED.
+ -- It is not a table data-integrity constraint; real DML rejection is tested in 08.
+ -- Keep the full metadata listing above, and validate every actual table constraint.
+ SELECT COUNT(*) INTO n FROM user_constraints WHERE constraint_type IN ('P','U','R','C')
+  AND (status<>'ENABLED' OR validated<>'VALIDATED');
+ require_count('Disabled or unvalidated table constraints',n,0);
+ SELECT COUNT(*) INTO n FROM user_constraints WHERE constraint_name LIKE 'SYS\_C%' ESCAPE '\';
+ require_count('System-named constraints',n,0);
+ SELECT COUNT(*) INTO n FROM user_tables WHERE tablespace_name<>'ABANY_DATA';
+ require_count('Tables outside ABANY_DATA',n,0);
+ SELECT COUNT(*) INTO n FROM user_indexes WHERE tablespace_name<>'ABANY_IDX' OR status<>'VALID';
+ require_count('Invalid indexes or indexes outside ABANY_IDX',n,0);
+ SELECT COUNT(*) INTO n FROM user_objects WHERE status<>'VALID'; require_count('Invalid objects',n,0);
+ SELECT COUNT(*) INTO n FROM user_errors; require_count('Compilation errors',n,0);
+ SELECT COUNT(*) INTO n FROM user_constraints fk WHERE fk.constraint_type='R'
+ AND NOT EXISTS (SELECT 1 FROM user_indexes ix WHERE ix.table_name=fk.table_name
+  AND NOT EXISTS (SELECT 1 FROM user_cons_columns fc WHERE fc.constraint_name=fk.constraint_name
+   AND NOT EXISTS (SELECT 1 FROM user_ind_columns ic WHERE ic.index_name=ix.index_name
+    AND ic.table_name=fk.table_name AND ic.column_position=fc.position AND ic.column_name=fc.column_name)));
+ require_count('Foreign keys without a leading-column index',n,0);
+ DBMS_OUTPUT.PUT_LINE('PASS: all schema, geography, constraint, index and compilation assertions passed');
+END;
+/
 PROMPT === END OF READ-ONLY VALIDATION ===
 SPOOL OFF
 

@@ -3,7 +3,11 @@
 const chain = ["province", "district", "sector", "cell", "village"];
 const form = document.getElementById("location-form");
 if (form) {
+  const status = document.getElementById("location-status");
+  let locationRequest = 0;
   async function reloadChild(parentIndex) {
+    const request = ++locationRequest;
+    status.textContent = "";
     for (let i = parentIndex + 1; i < chain.length; i++) {
       const select = document.getElementById(chain[i]);
       select.innerHTML = '<option value="">Choose a ' + chain[i] + "</option>";
@@ -13,19 +17,23 @@ if (form) {
     if (!parentId || parentIndex >= chain.length - 1) return;
     const childLevel = chain[parentIndex + 1];
     const target = document.getElementById(childLevel);
+    status.textContent = `Loading ${childLevel} options…`;
     try {
       const query = new URLSearchParams({ level: childLevel, parent: parentId });
       const response = await fetch("/location-options?" + query.toString());
       if (!response.ok) throw new Error("Location data unavailable");
-      for (const item of await response.json()) {
+      const locations = await response.json();
+      if (request !== locationRequest) return;
+      for (const item of locations) {
         const option = document.createElement("option");
         option.value = item.ID;
         option.textContent = item.NAME;
         target.append(option);
       }
-      target.disabled = false;
+      target.disabled = locations.length === 0;
+      status.textContent = locations.length ? "" : `No ${childLevel} options are available for this location.`;
     } catch {
-      alert("Could not load locations. Check the database connection.");
+      if (request === locationRequest) status.textContent = "Could not load locations. Choose the parent location again to retry.";
     }
   }
   chain.forEach((level, i) => {
@@ -37,7 +45,7 @@ if (form) {
     const selected = allowed.find(level => document.getElementById(level).value);
     if (!selected) {
       event.preventDefault();
-      alert(target === "save" ? "Please select a village to save." : "Select at least a district to search.");
+      status.textContent = target === "save" ? "Select a village to save." : "Select at least a district to search.";
       return;
     }
     document.getElementById("search-level").value = selected.toUpperCase();

@@ -15,6 +15,8 @@ WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 -- Run ONCE after SQL*Loader and 06_clean.sql; parent tables FIRST.
 -- If an error occurs, WHENEVER SQLERROR rolls back uncommitted inserts.
 SPOOL screenshots/phase4_load_output.txt
+SELECT USER AS connected_user, SYS_CONTEXT('USERENV','CON_NAME') AS pdb_name,
+ TO_CHAR(SYSTIMESTAMP,'YYYY-MM-DD HH24:MI:SS TZH:TZM') AS captured_at FROM dual;
 INSERT INTO source_snapshot
  (snapshot_id,country,source_title,source_date,source_version,
   dataset_version,license,code_standard,original_filename,source_url,original_git_sha)

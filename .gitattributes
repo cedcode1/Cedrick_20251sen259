@@ -1,0 +1,2 @@
+# Preserve upstream source bytes on Windows as well as CI.
+/data/raw/provinces/*.json -text

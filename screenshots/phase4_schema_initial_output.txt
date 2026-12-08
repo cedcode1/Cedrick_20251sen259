@@ -1,0 +1,125 @@
+
+CONNECTED_USER                                                                  
+--------------------------------------------------------------------------------
+PDB_NAME                                                                        
+--------------------------------------------------------------------------------
+CAPTURED_AT                                                                     
+---------------------------------------------------------------------------     
+CEDRICK_ADMIN                                                                   
+MON_20251SEN259_CEDRICK_AB_DB                                                   
+08-DEC-26 01.57.16.811000 PM +02:00                                             
+                                                                                
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Table created.
+
+
+Sequence created.
+
+
+Table created.
+
+7 application/reference tables created; no source geography has been modified.
+
+Table altered.
+
+
+Table altered.
+
+
+Table altered.
+
+
+Table altered.
+
+
+Table altered.
+
+
+Table altered.
+
+
+Table altered.
+
+
+Table altered.
+
+
+Table altered.
+
+
+Table altered.
+
+
+Table altered.
+
+
+Table altered.
+
+
+Table altered.
+
+
+Table altered.
+
+
+Table altered.
+
+
+Table altered.
+
+
+Table altered.
+
+
+Table altered.
+
+
+Table altered.
+
+
+Table altered.
+
+
+Table altered.
+
+
+Table altered.
+
+Every PK, FK, UQ, CK is explicitly named, ENABLED and VALIDATED.
+
+Table created.
+
+
+Table created.
+
+NEXT RUN from terminal, with credentials entered privately:
+python scripts/phase4_prepare_staging.py
+sqlldr userid=cedrick_admin@//localhost:1521/mon_20251sen259_cedrick_ab_db control=database/dml/stg_sources.ctl
+sqlldr userid=cedrick_admin@//localhost:1521/mon_20251sen259_cedrick_ab_db control=database/dml/stg_locations.ctl
+AFTER SQL*Loader completes: query staging counts (17,409 locations, 5 files).
+
+STAGE_LOCATION_ROWS                                                                                                                                                                 
+-------------------                                                                                                                                                                 
+                  0                                                                                                                                                                 
+
+
+STAGE_SOURCE_FILES                                                                                                                                                                  
+------------------                                                                                                                                                                  
+                 0                                                                                                                                                                  
+
