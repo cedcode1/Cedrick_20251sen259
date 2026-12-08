@@ -236,3 +236,212 @@ See [normalization.md](normalization.md) for row samples, UNF→3NF transformati
 `vw_public_villages` exposes only village identifiers/names and cell IDs `WITH READ ONLY`; it does not expose private officer contacts (14,816 rows).
 
 Expected raw staging: 17,409 nested location objects and five source-file roots. Expected physical: 5 SOURCE_SNAPSHOT + 5 PROVINCE + 30 DISTRICT + 416 SECTOR + 2,142 CELL + 14,816 VILLAGE = **17,414** rows across six tables because source snapshots add five metadata records. The 14 `VILLAGE_REVIEW` rows represent **generated review flags**, not extra Rwanda locations. The original 17,409 geographical observations reconcile exactly to the geography tables (5+30+416+2,142+14,816).
+
+---
+## Phase IV — Citizen-first operational physical dictionary (13 additional 3NF tables)
+
+**Critical correction:** The previous seven-table design only loaded real geographic data. These thirteen additional tables implement the separate operational path needed for a citizen to find **verified on-duty approved contacts**. Real officers, phone numbers and shifts are **not** in the raw geographic source: demonstration fixtures are fictional and are rolled back in `database/tests/11_citizen_flow_tests.sql`.
+
+All thirteen tables use `ABANY_DATA`; PK/UQ and lookup/FK indexes use `ABANY_IDX`. Every operational entity below stores data at one defined grain and keeps parent descriptions in separate tables, preserving 3NF. `POST_COVERAGE` is a true post-to-village **many-to-many junction**, while `DUTY_ASSIGNMENT` resolves officer-to-shift/post allocation. `AUTHORITY_USER` is not a citizen account.
+
+### PERSONNEL_SOURCE — Authenticated upstream integration identity; hiring remains external
+
+| Column | Oracle type | Null? | Constraints / defaults | Why / description |
+|---|---|---|---|---|
+| `source_code` | `VARCHAR2(50 CHAR)` | No | PK; NN (named) | Authenticated upstream integration identity; hiring remains external |
+| `source_label` | `VARCHAR2(150 CHAR)` | No | NN (named) | Readable source label for synchronization tracing |
+| `last_success_at` | `TIMESTAMP WITH TIME ZONE` | Yes | Optional | Most recent successful source refresh; public display stops when stale |
+| `max_age_minutes` | `NUMBER(6)` | No | ck_ps_age CK; DEFAULT 1440; NN (named) | Maximum accepted source age, default one day |
+| `enabled_flag` | `CHAR(1)` | No | ck_ps_enabled CK; DEFAULT 'Y'; NN (named) | Disables a broken/untrusted upstream source without deleting history |
+
+**3NF reason:** Every non-key attribute describes this table's own personnel source record, not a transitively copied parent name. Delete/update rules follow the constraints in `06_operational_constraints.sql`.
+
+### AUTHORITY_USER — Synthetic supervisor/administrator role record key
+
+| Column | Oracle type | Null? | Constraints / defaults | Why / description |
+|---|---|---|---|---|
+| `user_id` | `NUMBER(12)` | No | PK; DEFAULT seq_auth_user.NEXTVAL; NN (named) | Synthetic supervisor/administrator role record key |
+| `login_name` | `VARCHAR2(100 CHAR)` | No | uq_au_login UQ; NN (named) | Unique sign-in identifier; real authorization later needs backend authentication |
+| `user_role` | `VARCHAR2(20 CHAR)` | No | ck_au_role CK; NN (named) | Separates supervisors from citizens, whose search is anonymous |
+| `active_flag` | `CHAR(1)` | No | ck_au_active CK; DEFAULT 'Y'; NN (named) | Prevents inactive authorities from confirming public duty |
+
+**3NF reason:** Every non-key attribute describes this table's own authority user record, not a transitively copied parent name. Delete/update rules follow the constraints in `06_operational_constraints.sql`.
+
+### OFFICER_REFERENCE — Local reference key, not an employment decision
+
+| Column | Oracle type | Null? | Constraints / defaults | Why / description |
+|---|---|---|---|---|
+| `officer_id` | `NUMBER(12)` | No | PK; DEFAULT seq_officer.NEXTVAL; NN (named) | Local reference key, not an employment decision |
+| `source_code` | `VARCHAR2(50 CHAR)` | No | uq_or_source_ref UQ; fk_or_source FK; NN (named) | Source identity for upstream record lineage |
+| `external_officer_ref` | `VARCHAR2(100 CHAR)` | No | uq_or_source_ref UQ; NN (named) | Unique original upstream officer reference within one source |
+| `public_alias` | `VARCHAR2(100 CHAR)` | No | NN (named) | Public display alias; no publication of private identity |
+| `current_village_id` | `VARCHAR2(100 CHAR)` | No | fk_or_village FK; NN (named) | Current authorized village supplied by upstream, not a patrol assignment |
+| `eligibility_status` | `VARCHAR2(20 CHAR)` | No | ck_or_status CK; DEFAULT 'ACTIVE'; NN (named) | Derived eligibility from external employment events only |
+| `last_event_at` | `TIMESTAMP WITH TIME ZONE` | No | NN (named) | Effective timestamp of most recent authoritative event |
+| `last_synced_at` | `TIMESTAMP WITH TIME ZONE` | No | NN (named) | Last successful sync of this person's eligibility/area |
+
+**3NF reason:** Every non-key attribute describes this table's own officer reference record, not a transitively copied parent name. Delete/update rules follow the constraints in `06_operational_constraints.sql`.
+
+### PERSONNEL_EVENT — Append-only locally numbered event receipt
+
+| Column | Oracle type | Null? | Constraints / defaults | Why / description |
+|---|---|---|---|---|
+| `event_id` | `NUMBER(12)` | No | PK; DEFAULT seq_personnel_event.NEXTVAL; NN (named) | Append-only locally numbered event receipt |
+| `source_code` | `VARCHAR2(50 CHAR)` | No | uq_pe_source_event UQ; fk_pe_source FK; NN (named) | Upstream issuer of personnel change |
+| `external_event_id` | `VARCHAR2(100 CHAR)` | No | uq_pe_source_event UQ; NN (named) | Upstream unique ID for idempotency |
+| `officer_id` | `NUMBER(12)` | No | fk_pe_officer FK; NN (named) | Officer affected by authoritative external decision |
+| `event_kind` | `VARCHAR2(25 CHAR)` | No | ck_pe_kind CK; NN (named) | Kind of upstream employment/area change, not our own decision |
+| `effective_at` | `TIMESTAMP WITH TIME ZONE` | No | NN (named) | When official change takes effect; governs event ordering |
+| `occurred_at` | `TIMESTAMP WITH TIME ZONE` | No | NN (named) | When official upstream says the event occurred |
+| `received_at` | `TIMESTAMP WITH TIME ZONE` | No | DEFAULT SYSTIMESTAMP; NN (named) | When our system received the event |
+| `event_status` | `VARCHAR2(20 CHAR)` | No | ck_pe_state CK; DEFAULT 'APPLIED'; NN (named) | Applied or marked stale/quarantined for audit |
+| `new_village_id` | `VARCHAR2(100 CHAR)` | Yes | fk_pe_village FK | Official new village only for transfer events |
+| `event_note` | `VARCHAR2(400 CHAR)` | Yes | Optional | Optional short external message for investigation |
+
+**3NF reason:** Every non-key attribute describes this table's own personnel event record, not a transitively copied parent name. Delete/update rules follow the constraints in `06_operational_constraints.sql`.
+
+### PATROL_POST — System-owned patrol post key
+
+| Column | Oracle type | Null? | Constraints / defaults | Why / description |
+|---|---|---|---|---|
+| `post_id` | `NUMBER(12)` | No | PK; DEFAULT seq_post.NEXTVAL; NN (named) | System-owned patrol post key |
+| `post_label` | `VARCHAR2(150 CHAR)` | No | NN (named) | Operational post description for supervisors/citizens |
+| `home_village_id` | `VARCHAR2(100 CHAR)` | No | fk_post_village FK; NN (named) | Village locating the post; independent of officer home area |
+| `enabled_flag` | `CHAR(1)` | No | ck_post_enabled CK; DEFAULT 'Y'; NN (named) | Allows disabling a post before publishing contacts |
+
+**3NF reason:** Every non-key attribute describes this table's own patrol post record, not a transitively copied parent name. Delete/update rules follow the constraints in `06_operational_constraints.sql`.
+
+### POST_COVERAGE — One end of many-to-many post/village coverage bridge
+
+| Column | Oracle type | Null? | Constraints / defaults | Why / description |
+|---|---|---|---|---|
+| `post_id` | `NUMBER(12)` | No | PK; fk_pc_post FK; NN (named) | One end of many-to-many post/village coverage bridge |
+| `village_id` | `VARCHAR2(100 CHAR)` | No | PK; fk_pc_village FK; NN (named) | One covered village to match citizen-selected areas |
+
+**3NF reason:** Every non-key attribute describes this table's own post/village membership record, not a transitively copied parent name. Delete/update rules follow the constraints in `06_operational_constraints.sql`.
+
+### DUTY_SHIFT — System-managed shift key
+
+| Column | Oracle type | Null? | Constraints / defaults | Why / description |
+|---|---|---|---|---|
+| `shift_id` | `NUMBER(12)` | No | PK; DEFAULT seq_shift.NEXTVAL; NN (named) | System-managed shift key |
+| `shift_start` | `TIMESTAMP WITH TIME ZONE` | No | ck_ds_times CK; NN (named) | TZ-aware shift start; permits overnight schedules |
+| `shift_end` | `TIMESTAMP WITH TIME ZONE` | No | ck_ds_times CK; NN (named) | TZ-aware end; CK requires end after start |
+| `shift_status` | `VARCHAR2(15 CHAR)` | No | ck_ds_status CK; DEFAULT 'DRAFT'; NN (named) | Draft/approved/cancelled lifecycle, not automatic evidence of attendance |
+| `created_at` | `TIMESTAMP WITH TIME ZONE` | No | DEFAULT SYSTIMESTAMP; NN (named) | When scheduling record was created |
+
+**3NF reason:** Every non-key attribute describes this table's own duty shift record, not a transitively copied parent name. Delete/update rules follow the constraints in `06_operational_constraints.sql`.
+
+### DUTY_ASSIGNMENT — System-managed duty allocation key
+
+| Column | Oracle type | Null? | Constraints / defaults | Why / description |
+|---|---|---|---|---|
+| `assignment_id` | `NUMBER(12)` | No | PK; DEFAULT seq_assignment.NEXTVAL; NN (named) | System-managed duty allocation key |
+| `shift_id` | `NUMBER(12)` | No | uq_da_shift_officer UQ; fk_da_shift FK; NN (named) | Link to exact working time period |
+| `officer_id` | `NUMBER(12)` | No | uq_da_shift_officer UQ; fk_da_officer FK; NN (named) | Eligible officer chosen by hybrid scheduler |
+| `post_id` | `NUMBER(12)` | No | fk_da_post FK; NN (named) | Patrol post selected by scheduling algorithm/supervisor |
+| `assignment_origin` | `VARCHAR2(10 CHAR)` | No | ck_da_origin CK; DEFAULT 'AUTO'; NN (named) | Automatic or authorized manual allocation |
+| `assignment_status` | `VARCHAR2(20 CHAR)` | No | ck_da_status CK; ck_da_approval CK; ck_da_active CK; DEFAULT 'PROPOSED'; NN (named) | Proposed/approved/active/released/cancelled/completed lifecycle |
+| `approved_by` | `NUMBER(12)` | Yes | fk_da_approver FK; ck_da_approval CK | Supervisor who actually approved the assignment |
+| `approved_at` | `TIMESTAMP WITH TIME ZONE` | Yes | ck_da_approval CK | When supervisor approved; needed before attendance confirmation |
+| `activated_at` | `TIMESTAMP WITH TIME ZONE` | Yes | ck_da_active CK | When supervisor marked attendance PRESENT |
+| `released_at` | `TIMESTAMP WITH TIME ZONE` | Yes | Optional | When assignment ended early or was cancelled |
+| `change_reason` | `VARCHAR2(400 CHAR)` | Yes | Optional | Justification for human override/emergency exception |
+
+**3NF reason:** Every non-key attribute describes this table's own duty assignment record, not a transitively copied parent name. Delete/update rules follow the constraints in `06_operational_constraints.sql`.
+
+### DUTY_ATTENDANCE — Independent attendance confirmation key
+
+| Column | Oracle type | Null? | Constraints / defaults | Why / description |
+|---|---|---|---|---|
+| `attendance_id` | `NUMBER(12)` | No | PK; DEFAULT seq_attendance.NEXTVAL; NN (named) | Independent attendance confirmation key |
+| `assignment_id` | `NUMBER(12)` | No | uq_att_assignment UQ; fk_att_assignment FK; NN (named) | Specific assignment whose arrival is being checked |
+| `supervisor_id` | `NUMBER(12)` | No | fk_att_supervisor FK; NN (named) | Authorized supervisor who confirmed presence/absence |
+| `attendance_status` | `VARCHAR2(15 CHAR)` | No | ck_att_status CK; NN (named) | PRESENT or ABSENT; scheduling alone is insufficient |
+| `confirmed_at` | `TIMESTAMP WITH TIME ZONE` | No | DEFAULT SYSTIMESTAMP; NN (named) | Real confirmation timestamp for public freshness |
+
+**3NF reason:** Every non-key attribute describes this table's own duty attendance record, not a transitively copied parent name. Delete/update rules follow the constraints in `06_operational_constraints.sql`.
+
+### DUTY_CHANGE_LOG — Append-only operational amendment key
+
+| Column | Oracle type | Null? | Constraints / defaults | Why / description |
+|---|---|---|---|---|
+| `change_id` | `NUMBER(12)` | No | PK; DEFAULT seq_change_log.NEXTVAL; NN (named) | Append-only operational amendment key |
+| `assignment_id` | `NUMBER(12)` | No | fk_ch_assignment FK; NN (named) | Assignment whose state was changed |
+| `changed_by` | `NUMBER(12)` | No | fk_ch_user FK; NN (named) | Authority who approved an operational change |
+| `old_status` | `VARCHAR2(20 CHAR)` | No | NN (named) | Previous assignment state for accountability |
+| `new_status` | `VARCHAR2(20 CHAR)` | No | NN (named) | New assignment state for accountability |
+| `change_reason` | `VARCHAR2(400 CHAR)` | No | NN (named) | Meaningful reason for manual change or release |
+| `changed_at` | `TIMESTAMP WITH TIME ZONE` | No | DEFAULT SYSTIMESTAMP; NN (named) | Time of authorization/action |
+
+**3NF reason:** Every non-key attribute describes this table's own duty change log record, not a transitively copied parent name. Delete/update rules follow the constraints in `06_operational_constraints.sql`.
+
+### PUBLIC_DUTY_CONTACT — Public channel record key
+
+| Column | Oracle type | Null? | Constraints / defaults | Why / description |
+|---|---|---|---|---|
+| `contact_id` | `NUMBER(12)` | No | PK; DEFAULT seq_contact.NEXTVAL; NN (named) | Public channel record key |
+| `post_id` | `NUMBER(12)` | No | uq_ct_post_value UQ; fk_ct_post FK; NN (named) | Patrol post supported by this duty contact |
+| `display_label` | `VARCHAR2(150 CHAR)` | No | NN (named) | Display name for approved service contact |
+| `contact_value` | `VARCHAR2(100 CHAR)` | No | uq_ct_post_value UQ; NN (named) | Official shared duty channel; must not be an officer personal number |
+| `channel_type` | `VARCHAR2(20 CHAR)` | No | ck_ct_type CK; NN (named) | Type of official service phone/desk/hotline |
+| `approved_flag` | `CHAR(1)` | No | ck_ct_approved CK; ck_ct_authority CK; DEFAULT 'N'; NN (named) | Public visibility switch, default NO |
+| `approved_by` | `NUMBER(12)` | Yes | fk_ct_approver FK; ck_ct_authority CK | Authorized person who approved publication |
+| `approved_at` | `TIMESTAMP WITH TIME ZONE` | Yes | ck_ct_authority CK | Time of public-channel approval |
+| `valid_until` | `TIMESTAMP WITH TIME ZONE` | Yes | Optional | Optional expiration; expired channels disappear |
+
+**3NF reason:** Every non-key attribute describes this table's own public duty contact record, not a transitively copied parent name. Delete/update rules follow the constraints in `06_operational_constraints.sql`.
+
+### CITIZEN_LOCATION_PREF — Pseudonymous client key; no compulsory account or precise GPS
+
+| Column | Oracle type | Null? | Constraints / defaults | Why / description |
+|---|---|---|---|---|
+| `client_key` | `VARCHAR2(100 CHAR)` | No | PK; NN (named) | Pseudonymous client key; no compulsory account or precise GPS |
+| `saved_village_id` | `VARCHAR2(100 CHAR)` | No | fk_cp_village FK; NN (named) | Saved village preference, changed ONLY by explicit save_home |
+| `updated_at` | `TIMESTAMP WITH TIME ZONE` | No | DEFAULT SYSTIMESTAMP; NN (named) | When citizen explicitly saved/changed home |
+
+**3NF reason:** Every non-key attribute describes this table's own citizen location pref record, not a transitively copied parent name. Delete/update rules follow the constraints in `06_operational_constraints.sql`.
+
+### CONTACT_LOOKUP_AUDIT — Audit record ID for search, not a citizen account
+
+| Column | Oracle type | Null? | Constraints / defaults | Why / description |
+|---|---|---|---|---|
+| `lookup_id` | `NUMBER(12)` | No | PK; DEFAULT seq_lookup_audit.NEXTVAL; NN (named) | Audit record ID for search, not a citizen account |
+| `client_key` | `VARCHAR2(100 CHAR)` | Yes | Optional | Optional pseudonymous client; anonymous searches supported |
+| `search_level` | `VARCHAR2(15 CHAR)` | No | ck_la_level CK; NN (named) | Village/cell/sector/district scope selected per search |
+| `search_key` | `VARCHAR2(250 CHAR)` | No | NN (named) | Exact validated administrative ID supplied by citizen |
+| `result_count` | `NUMBER(8)` | No | ck_la_count CK; DEFAULT 0; NN (named) | Number of distinct visible approved contacts found |
+| `fallback_used` | `CHAR(1)` | No | ck_la_fallback CK; DEFAULT 'N'; NN (named) | Whether no contacts triggered official emergency fallback |
+| `looked_at` | `TIMESTAMP WITH TIME ZONE` | No | DEFAULT SYSTIMESTAMP; NN (named) | Timestamp of this search and result |
+
+**3NF reason:** Every non-key attribute describes this table's own contact lookup audit record, not a transitively copied parent name. Delete/update rules follow the constraints in `06_operational_constraints.sql`.
+
+### Additional foreign-key decisions (operational tables)
+
+| Constraint | Child → parent | Delete rule | Reason |
+|---|---|---|---|
+| `fk_or_source` | `OFFICER_REFERENCE` → `PERSONNEL_SOURCE` | NO ACTION | Parent deletion is blocked while dependent operational or audited records exist; historical references remain traceable. |
+| `fk_or_village` | `OFFICER_REFERENCE` → `VILLAGE` | NO ACTION | Parent deletion is blocked while dependent operational or audited records exist; historical references remain traceable. |
+| `fk_pe_source` | `PERSONNEL_EVENT` → `PERSONNEL_SOURCE` | NO ACTION | Parent deletion is blocked while dependent operational or audited records exist; historical references remain traceable. |
+| `fk_pe_officer` | `PERSONNEL_EVENT` → `OFFICER_REFERENCE` | NO ACTION | Parent deletion is blocked while dependent operational or audited records exist; historical references remain traceable. |
+| `fk_pe_village` | `PERSONNEL_EVENT` → `VILLAGE` | NO ACTION | Parent deletion is blocked while dependent operational or audited records exist; historical references remain traceable. |
+| `fk_post_village` | `PATROL_POST` → `VILLAGE` | NO ACTION | Parent deletion is blocked while dependent operational or audited records exist; historical references remain traceable. |
+| `fk_pc_post` | `POST_COVERAGE` → `PATROL_POST` | NO ACTION | Parent deletion is blocked while dependent operational or audited records exist; historical references remain traceable. |
+| `fk_pc_village` | `POST_COVERAGE` → `VILLAGE` | NO ACTION | Parent deletion is blocked while dependent operational or audited records exist; historical references remain traceable. |
+| `fk_da_shift` | `DUTY_ASSIGNMENT` → `DUTY_SHIFT` | NO ACTION | Parent deletion is blocked while dependent operational or audited records exist; historical references remain traceable. |
+| `fk_da_officer` | `DUTY_ASSIGNMENT` → `OFFICER_REFERENCE` | NO ACTION | Parent deletion is blocked while dependent operational or audited records exist; historical references remain traceable. |
+| `fk_da_post` | `DUTY_ASSIGNMENT` → `PATROL_POST` | NO ACTION | Parent deletion is blocked while dependent operational or audited records exist; historical references remain traceable. |
+| `fk_da_approver` | `DUTY_ASSIGNMENT` → `AUTHORITY_USER` | NO ACTION | Parent deletion is blocked while dependent operational or audited records exist; historical references remain traceable. |
+| `fk_att_assignment` | `DUTY_ATTENDANCE` → `DUTY_ASSIGNMENT` | NO ACTION | Parent deletion is blocked while dependent operational or audited records exist; historical references remain traceable. |
+| `fk_att_supervisor` | `DUTY_ATTENDANCE` → `AUTHORITY_USER` | NO ACTION | Parent deletion is blocked while dependent operational or audited records exist; historical references remain traceable. |
+| `fk_ch_assignment` | `DUTY_CHANGE_LOG` → `DUTY_ASSIGNMENT` | NO ACTION | Parent deletion is blocked while dependent operational or audited records exist; historical references remain traceable. |
+| `fk_ch_user` | `DUTY_CHANGE_LOG` → `AUTHORITY_USER` | NO ACTION | Parent deletion is blocked while dependent operational or audited records exist; historical references remain traceable. |
+| `fk_ct_post` | `PUBLIC_DUTY_CONTACT` → `PATROL_POST` | NO ACTION | Parent deletion is blocked while dependent operational or audited records exist; historical references remain traceable. |
+| `fk_ct_approver` | `PUBLIC_DUTY_CONTACT` → `AUTHORITY_USER` | NO ACTION | Parent deletion is blocked while dependent operational or audited records exist; historical references remain traceable. |
+| `fk_cp_village` | `CITIZEN_LOCATION_PREF` → `VILLAGE` | NO ACTION | Parent deletion is blocked while dependent operational or audited records exist; historical references remain traceable. |
+
+**Oracle updates:** Oracle has no `ON UPDATE CASCADE` FK rule. Immutable upstream IDs are preferred; verified changed identifiers require a reviewed parent/child remapping transaction. A transfer updates an officer's authoritative village reference through the externally supplied event; our system may cancel duty allocations but does not make employment or transfer decisions.
+
+**Operational availability:** `vw_verified_duty_contacts` is deliberately a gated view: only eligible current officers with fresh external data, current approved shifts, supervisor-approved assignments, independently confirmed attendance, and non-expired approved public duty channels can appear. The citizen query must never read a raw officer or assignment table directly.
+
+**No false completion claim:** These are prepared SQL definitions, not verified Oracle execution results. Server-side identity verification and official upstream transport authentication remain required before real public use.
