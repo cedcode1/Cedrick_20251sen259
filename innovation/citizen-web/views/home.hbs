@@ -1,0 +1,48 @@
+<section class="intro">
+<h1>Find available local security assistance</h1>
+<p>Choose a location to search for <strong>verified officers currently on duty</strong> and their <strong>approved duty contacts</strong>. You do not need to sign in or share GPS coordinates.</p>
+{{#if savedHome}}<p class="notice">Saved home location ID: <code>{{savedHome}}</code>. Searching another area will not change it.</p>{{/if}}
+{{#if notice}}<p class="notice">{{notice}}</p>{{/if}}
+{{#if error}}<p class="warning" role="alert">{{error}}</p>{{/if}}
+</section>
+<form id="location-form" method="post" action="/search" class="panel">
+<input type="hidden" name="csrf" value="{{csrf}}">
+<input type="hidden" name="search_level" id="search-level">
+<input type="hidden" name="search_key" id="search-key">
+<label for="province">Province / City</label>
+<select id="province" name="province"><option value="">Choose a province</option>
+{{#each provinces}}<option value="{{this.ID}}">{{this.NAME}}</option>{{/each}}
+</select>
+<label for="district">District</label>
+<select id="district" disabled><option value="">Choose a district</option></select>
+<label for="sector">Sector</label>
+<select id="sector" disabled><option value="">Choose a sector</option></select>
+<label for="cell">Cell</label>
+<select id="cell" disabled><option value="">Choose a cell</option></select>
+<label for="village">Village (optional for search)</label>
+<select id="village" disabled><option value="">Choose a village</option></select>
+<p class="hint">You can search by district, sector, cell or village. To save your home location, choose a village.</p>
+<div class="actions">
+<button type="submit" name="action" value="search">Search verified duty contacts</button>
+<button type="submit" class="secondary" name="action" value="save" formaction="/save-home">Save this village as home</button>
+</div>
+</form>
+{{#if searchDone}}
+<section class="results" aria-live="polite">
+<h2>Verified contact results</h2>
+<p>{{resultCount}} approved duty contact(s) currently verified for the selected {{selectedLevel}}.</p>
+{{#each contacts}}
+<article class="contact">
+<h3>{{this.post}}</h3>
+<dl><dt>Approved contact</dt><dd>{{this.label}}</dd><dt>Channel</dt><dd>{{this.channel}}</dd><dt>Contact detail</dt><dd><strong>{{this.value}}</strong></dd><dt>Last attendance check</dt><dd>{{this.verified}}</dd></dl>
+</article>
+{{/each}}
+{{#if truncated}}<p>Additional verified results exist. Narrow the search location for fewer results.</p>{{/if}}
+</section>
+{{/if}}
+{{#if fallback}}
+<aside class="warning" role="status">
+<strong>No verified local duty contact is available in the current results.</strong>
+<p>This does not prove nobody is working. In an emergency, call the official emergency number <a href="tel:112"><strong>112</strong></a>.</p>
+</aside>
+{{/if}}
