@@ -1,0 +1,160 @@
+-- 11_citizen_flow_tests.sql
+-- Student: IRAKOZE PEACE CEDRICK | Student ID: 20251SEN259 | Group: Monday Group I
+-- Project: ABANYERONDO: Community Security Availability and Emergency Assistance System
+-- Phase IV: End-to-end DATABASE integration tests for citizen/authority workflows.
+-- Run as CEDRICK_ADMIN in project PDB AFTER all geography, operational
+-- tables, indexes, views, and PKG_ABANYERONDO have been built.
+-- Real location IDs are used, but every officer, authority, shift and contact
+-- is SYNTHETIC. No genuine worker data, personal phone or real duty created.
+SET SERVEROUTPUT ON SIZE UNLIMITED
+SET ECHO ON
+SET LINESIZE 180
+SET PAGESIZE 120
+WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
+SPOOL screenshots/phase4_citizen_flow_output.txt
+
+DECLARE
+ v_sup NUMBER;
+ v_officer_a NUMBER;
+ v_officer_b NUMBER;
+ v_post NUMBER;
+ v_shift NUMBER;
+ v_assignment_a NUMBER;
+ v_assignment_b NUMBER;
+ v_cnt NUMBER;
+ v_fallback CHAR(1);
+ v_rows NUMBER;
+ v_orig VARCHAR2(100);
+ v_cursor SYS_REFCURSOR;
+ v_now TIMESTAMP WITH TIME ZONE := SYSTIMESTAMP;
+ v_test_event VARCHAR2(100) := 'DEMO-SUSPEND-B';
+ PROCEDURE assert_it(p_true BOOLEAN,p_message VARCHAR2) IS
+ BEGIN
+   IF p_true IS NULL OR NOT p_true THEN
+     RAISE_APPLICATION_ERROR(-20610,'FAIL: '||p_message);
+   END IF;
+   DBMS_OUTPUT.PUT_LINE('PASS: '||p_message);
+ END;
+ PROCEDURE lookup(p_level VARCHAR2,p_id VARCHAR2,p_expected NUMBER) IS
+ BEGIN
+   pkg_abanyerondo.search_contacts(p_level,p_id,'PHASE4_DEMO_CLIENT',
+                                    v_cursor,v_cnt,v_fallback);
+   CLOSE v_cursor;
+   assert_it(v_cnt=p_expected,'Citizen '||p_level||' search: expected '||
+             p_expected||' verified contact(s), actual '||v_cnt);
+   assert_it(v_fallback=CASE WHEN p_expected=0 THEN 'Y' ELSE 'N' END,
+             'Emergency fallback flag correct');
+ END;
+BEGIN
+ SAVEPOINT phase4_demo_start;
+ DBMS_OUTPUT.PUT_LINE('=== CITIZEN FIRST, SELF-ROLLBACK PHASE IV ACCEPTANCE TEST ===');
+ DBMS_OUTPUT.PUT_LINE('Target PDB: '||SYS_CONTEXT('USERENV','CON_NAME'));
+ assert_it(SYS_CONTEXT('USERENV','CON_NAME')='MON_20251SEN259_CEDRICK_AB_DB',
+           'Connected to intended Phase III PDB');
+ SELECT COUNT(*) INTO v_rows FROM village
+  WHERE village_id IN ('village-11010102','village-11010103');
+ assert_it(v_rows=2,'Two actual adjacent source villages exist');
+
+ INSERT INTO personnel_source(source_code,source_label,last_success_at,max_age_minutes)
+ VALUES('PHASE4_DEMO_SOURCE','Synthetic upstream personnel provider',SYSTIMESTAMP,1440);
+ INSERT INTO authority_user(login_name,user_role)
+ VALUES('PHASE4_DEMO_SUPERVISOR','SUPERVISOR') RETURNING user_id INTO v_sup;
+ INSERT INTO officer_reference(source_code,external_officer_ref,public_alias,
+ current_village_id,last_event_at,last_synced_at)
+ VALUES('PHASE4_DEMO_SOURCE','FAKE-ONE','DEMO Officer A','village-11010102',
+        SYSTIMESTAMP-NUMTODSINTERVAL(72,'HOUR'),SYSTIMESTAMP)
+ RETURNING officer_id INTO v_officer_a;
+ INSERT INTO officer_reference(source_code,external_officer_ref,public_alias,
+ current_village_id,last_event_at,last_synced_at)
+ VALUES('PHASE4_DEMO_SOURCE','FAKE-TWO','DEMO Officer B','village-11010103',
+        SYSTIMESTAMP-NUMTODSINTERVAL(72,'HOUR'),SYSTIMESTAMP)
+ RETURNING officer_id INTO v_officer_b;
+ INSERT INTO patrol_post(post_label,home_village_id)
+ VALUES('DEMO PATROL POST — NOT A REAL SERVICE','village-11010102')
+ RETURNING post_id INTO v_post;
+ INSERT INTO post_coverage(post_id,village_id) VALUES(v_post,'village-11010102');
+ INSERT INTO post_coverage(post_id,village_id) VALUES(v_post,'village-11010103');
+ INSERT INTO duty_shift(shift_start,shift_end)
+ VALUES(SYSTIMESTAMP-NUMTODSINTERVAL(20,'MINUTE'),
+        SYSTIMESTAMP+NUMTODSINTERVAL(80,'MINUTE'))
+ RETURNING shift_id INTO v_shift;
+ INSERT INTO public_duty_contact(post_id,display_label,contact_value,channel_type)
+ VALUES(v_post,'DEMO - NOT FOR ACTUAL EMERGENCIES','DEMO-NOT-A-REAL-NUMBER','SERVICE_PHONE');
+
+ pkg_abanyerondo.save_home('PHASE4_DEMO_CLIENT','village-11010102');
+ SELECT saved_village_id INTO v_orig FROM citizen_location_pref
+ WHERE client_key='PHASE4_DEMO_CLIENT';
+ assert_it(v_orig='village-11010102','Citizen saves home village');
+
+ pkg_abanyerondo.auto_assign(v_shift,v_officer_a,v_post,v_assignment_a);
+ lookup('VILLAGE','village-11010102',0); -- Proposed not shown.
+ pkg_abanyerondo.supervisor_approve(v_assignment_a,v_sup);
+ lookup('VILLAGE','village-11010102',0); -- Approved not arrived.
+ pkg_abanyerondo.confirm_arrival(v_assignment_a,v_sup,'Y');
+ lookup('VILLAGE','village-11010102',0); -- Present but contact NOT approved.
+ UPDATE public_duty_contact SET approved_flag='Y', approved_by=v_sup,
+   approved_at=SYSTIMESTAMP WHERE post_id=v_post;
+ lookup('VILLAGE','village-11010102',1);
+ lookup('CELL', (SELECT cell_id FROM village WHERE village_id='village-11010103'),1);
+ lookup('SECTOR', (SELECT c.sector_id FROM village v JOIN cell c ON c.cell_id=v.cell_id
+                   WHERE v.village_id='village-11010103'),1);
+ lookup('DISTRICT', (SELECT s.district_id FROM village v JOIN cell c ON c.cell_id=v.cell_id
+ JOIN sector s ON s.sector_id=c.sector_id WHERE v.village_id='village-11010103'),1);
+ lookup('VILLAGE','village-11010103',1); -- Different search location.
+ SELECT saved_village_id INTO v_orig FROM citizen_location_pref WHERE client_key='PHASE4_DEMO_CLIENT';
+ assert_it(v_orig='village-11010102','Searching another village DOES NOT overwrite saved home');
+
+ -- Upstream silence makes results unavailable. No assumption of still on duty.
+ UPDATE personnel_source SET last_success_at=SYSTIMESTAMP-NUMTODSINTERVAL(1500,'MINUTE')
+  WHERE source_code='PHASE4_DEMO_SOURCE';
+ lookup('VILLAGE','village-11010102',0);
+ UPDATE personnel_source SET last_success_at=SYSTIMESTAMP
+ WHERE source_code='PHASE4_DEMO_SOURCE';
+ lookup('VILLAGE','village-11010102',1);
+
+ -- Authorized family emergency: old duty released, replacement NOT active
+ -- until the supervisor confirms their actual arrival.
+ pkg_abanyerondo.manual_replacement(v_assignment_a,v_officer_b,v_sup,
+   'Officer A family emergency, replacement approved.',v_assignment_b);
+ lookup('VILLAGE','village-11010102',0);
+ pkg_abanyerondo.confirm_arrival(v_assignment_b,v_sup,'Y');
+ lookup('VILLAGE','village-11010102',1);
+ SELECT COUNT(*) INTO v_rows FROM duty_change_log WHERE assignment_id=v_assignment_a
+   AND new_status='RELEASED';
+ assert_it(v_rows=1,'Emergency release recorded in duty change log');
+
+ -- An official suspension comes from upstream; it is NOT an ABANYERONDO
+ -- employment decision. Availability disappears immediately.
+ pkg_abanyerondo.apply_personnel_event('PHASE4_DEMO_SOURCE',v_test_event,v_officer_b,
+  'SUSPENDED',SYSTIMESTAMP,SYSTIMESTAMP);
+ lookup('VILLAGE','village-11010102',0);
+ pkg_abanyerondo.apply_personnel_event('PHASE4_DEMO_SOURCE',v_test_event,v_officer_b,
+  'SUSPENDED',SYSTIMESTAMP,SYSTIMESTAMP);
+ SELECT COUNT(*) INTO v_rows FROM personnel_event WHERE external_event_id=v_test_event
+  AND source_code='PHASE4_DEMO_SOURCE';
+ assert_it(v_rows=1,'Duplicate official event processed once (idempotency)');
+
+ pkg_abanyerondo.apply_personnel_event('PHASE4_DEMO_SOURCE','DEMO-OLDER-TRANSFER',v_officer_b,
+  'TRANSFERRED',SYSTIMESTAMP-NUMTODSINTERVAL(48,'HOUR'),
+  SYSTIMESTAMP-NUMTODSINTERVAL(48,'HOUR'),'village-11010102');
+ SELECT COUNT(*) INTO v_rows FROM personnel_event
+  WHERE external_event_id='DEMO-OLDER-TRANSFER' AND event_status='STALE';
+ assert_it(v_rows=1,'Late personnel event quarantined from current officer state');
+ SELECT COUNT(*) INTO v_rows FROM officer_reference
+  WHERE officer_id=v_officer_b AND eligibility_status='SUSPENDED';
+ assert_it(v_rows=1,'Late transfer did not reactivate suspended officer');
+
+ SELECT COUNT(*) INTO v_rows FROM contact_lookup_audit WHERE client_key='PHASE4_DEMO_CLIENT';
+ assert_it(v_rows>=10,'Citizen searches audited (including zero-result searches)');
+ ROLLBACK TO phase4_demo_start; -- no fake officers/contact/service left behind
+ DBMS_OUTPUT.PUT_LINE('PASS: all synthetic rows and audit lookups rolled back.');
+ DBMS_OUTPUT.PUT_LINE('=== ALL CITIZEN / AUTHORITY INTEGRATION TESTS PASSED ===');
+EXCEPTION
+ WHEN OTHERS THEN
+   ROLLBACK TO phase4_demo_start;
+   DBMS_OUTPUT.PUT_LINE('FAILED / ROLLED BACK: '||SQLERRM);
+   RAISE;
+END;
+/
+ROLLBACK;
+SPOOL OFF
