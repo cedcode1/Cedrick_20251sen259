@@ -1,0 +1,44 @@
+name: Verify ABANYERONDO citizen web JavaScript
+on:
+  push:
+    paths:
+      - 'innovation/citizen-web/**'
+      - '.github/workflows/verify-citizen-web.yml'
+  workflow_dispatch:
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate Node/Express and browser JS syntax
+        run: |
+          node --check innovation/citizen-web/server.js
+          node --check innovation/citizen-web/public/search.js
+      - name: Validate package syntax and expected dependencies
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const p=JSON.parse(fs.readFileSync('innovation/citizen-web/package.json'));
+          for(const dep of ['express','handlebars','oracledb','cookie-session']) {
+            if (!p.dependencies[dep]) throw Error('Missing required dependency '+dep);
+          }
+          console.log('Citizen application dependency and syntax check OK');
+          NODE
+      - name: Check critical citizen-first implementation contracts
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          server=Path('innovation/citizen-web/server.js').read_text()
+          api=Path('database/ddl/09_operational_api.sql').read_text()
+          view=Path('database/ddl/08_operational_views.sql').read_text()
+          for x in ['pkg_abanyerondo.search_contacts','/save-home','/search','SESSION_SECRET','ABANY_DB_USER']:
+              assert x in server, x
+          for x in ['PROCEDURE save_home','PROCEDURE get_home','PROCEDURE search_contacts','PROCEDURE confirm_arrival','PROCEDURE emergency_release','PROCEDURE manual_replacement']:
+              assert x in api,x
+          for x in ['vw_verified_duty_contacts', "attend.attendance_status='PRESENT'", "a.assignment_status='ACTIVE'", "contact.approved_flag='Y'", "officer.eligibility_status='ACTIVE'"]:
+              assert x in view,x
+          print('Citizen-first SQL/web contract checks OK; Oracle execution is separate.')
+          PY
