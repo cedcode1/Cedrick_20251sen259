@@ -11,6 +11,10 @@ WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 CREATE OR REPLACE PACKAGE pkg_abanyerondo AS
  PROCEDURE save_home(p_client_key IN VARCHAR2, p_village_id IN VARCHAR2);
  PROCEDURE get_home(p_client_key IN VARCHAR2, p_village_id OUT VARCHAR2);
+ -- Generate one proposed officer per active covered post (simple academic baseline).
+ -- Supervisor must approve and separately confirm attendance before public visibility.
+ PROCEDURE generate_duty_plan(p_shift_id IN NUMBER,
+                              p_created_count OUT NUMBER,p_uncovered_posts OUT NUMBER);
  PROCEDURE auto_assign(p_shift_id IN NUMBER, p_officer_id IN NUMBER,
                        p_post_id IN NUMBER, p_assignment_id OUT NUMBER);
  PROCEDURE supervisor_approve(p_assignment_id IN NUMBER, p_supervisor_id IN NUMBER);
@@ -152,6 +156,68 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
    INSERT INTO duty_assignment(shift_id,officer_id,post_id,assignment_origin)
    VALUES(p_shift_id,p_officer_id,p_post_id,'AUTO')
    RETURNING assignment_id INTO p_assignment_id;
+ END;
+
+
+ PROCEDURE generate_duty_plan(p_shift_id IN NUMBER,
+                              p_created_count OUT NUMBER,p_uncovered_posts OUT NUMBER) IS
+   v_shift_status VARCHAR2(15);
+   v_start TIMESTAMP WITH TIME ZONE;
+   v_end TIMESTAMP WITH TIME ZONE;
+   v_existing NUMBER;
+   v_assignment NUMBER;
+   v_matched BOOLEAN;
+ BEGIN
+   p_created_count:=0;
+   p_uncovered_posts:=0;
+   -- Lock shift to prevent concurrent automatic planning on same shift.
+   SELECT shift_status,shift_start,shift_end
+     INTO v_shift_status,v_start,v_end FROM duty_shift
+     WHERE shift_id=p_shift_id FOR UPDATE;
+   IF v_shift_status<>'DRAFT' OR v_end<=SYSTIMESTAMP THEN
+     RAISE_APPLICATION_ERROR(-20540,'Automatic generator requires an active DRAFT shift.');
+   END IF;
+
+   -- Academic baseline: one proposed eligible officer for each enabled post
+   -- that has a village coverage mapping. This is NOT an optimized rostering
+   -- algorithm; fairness/rest-period policy requires later business decisions.
+   FOR post_row IN (
+     SELECT p.post_id,p.home_village_id
+     FROM patrol_post p WHERE p.enabled_flag='Y'
+      AND EXISTS (SELECT 1 FROM post_coverage pc WHERE pc.post_id=p.post_id)
+     ORDER BY p.post_id
+   ) LOOP
+     SELECT COUNT(*) INTO v_existing FROM duty_assignment a
+      WHERE a.shift_id=p_shift_id AND a.post_id=post_row.post_id
+       AND a.assignment_status IN ('PROPOSED','APPROVED','ACTIVE');
+     IF v_existing>0 THEN CONTINUE; END IF;
+     v_matched:=FALSE;
+     FOR candidate IN (
+       SELECT o.officer_id FROM officer_reference o
+       JOIN personnel_source src ON src.source_code=o.source_code
+       JOIN village ov ON ov.village_id=o.current_village_id
+       JOIN cell oc ON oc.cell_id=ov.cell_id
+       JOIN village pv ON pv.village_id=post_row.home_village_id
+       JOIN cell pc ON pc.cell_id=pv.cell_id
+       WHERE o.eligibility_status='ACTIVE'
+        AND src.enabled_flag='Y'
+        AND src.last_success_at>=SYSTIMESTAMP-NUMTODSINTERVAL(src.max_age_minutes,'MINUTE')
+        AND o.last_synced_at>=SYSTIMESTAMP-NUMTODSINTERVAL(src.max_age_minutes,'MINUTE')
+        AND oc.sector_id=pc.sector_id
+       ORDER BY o.officer_id
+     ) LOOP
+       BEGIN
+         auto_assign(p_shift_id,candidate.officer_id,post_row.post_id,v_assignment);
+         p_created_count:=p_created_count+1;
+         v_matched:=TRUE;
+         EXIT;
+       EXCEPTION
+         WHEN OTHERS THEN
+           IF SQLCODE<>-20513 THEN RAISE; END IF; -- candidate already booked
+       END;
+     END LOOP;
+     IF NOT v_matched THEN p_uncovered_posts:=p_uncovered_posts+1; END IF;
+   END LOOP;
  END;
 
  PROCEDURE supervisor_approve(p_assignment_id IN NUMBER,p_supervisor_id IN NUMBER) IS
