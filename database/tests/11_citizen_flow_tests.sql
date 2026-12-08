@@ -21,6 +21,8 @@ DECLARE
  v_shift NUMBER;
  v_assignment_a NUMBER;
  v_assignment_b NUMBER;
+ v_auto_created NUMBER;
+ v_auto_missing NUMBER;
  v_cnt NUMBER;
  v_fallback CHAR(1);
  v_rows NUMBER;
@@ -89,8 +91,12 @@ BEGIN
  WHERE client_key='PHASE4_DEMO_CLIENT';
  assert_it(v_orig='village-11010102','Citizen saves home village');
 
- pkg_abanyerondo.auto_assign(v_shift,v_officer_a,v_post,v_assignment_a);
- lookup('VILLAGE','village-11010102',0); -- Proposed not shown.
+ pkg_abanyerondo.generate_duty_plan(v_shift,v_auto_created,v_auto_missing);
+ assert_it(v_auto_created=1 AND v_auto_missing=0,
+   'Automatic generator selects one eligible officer for the patrol post.');
+ SELECT assignment_id INTO v_assignment_a FROM duty_assignment
+ WHERE shift_id=v_shift AND officer_id=v_officer_a AND assignment_origin='AUTO';
+ lookup('VILLAGE','village-11010102',0); -- Automatically proposed not shown.
  pkg_abanyerondo.supervisor_approve(v_assignment_a,v_sup);
  lookup('VILLAGE','village-11010102',0); -- Approved not arrived.
  pkg_abanyerondo.confirm_arrival(v_assignment_a,v_sup,'Y');
