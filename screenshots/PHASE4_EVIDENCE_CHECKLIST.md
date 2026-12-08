@@ -1,6 +1,6 @@
 # Phase IV evidence index — 8 December 2026
 
-All PASS entries come from execution against `MON_20251SEN259_CEDRICK_AB_DB`. Text files are genuine SQL*Plus, SQL*Loader, Python or HTTP output. Browser GUI capture was interrupted; GUI screenshots remain **MANUAL_OWNER_PENDING**.
+All PASS entries come from execution against `MON_20251SEN259_CEDRICK_AB_DB`. Text files are genuine SQL*Plus, SQL*Loader, Python or HTTP output. The owner supplied real SQL*Plus and browser captures on 8 December 2026.
 
 | Requirement | Result | Evidence |
 | --- | --- | --- |
@@ -16,14 +16,16 @@ All PASS entries come from execution against `MON_20251SEN259_CEDRICK_AB_DB`. Te
 | Citizen and authority workflow, expiry, replacement, suspension and audit | PASS | [flow](phase4_citizen_flow_output.txt) |
 | Restricted ABANY_WEB grants and actual denied/allowed login | PASS | [grants](phase4_public_grants_output.txt), [login](phase4_public_login_output.txt) |
 | Local HTTP and Oracle integration, saved home, 112 fallback, cleanup | PASS | [integration](phase4_web_integration_output.txt) |
-| Browser GUI, narrow viewport, SQL window screenshots | MANUAL_OWNER_PENDING | Steps below |
+| SQL*Plus administrator, PDB and timestamp | PASS | [identity screenshot](phase4_pdb_identity_with_time.png) |
+| SQL*Plus final validation assertions | PASS | [validation screenshot](phase4_pdb_identity.png) |
+| Local browser page loads | PASS | [website screenshot](phase4_website.png) |
+| Selected Umunini village, zero verified contacts and 112 fallback | PASS | [no-result screenshot](phase4_noresult.png) |
+| Narrow viewport form layout | CAPTURED, minor cramped header text | [phone view](phase4_phoneview.png) |
 
 Oracle's read-only view marker is type O, ENABLED/NOT VALIDATED. All permanent **table** constraints (P/U/R/C) are ENABLED/VALIDATED. UPDATE on the view rejects with ORA-42399. An initial package compilation error appears in the plan transcript; [final compilation verification](phase4_compilation_verified_output.txt) shows the corrected valid state.
 
-## Owner capture steps
+## Scope of visual evidence
 
-1. In SQL Developer or SQL*Plus, connect as CEDRICK_ADMIN to the target PDB. Run `SELECT USER, SYS_CONTEXT('USERENV','CON_NAME') AS PDB, SYSTIMESTAMP FROM dual;` and `@database/tests/10_validation.sql`. Screenshot the real identity, date/time and assertions.
-2. Start the citizen app with its private `.env` using `npm start`. Open `http://127.0.0.1:3000`. Capture location selection and the honest empty-result 112 fallback. Capture a narrow viewport too.
-3. The automated positive cases use synthetic contacts and clean them up. Their positive results are proven by the transcripts. A positive browser screenshot needs a separately authorized, clearly synthetic fixture and controlled cleanup. Never use real officer numbers.
+The database identity and validation images are separate captures from the same local SQL*Plus environment. The no-result image shows an actual village search and official 112 fallback. The phone image shows the narrow form layout; its title/tagline need spacing polish in a later UI revision.
 
-Do not mark a manual screenshot PASS until the actual image exists and is reviewed.
+The automated positive-contact cases use synthetic contacts and clean them up. Their actual HTTP and Oracle results are proven by the integration transcripts; no live positive-contact screenshot is claimed. Never use real officer numbers.
