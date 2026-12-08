@@ -17,9 +17,27 @@ CREATE OR REPLACE PACKAGE pkg_abanyerondo AS
                            p_present IN CHAR);
  PROCEDURE emergency_release(p_assignment_id IN NUMBER, p_supervisor_id IN NUMBER,
                              p_reason IN VARCHAR2);
- PROCEDURE manual_replacement(p_old_assignment_id IN NUMBER, p_new_officer_id IN NUMBER,
-                              p_supervisor_id IN NUMBER, p_reason IN VARCHAR2,
-                              p_new_assignment_id OUT NUMBER);
+ PROCEDURE manual_replacement(p_old_assignment_id IN NUMBER,
+                              p_new_officer_id IN NUMBER,p_supervisor_id IN NUMBER,
+                              p_reason IN VARCHAR2,p_new_assignment_id OUT NUMBER) IS
+   v_shift NUMBER;v_post NUMBER;
+ BEGIN
+   SAVEPOINT before_manual_replacement;
+   require_supervisor(p_supervisor_id);
+   SELECT shift_id,post_id INTO v_shift,v_post FROM duty_assignment
+    WHERE assignment_id=p_old_assignment_id;
+   emergency_release(p_old_assignment_id,p_supervisor_id,p_reason);
+   auto_assign(v_shift,p_new_officer_id,v_post,p_new_assignment_id);
+   UPDATE duty_assignment SET assignment_origin='MANUAL',change_reason=p_reason
+     WHERE assignment_id=p_new_assignment_id;
+   supervisor_approve(p_new_assignment_id,p_supervisor_id);
+   -- New replacement remains UNAVAILABLE until supervisor confirms arrival.
+ EXCEPTION WHEN OTHERS THEN
+   -- Do not leave the old officer silently released if a replacement fails.
+   ROLLBACK TO before_manual_replacement;
+   RAISE;
+ END;
+
  PROCEDURE apply_personnel_event(p_source_code IN VARCHAR2, p_external_event_id IN VARCHAR2,
                                  p_officer_id IN NUMBER, p_event_kind IN VARCHAR2,
                                  p_effective_at IN TIMESTAMP WITH TIME ZONE,

@@ -42,6 +42,8 @@ JOIN cell post_cell ON post_cell.cell_id=post_v.cell_id
 WHERE post.enabled_flag='Y'
  AND officer.eligibility_status='ACTIVE'
  AND officer_cell.sector_id=post_cell.sector_id
+ -- Never publish posts to another sector unless the official assignment authorizes it.
+ AND c.sector_id=post_cell.sector_id
  AND src.enabled_flag='Y'
  AND src.last_success_at IS NOT NULL
  AND src.last_success_at >= SYSTIMESTAMP - NUMTODSINTERVAL(src.max_age_minutes,'MINUTE')
