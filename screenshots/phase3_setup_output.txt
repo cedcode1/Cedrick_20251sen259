@@ -1,0 +1,151 @@
+
+Session altered.
+
+
+CON_NAME                                                                        
+------------------------------                                                  
+CDB$ROOT                                                                        
+
+NAME                                                                            
+--------------------------------------------------------------------------------
+VALUE                                                                           
+--------------------------------------------------------------------------------
+db_create_file_dest                                                             
+                                                                                
+                                                                                
+pdb_file_name_convert                                                           
+                                                                                
+                                                                                
+
+Existing authorized OMF base directory for this PDB: C:\ORACLE\ORADATA\ORCL
+Enter lab first-name password for cedrick_admin: 
+
+Pluggable database created.
+
+
+Pluggable database altered.
+
+
+Pluggable database altered.
+
+
+NAME                                                                            
+--------------------------------------------------------------------------------
+OPEN_MODE  RES                                                                  
+---------- ---                                                                  
+MON_20251SEN259_CEDRICK_AB_DB                                                   
+READ WRITE NO                                                                   
+                                                                                
+
+
+CON_NAME                                                                        
+--------------------------------------------------------------------------------
+STATE                                                                           
+--------------                                                                  
+MON_20251SEN259_CEDRICK_AB_DB                                                   
+OPEN                                                                            
+                                                                                
+
+
+Session altered.
+
+
+CON_NAME                                                                        
+------------------------------                                                  
+MON_20251SEN259_CEDRICK_AB_DB                                                   
+
+Grant succeeded.
+
+
+User altered.
+
+
+USERNAME                                                                        
+--------------------------------------------------------------------------------
+ACCOUNT_STATUS                                                                  
+--------------------------------                                                
+CEDRICK_ADMIN                                                                   
+OPEN                                                                            
+                                                                                
+
+
+GRANTEE                                                                         
+--------------------------------------------------------------------------------
+GRA                                                                             
+---                                                                             
+CEDRICK_ADMIN                                                                   
+DBA                                                                             
+                                                                                
+
+
+PL/SQL procedure successfully completed.
+
+
+Session altered.
+
+
+CON_NAME                                                                        
+------------------------------                                                  
+MON_20251SEN259_CEDRICK_AB_DB                                                   
+
+Tablespace created.
+
+
+Tablespace created.
+
+
+Tablespace created.
+
+
+User altered.
+
+
+User altered.
+
+
+User altered.
+
+
+USERNAME                                                                        
+--------------------------------------------------------------------------------
+DEFAULT_TABLESPACE             TEMPORARY_TABLESPACE                             
+------------------------------ ------------------------------                   
+CEDRICK_ADMIN                                                                   
+ABANY_DATA                     ABANY_TEMP                                       
+                                                                                
+
+
+TABLESPACE_NAME                CONTENTS              STATUS                     
+------------------------------ --------------------- ---------                  
+ABANY_DATA                     PERMANENT             ONLINE                     
+ABANY_IDX                      PERMANENT             ONLINE                     
+ABANY_TEMP                     TEMPORARY             ONLINE                     
+
+
+Session altered.
+
+
+CON_NAME                                                                        
+------------------------------                                                  
+CDB$ROOT                                                                        
+
+NAME      LOG_MODE                                                              
+--------- ------------                                                          
+ORCL      NOARCHIVELOG                                                          
+
+
+NAME                                                                            
+--------------------------------------------------------------------------------
+VALUE                                                                           
+--------------------------------------------------------------------------------
+log_archive_dest_1                                                              
+                                                                                
+                                                                                
+db_recovery_file_dest                                                           
+                                                                                
+                                                                                
+db_recovery_file_dest_size                                                      
+0                                                                               
+                                                                                
+
+Archive mode checked. No CDB restart or configuration change was made.

@@ -62,12 +62,14 @@ The dataset has seven repeated village-name groups within the same cell; **no ra
 
 ## Phase III – Database (PDB) Creation
 
-**Status: SQL setup scripts prepared; owner execution and genuine screenshots still pending.** The target PDB is `mon_20251sen259_peace_abany_db`, admin `peace_admin`, and requested HTTPS port is 5559. Run the numbered SQL scripts on your authorized Oracle CDB; do not treat script upload as proof that Oracle executed them.
+**Status: live Oracle setup and query evidence verified on 8 December 2026; EM Express login verified from owner screenshots.** Private local Oracle Enterprise Edition 21.3, CDB `ORCL`, PDB `mon_20251sen259_cedrick_ab_db`, administrator `cedrick_admin`, HTTPS port 5559. The owner confirmed the CEDRICK naming; `ab` keeps the PDB name within 30 characters.
 
-- [Phase III instructions, assumptions and manual screenshot checklist](database/setup/README.md)
-- [01 - Create/open/save PDB](database/setup/01_create_pdb.sql)
-- [02 - Grant PDB DBA role and configure EM Express](database/setup/02_create_user.sql)
-- [03 - Create and configure tablespaces](database/setup/03_tablespaces.sql)
-- [04 - Check CDB ARCHIVELOG mode / local-only steps](database/setup/04_archive_log.sql)
-- [05 - Verify and spool real SQL output](database/setup/05_verify.sql)
-- [Screenshots folder - evidence pending](screenshots/README.md)
+Oracle confirmed READ WRITE mode, saved OPEN state, actual administrator login and PDB DBA role, all requested permanent/temporary file settings, defaults and unlimited quotas. With explicit owner approval, ARCHIVELOG was enabled and a real CDB restart confirmed automatic PDB reopening. Earlier project phases were preserved.
+
+- [Verified setup, script usage and configuration](database/setup/README.md)
+- [Requirement-by-requirement audit and limitations](database/setup/PHASE3_AUDIT.md)
+- [Genuine screenshots and query-output index](screenshots/README.md)
+- [Full Oracle verification output](screenshots/phase3_verification_output.txt)
+- [EM Express login evidence](screenshots/06_em_express.png)
+
+**Lecturer PDF reviewed:** the naming, configuration and GUI requirements are supported by actual evidence, including the EM Express tablespaces page. The replacement archive screenshot includes PDB identity as page 2 requires. Publication to main was explicitly approved by the owner; remote publication is the final delivery check. The new read-only archive check includes both PDB identity and CDB archive mode. No password is stored in the prepared scripts or evidence.

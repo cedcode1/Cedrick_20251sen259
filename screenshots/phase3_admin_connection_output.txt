@@ -1,0 +1,10 @@
+
+CONNECTED_USER   PDB_NAME                         CAPTURED_AT                                                                               
+---------------- -------------------------------- --------------------------                                                                
+CEDRICK_ADMIN    MON_20251SEN259_CEDRICK_AB_DB    2026-12-08 11:41:29 +02:00                                                                
+
+
+PDB_HTTPS_PORT                                                                                                                              
+--------------                                                                                                                              
+          5559                                                                                                                              
+

@@ -1,0 +1,84 @@
+=== ROOT: TIMESTAMP, PDB OPEN/SAVED STATE, CDB ARCHIVELOG ===
+
+Session altered.
+
+
+CON_NAME
+------------------------------
+CDB$ROOT
+
+CAPTURED_AT
+--------------------------
+2026-12-08 11:47:22 +02:00
+
+
+NAME                             OPEN_MODE  RES
+-------------------------------- ---------- ---
+MON_20251SEN259_CEDRICK_AB_DB    READ WRITE NO
+
+
+CON_NAME                         STATE
+-------------------------------- --------------
+MON_20251SEN259_CEDRICK_AB_DB    OPEN
+
+
+NAME                             LOG_MODE
+-------------------------------- ------------
+ORCL                             ARCHIVELOG
+
+=== PDB: ADMIN, ROLE, DEFAULT AND TEMP TABLESPACES ===
+
+Session altered.
+
+
+CON_NAME
+------------------------------
+MON_20251SEN259_CEDRICK_AB_DB
+
+PDB_NAME                         QUERY_USER
+-------------------------------- ----------------
+MON_20251SEN259_CEDRICK_AB_DB    SYS
+
+
+USERNAME         ACCOUNT_STATUS       DEFAULT_TABLESPACE   TEMPORARY_TABLESPACE
+---------------- -------------------- -------------------- --------------------
+CEDRICK_ADMIN    OPEN                 ABANY_DATA           ABANY_TEMP
+
+
+GRANTEE          GRA
+---------------- ---
+CEDRICK_ADMIN    DBA
+
+=== PERMANENT FILE SIZES (MiB), AUTOEXTEND, NEXT (MiB), MAX (MiB) ===
+
+TABLESPACE_NAME                  SIZE_MIB AUT   NEXT_MIB    MAX_MIB
+------------------------------ ---------- --- ---------- ----------
+ABANY_DATA                            100 YES         10       1024
+ABANY_IDX                              50 YES         10        500
+
+=== TEMPORARY FILE SIZE (MiB), AUTOEXTEND, NEXT, MAX ===
+
+TABLESPACE_NAME                  SIZE_MIB AUT   NEXT_MIB    MAX_MIB
+------------------------------ ---------- --- ---------- ----------
+ABANY_TEMP                             50 YES         10        500
+
+=== UNLIMITED USER QUOTAS: MAX_BYTES = -1 ===
+
+USERNAME         TABLESPACE_NAME                 MAX_BYTES
+---------------- ------------------------------ ----------
+CEDRICK_ADMIN    ABANY_DATA                             -1
+CEDRICK_ADMIN    ABANY_IDX                              -1
+
+=== EM EXPRESS PORT (MAY BE UNSUPPORTED ON THIS ORACLE RELEASE) ===
+
+PDB_HTTPS_PORT
+--------------
+          5559
+
+=== END OF REAL VERIFICATION OUTPUT ===
+=== ACTUAL DIRECT ADMINISTRATOR CONNECTION ===
+
+CONNECTED_USER   PDB_NAME                         CAPTURED_AT                                                                               
+---------------- -------------------------------- --------------------------                                                                
+CEDRICK_ADMIN    MON_20251SEN259_CEDRICK_AB_DB    2026-12-08 11:48:18 +02:00                                                                
+

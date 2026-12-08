@@ -1,0 +1,72 @@
+
+CAPTURED_AT                                                                                                                                                     
+--------------------------                                                                                                                                      
+2026-12-08 11:44:58 +02:00                                                                                                                                      
+
+
+NAME      LOG_MODE                                                                                                                                              
+--------- ------------                                                                                                                                          
+ORCL      NOARCHIVELOG                                                                                                                                          
+
+
+System altered.
+
+
+System altered.
+
+
+System altered.
+
+Database closed.
+Database dismounted.
+ORACLE instance shut down.
+ORACLE instance started.
+
+Total System Global Area 2533358280 bytes                                                                                                                       
+Fixed Size                  9857736 bytes                                                                                                                       
+Variable Size            1526726656 bytes                                                                                                                       
+Database Buffers          989855744 bytes                                                                                                                       
+Redo Buffers                6918144 bytes                                                                                                                       
+Database mounted.
+
+Database altered.
+
+
+Database altered.
+
+
+NAME      LOG_MODE                                                                                                                                              
+--------- ------------                                                                                                                                          
+ORCL      ARCHIVELOG                                                                                                                                            
+
+
+NAME                                                                                                                             OPEN_MODE                      
+-------------------------------------------------------------------------------------------------------------------------------- ----------                     
+PDB$SEED                                                                                                                         READ ONLY                      
+ORCLPDB                                                                                                                          MOUNTED                        
+IR_PDB_20251SEN259                                                                                                               READ WRITE                     
+MON_20251SEN259_CEDRICK_AB_DB                                                                                                    READ WRITE                     
+
+
+CON_NAME                                                                                                                         STATE                          
+-------------------------------------------------------------------------------------------------------------------------------- --------------                 
+IR_PDB_20251SEN259                                                                                                               OPEN                           
+MON_20251SEN259_CEDRICK_AB_DB                                                                                                    OPEN                           
+
+
+NAME                                                                                                                                                            
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+SPACE_LIMIT SPACE_USED                                                                                                                                          
+----------- ----------                                                                                                                                          
+C:\ORACLE\fast_recovery_area                                                                                                                                    
+ 4294967296          0                                                                                                                                          
+                                                                                                                                                                
+
+
+System altered.
+
+
+ARCHIVED_LOGS                                                                                                                                                   
+-------------                                                                                                                                                   
+            1                                                                                                                                                   
+

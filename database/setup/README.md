@@ -1,65 +1,67 @@
 # Phase III - ABANYERONDO Oracle PDB creation
 
-**Current status: CODE PREPARED / LIVE ORACLE EXECUTION NOT VERIFIED / SCREENSHOTS MANUAL_OWNER_PENDING.** These scripts have **not** been executed against an Oracle database in this session. Do not treat GitHub scripts as proof the PDB exists.
+**Status: live database configuration verified on 8 December 2026; genuine query and EM Express screenshots captured.** The lecturer PDF has been reviewed and GUI tablespace evidence verified. The replacement archive screenshot includes the PDB name and timestamp. The owner approved commit/push to main; remote publication is the final delivery check. See [the final audit](PHASE3_AUDIT.md).
 
-## Naming decisions
+## Verified environment and naming
 
-| Requirement | Value |
+- Student: IRAKOZE PEACE CEDRICK, 20251SEN259; Monday Group I.
+- Windows 10 Pro 22H2; Oracle Database 21c Enterprise Edition 21.3.0.0.0.
+- Private local CDB: `ORCL`; SQL*Plus, SQLcl and listener available; local Windows SYSDBA authentication verified.
+- Owner confirmed `cedrick` and `mon` on 8 December 2026. PDB: `mon_20251sen259_cedrick_ab_db` (30 characters). Project component shortened to `ab` to meet the length limit. Administrator: `cedrick_admin`.
+- Unquoted Oracle identifiers appear in uppercase in catalog output.
+- Two user-created PDBs existed before this setup; this PDB is the third. Existing PDBs were preserved.
+- CDB-wide OMF was unset. Script 01 now accepts an existing authorized directory and uses `CREATE_FILE_DEST` to enable OMF for this PDB alone. No CDB-wide file destination was changed.
+
+## Results confirmed by Oracle
+
+| Check | Observed result |
 |---|---|
-| Student | IRAKOZE PEACE CEDRICK, 20251SEN259 |
-| Group | Monday Group I, abbreviation `mon` |
-| Oracle PDB name | `mon_20251sen259_peace_abany_db` (exactly 30 lowercase characters) |
-| PDB administrator | `peace_admin` |
-| Lab-only password | Your first name, assumed `peace`, entered via hidden prompt in 01 |
-| Data tablespace | `abany_data`: 100M, autoextend 10M, max 1G |
-| Index tablespace | `abany_idx`: 50M, autoextend 10M, max 500M |
-| Temporary tablespace | `abany_temp`: 50M, autoextend 10M, max 500M |
-| EM Express HTTPS port | 5559 (last 2 digits of ID = 59) |
+| PDB open mode | READ WRITE, unrestricted |
+| Saved open state | OPEN; automatic reopening confirmed through an actual CDB restart |
+| Administrator | CEDRICK_ADMIN, OPEN account, DBA role inside the PDB |
+| Independent administrator login | Correct session user, PDB and timestamp returned through the PDB service |
+| Data tablespace | ABANY_DATA: 100 MiB, AUTOEXTEND YES, NEXT 10 MiB, MAX 1024 MiB |
+| Index tablespace | ABANY_IDX: 50 MiB, AUTOEXTEND YES, NEXT 10 MiB, MAX 500 MiB |
+| Temporary tablespace | ABANY_TEMP: 50 MiB, AUTOEXTEND YES, NEXT 10 MiB, MAX 500 MiB |
+| Administrator defaults | ABANY_DATA / ABANY_TEMP |
+| Quotas | MAX_BYTES = -1 on ABANY_DATA and ABANY_IDX |
+| CDB logging | ARCHIVELOG; one available archived log verified after a forced log switch |
+| Recovery configuration | 4 GiB recovery area; no RMAN backup was created by this work |
+| Management | PDB HTTPS port 5559; owner screenshot shows successful EM Express login as cedrick_admin to the correct PDB |
 
-**Confirm the first name before running:** This design assumes **PEACE** from the registered full name IRAKOZE PEACE CEDRICK. If the lecturer considers **CEDRICK** the first name, choose a consistent shorter PDB name and `cedrick_admin` *before* executing script 01. Password = first name is a lab-only convention; do not use it in real systems. Oracle catalog views typically display unquoted identifiers in UPPERCASE.
+ARCHIVELOG applies to the whole CDB because PDBs share the CDB redo stream. The owner confirmed this was a private local installation and explicitly approved recovery configuration and the CDB restart. Disk space was checked before the change. The existing IR_PDB_20251SEN259 reopened to its prior READ WRITE state; ORCLPDB remained MOUNTED. Script 04 remains a safe read-only check with the disruptive procedure commented out.
 
-## Preflight
+## Scripts and safe reuse
 
-1. Use an **authorized local Oracle multitenant CDB** with SYSDBA access. Shared lab servers require instructor/DBA authorization.
-2. Check `SHOW CON_NAME` = `CDB$ROOT` and `SHOW PARAMETER db_create_file_dest`. These scripts require **Oracle Managed Files (OMF)** to place datafiles without assuming your Windows/Linux directory. If OMF is not configured, script 01 stops; configure an approved local destination or adapt the DDL to your installation rather than guessing a path.
-3. Confirm the Oracle listener, available disk space and that the current installation allows another PDB. Do not execute any script blindly against a shared or production database.
+Do not rerun 01 or 03 on this completed installation: they create objects that already exist. No password is stored in these SQL files.
 
-## Run in order
+| Script | Purpose |
+|---|---|
+| 01_create_pdb.sql | One-time PDB creation, PDB-only OMF, open and save state; hidden password prompt |
+| 02_create_user.sql | Grant PDB DBA role, unlock account and request EM Express port |
+| 03_tablespaces.sql | One-time tablespace creation, assignments and unlimited quotas |
+| 04_archive_log.sql | Check CDB logging and recovery settings; local-only procedure retained as comments |
+| 05_verify.sql | Read-only SYSDBA verification; replaces screenshots/phase3_verification_output.txt |
+| 06_admin_connection.sql | Direct administrator login using hidden prompt; appends actual session identity to the verification output |
 
-From the repository working directory, using **SQL*Plus** (or SQLcl) as SYSDBA:
+Run verification from the repository root:
 
 ```text
 sqlplus / as sysdba
-@database/setup/01_create_pdb.sql
-@database/setup/02_create_user.sql
-@database/setup/03_tablespaces.sql
-@database/setup/04_archive_log.sql
 @database/setup/05_verify.sql
+exit
+sqlplus -L /nolog
+@database/setup/06_admin_connection.sql
 ```
 
-- **01** creates the PDB and PDB admin, opens it READ WRITE and saves its open state. Prompts for the lab password without publishing it. Do not rerun after success.
-- **02** grants `DBA` inside the PDB and attempts to configure HTTPS port 5559. If EM Express is unavailable, use the lecturer-approved SQL Developer DBA panel; a warning is *not* proof the port was configured.
-- **03** creates the exact three tablespaces, default/temporary tablespaces, and both unlimited quotas. Do not rerun after success.
-- **04** safely checks CDB logging mode. It includes the required **LOCAL-ONLY** manual ARCHIVELOG enabling steps as comments. Never execute `SHUTDOWN` or change ARCHIVELOG on a shared lab CDB. Confirm backup/archive destinations and space on your local installation before enabling it.
-- **05** queries the real PDB, role, tablespaces (sizes, next growth, maximum), archive mode and HTTPS port and writes `phase3_verification_output.txt` to your local working directory.
+Script 06 prompts for the verified local host, port and PDB service, then the password. Enter these privately; do not place credentials in screenshots, shell history or GitHub. Run 06 after 05 so its connection evidence remains appended.
 
-## Required genuine owner evidence - upload into screenshots/
+## Evidence and remaining checks
 
-1. `01_pdb_open.png`: `v$pdbs` output showing this PDB is `READ WRITE`, with time and name.
-2. `02_admin_connection.png`: **connect as `peace_admin` to the PDB service**, and run:
+See [screenshots/README.md](../../screenshots/README.md) for the evidence index. The original query output is preserved, including the preflight NOARCHIVELOG state and the subsequent authorized change; these represent different points in time.
 
-   ```sql
-   SELECT USER AS connected_user,
-          SYS_CONTEXT('USERENV','CON_NAME') AS pdb_name,
-          TO_CHAR(SYSTIMESTAMP,'YYYY-MM-DD HH24:MI:SS TZH:TZM') AS captured_at
-   FROM dual;
-   ```
+The browser certificate warning was handled manually by the owner. The received EM Express home and Storage > Tablespaces screenshots confirm the correct PDB and administrator. The GUI summary displays UNLIMITED in its Max Size column; file-level dictionary queries were rerun and confirm the required 1024/500/500 MiB caps.
 
-   Screenshot MUST show that the connected user is `PEACE_ADMIN`, not `SYS`. For a typical local listener the service may be `localhost:1521/mon_20251sen259_peace_abany_db`, but verify your actual listener/service rather than assuming it.
-3. `03_tablespaces.png`: EM Express `https://localhost:5559/em` if supported, or SQL Developer **DBA -> Storage -> Tablespaces**, showing PDB identity and the three tablespaces. You may need multiple screenshots for all fields.
-4. `04_archive_mode.png`: Query showing the **CDB** `v$database.log_mode`, not a made-up PDB-specific setting.
-5. `05_verify_output.png` and `phase3_verification_output.txt`: actual output from 05, showing sizes, autoextend, max sizes, quotas, role and timestamp.
+The lecturer source `docs/Phase3_Database_Creation.pdf` was reviewed in full, including all three rendered pages. Page 1 explicitly permits shortening the project name to fit the 30-character naming rule. Page 2 requires each submitted screenshot to show the PDB name. The replacement archive screenshot shows both the target PDB and ORCL archive mode with a timestamp. A new genuine spooled archive check already includes the PDB name and timestamp. The resource-only browser capture is supplementary and is excluded from the required submission evidence because it omits PDB identity.
 
-**Expected target configuration (not claimed results):** PDB open `READ WRITE`, saved state `OPEN`, DBA role granted, default `ABANY_DATA`, temporary `ABANY_TEMP`; sizes 100M/50M/50M, autoextend YES, NEXT 10M, max 1024M/500M/500M; port 5559 if EM Express exists. Archive mode must be reported as it actually is; enable on **your own local** CDB if required.
-
-Never use fabricated screenshots or claim manual PASS until you have run the scripts. Oracle docs: [CREATE PLUGGABLE DATABASE](https://docs.oracle.com/en/database/oracle/oracle-database/19/sqlrf/CREATE-PLUGGABLE-DATABASE.html), [CDB and PDB EM Express ports](https://docs.oracle.com/en/database/oracle/oracle-database/19/multi/creating-and-configuring-a-cdb.html).
+All six assignment tasks are implemented and supported by real query output. Database configuration and required evidence checks are complete. The owner explicitly approved the commit and push to main; publication is confirmed separately in the audit. The source PDF and later-phase assignment PDFs are left as owner-provided local reference files; no later-phase work is included.

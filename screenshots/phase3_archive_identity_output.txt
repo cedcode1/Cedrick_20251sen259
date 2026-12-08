@@ -1,0 +1,38 @@
+
+Session altered.
+
+
+CON_NAME                                                                                                                
+------------------------------                                                                                          
+CDB$ROOT                                                                                                                
+
+CAPTURED_AT                                                                                                             
+--------------------------                                                                                              
+2026-12-08 12:27:46 +02:00                                                                                              
+
+
+TARGET_PDB                       OPEN_MODE                                                                              
+-------------------------------- ----------                                                                             
+MON_20251SEN259_CEDRICK_AB_DB    READ WRITE                                                                             
+
+
+NAME      LOG_MODE                                                                                                      
+--------- ------------                                                                                                  
+ORCL      ARCHIVELOG                                                                                                    
+
+
+NAME                                                                                                                    
+--------------------------------------------------------------------------------                                        
+VALUE                                                                                                                   
+------------------------------------------------------------------------------------------------------------------------
+log_archive_dest_1                                                                                                      
+LOCATION=USE_DB_RECOVERY_FILE_DEST                                                                                      
+                                                                                                                        
+db_recovery_file_dest                                                                                                   
+C:\ORACLE\fast_recovery_area                                                                                            
+                                                                                                                        
+db_recovery_file_dest_size                                                                                              
+4294967296                                                                                                              
+                                                                                                                        
+
+Archive mode checked. No CDB restart or configuration change was made.
