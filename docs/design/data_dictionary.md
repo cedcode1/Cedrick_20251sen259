@@ -183,6 +183,16 @@ See [normalization.md](normalization.md) for row samples, UNF→3NF transformati
 
 `STG_RAW_UNIT` holds `raw_file, raw_level, raw_id, raw_name, raw_parent_id, raw_nep, clean_id, clean_name, clean_parent_id`, all as VARCHAR2. `STG_RAW_SOURCE` holds the eleven unconverted root/provenance fields including `source_date_text`, all as VARCHAR2. These structures deliberately have no source-data PK/FK checks; raw ingestion is followed by quality gates.
 
+
+### Oracle referential-action support (required explanation table)
+
+| Rule | Oracle support | What happens to the child rows | When and why to apply it |
+|---|---|---|---|
+| `ON DELETE CASCADE` | Supported | Dependent child rows are automatically deleted when the referenced parent is deleted | Apply only when the child has no independent meaning, as for `VILLAGE_REVIEW` flags; do **not** cascade official geography |
+| `ON DELETE SET NULL` | Supported only with nullable child FK | Child rows remain, and their reference becomes `NULL` | Use for optional provenance on a review; retaining review history matters when source metadata is removed |
+| Default `NO ACTION` | Supported; omit ON DELETE clause. `RESTRICT` keyword not accepted | Oracle rejects the parent deletion if it would leave referenced children | Protect real province/district/sector/cell/village records and mandatory source links |
+| `ON UPDATE CASCADE` | **Not supported** by Oracle foreign keys | Oracle does not automatically rewrite child keys when a parent PK changes | Treat real IDs as immutable; if remapping is required, update parent/child references through reviewed, ordered, auditable transactions |
+
 ### Foreign-key decision table: every FK covered
 
 | Foreign key | Child → parent | Oracle rule | What happens if parent is deleted | Why used |
