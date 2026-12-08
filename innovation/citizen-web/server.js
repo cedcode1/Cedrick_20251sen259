@@ -69,7 +69,7 @@ async function withConnection(run) {
 }
 async function getHome(conn, key) {
   const { outBinds } = await conn.execute(
-    "BEGIN cedrick_admin.pkg_abanyerondo.get_home(:client,:home); END;",
+    "BEGIN cedrick_admin.pkg_abany_public.get_home(:client,:home); END;",
     { client: key, home: { dir: oracledb.BIND_OUT, type: oracledb.STRING, maxSize: 100 } }
   );
   return outBinds.home || null;
@@ -131,7 +131,7 @@ app.post("/save-home", async (req, res) => {
   try {
     const village = cleanId(req.body.search_key);
     await withConnection(async conn => {
-      await conn.execute("BEGIN cedrick_admin.pkg_abanyerondo.save_home(:client,:village); END;",
+      await conn.execute("BEGIN cedrick_admin.pkg_abany_public.save_home(:client,:village); END;",
         { client: s.clientKey, village }, { autoCommit: true });
     });
     return res.redirect("/?saved=1");
@@ -152,7 +152,7 @@ app.post("/search", async (req, res) => {
       let cur;
       try {
         const r = await conn.execute(
-          "BEGIN cedrick_admin.pkg_abanyerondo.search_contacts(:level,:place,:client,:contacts,:total,:fallback); END;",
+          "BEGIN cedrick_admin.pkg_abany_public.search_contacts(:level,:place,:client,:contacts,:total,:fallback); END;",
           { level, place: key, client: s.clientKey,
             contacts: { dir: oracledb.BIND_OUT, type: oracledb.CURSOR },
             total: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER },
