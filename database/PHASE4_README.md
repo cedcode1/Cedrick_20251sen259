@@ -18,7 +18,7 @@
 
 **Citizens:** select village/cell/sector/district or explicitly save home village, search a different area without overwriting home, receive only verified on-duty *approved duty-channel* contacts, or see official 112 fallback if no suitable verified contact exists. Searches are audited. The public results are produced by Oracle's `VW_VERIFIED_DUTY_CONTACTS` and `PKG_ABANYERONDO.SEARCH_CONTACTS`, **not** by reading all scheduled officers or hardcoding contacts in Express.
 
-**Important boundary:** this phase builds and tests Oracle data support. A real Node.js/Express/Handlebars website is **not yet implemented by these SQL scripts**; future phases must build it, and public access must use authenticated feeds, authenticated authority actions and a least-privilege application database account. This package alone does not establish production-grade security.
+**Important boundary:** this phase builds Oracle data support AND now contains a citizen web prototype (`innovation/citizen-web/`) that queries live PL/SQL rather than mocking available duty contacts. The web code has NOT yet run against the local PDB. Before any public use, authenticated external feeds and supervisor sessions, least privileges and deployment security remain mandatory.
 
 ## Run order on the local PDB (do not rerun already-created objects)
 
@@ -48,7 +48,9 @@ From the repository root, on your authorized Oracle installation:
 17. `@database/tests/08_constraint_tests.sql` and `@database/tests/09_cascade_tests.sql` — original real negative constraint/delete-rule tests using safe rollback.
 18. `@database/tests/11_citizen_flow_tests.sql` — **synthetic, self-rollback** end-to-end Oracle acceptance tests: no attendance => hidden; no public approval => hidden; area search; saved home preserved; fresh external data required; manual replacement requires new check-in; suspension immediately hidden; duplicate event ignored; older transfer does not overwrite new state; audit and fallback.
 19. `@database/tests/10_validation.sql` and `@queries/phase4_queries.sql` — full phase verification on real geography. Add operational constraint/object status verification and genuine screenshot evidence.
-20. Only after actual Oracle PASS results, commit genuine spooled text outputs/screenshots showing PDB, admin identity and timestamps where possible. Update README and evidence status to VERIFIED based on results, not before.
+20. After the Oracle package is VALID, run `@database/ddl/10_web_app_role.sql` once to create a least-privileged `ABANY_WEB` login (enter a strong password privately).
+21. In `innovation/citizen-web/`, run `npm install`, `npm run check`, configure untracked `.env` for ABANY_WEB, then `npm start`. Open http://127.0.0.1:3000 and test actual Oracle location searching, saved-home behavior and honest 112 fallback. A real positive result requires an approved synthetic duty fixture; the rollback SQL tests leave no fake contacts.
+22. Only after actual Oracle and browser PASS results, commit genuine spooled text outputs/screenshots showing PDB, user identity and timestamps where possible.
 
 ## Grading and safety checks
 
@@ -62,4 +64,4 @@ From the repository root, on your authorized Oracle installation:
 
 ## Honest status
 
-**Schema + package + synthetic tests prepared in GitHub. Oracle compilation and execution NOT YET VERIFIED. Node.js/Express/Handlebars citizen UI NOT YET BUILT. Real screenshots and query output PENDING.** Do not label Phase IV complete before these checks.
+**Schema + package + synthetic tests prepared in GitHub. Oracle compilation and execution NOT YET VERIFIED. Node.js/Express/Handlebars citizen UI SOURCE prepared but NOT YET RUN or manually tested. Real screenshots and query output PENDING.** Do not label Phase IV complete before these checks.

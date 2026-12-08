@@ -30,6 +30,8 @@ See [Phase IV execution guide](../database/PHASE4_README.md). Do not mark comple
 - [ ] Screenshot demonstrates manual emergency release and new replacement attendance verification.
 - [ ] Screenshot demonstrates authoritative suspension, duplicate/out-of-order event handling and upstream freshness checks.
 - [ ] Screenshot shows no verified contacts => fallback indicator for official emergency 112.
-- [ ] Future Node.js + Express + Handlebars UI has NOT been implemented by these SQL files; do not claim a working website yet.
+- [ ] Node.js + Express + Handlebars citizen UI source is in `innovation/citizen-web/`; actual Oracle connection and manual browser/screenshot test is pending.
+- [ ] Restricted ABANY_WEB account created; public website is never connected using CEDRICK_ADMIN.
+- [ ] Real browser evidence of selected-area search, explicit saved home and honest emergency fallback.
 
 Never claim these as PASS based on GitHub SQL files or simulated console text.

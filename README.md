@@ -98,4 +98,6 @@ The database is not complete unless citizens can locate *verified on-duty* appro
 - [Synthetic self-rollback citizen-search and authority acceptance tests](database/tests/11_citizen_flow_tests.sql)
 - [Complete Phase IV execution order and Oracle verification status](database/PHASE4_README.md)
 
-**No live PDB test is claimed for Phase IV.** The actual Node.js/Express/Handlebars citizen-facing web interface is a later implementation task, not included in these Oracle-only scripts.
+**No live PDB test is claimed for Phase IV.** A real-Oracle-backed Node.js/Express/Handlebars citizen web scaffold is now present in `innovation/citizen-web/`. It is NOT yet connected to the owner's PDB or manually browser-tested; it does not hardcode available officers.
+
+- [Citizen web app: Node/Express/Handlebars + Oracle](innovation/citizen-web/) · [restricted web database user](database/ddl/10_web_app_role.sql) · [static web CI](.github/workflows/verify-citizen-web.yml)
