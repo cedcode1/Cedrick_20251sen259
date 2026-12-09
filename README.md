@@ -98,7 +98,7 @@ The database is not complete unless citizens can locate *verified on-duty* appro
 - [Synthetic self-rollback citizen-search and authority acceptance tests](database/tests/11_citizen_flow_tests.sql)
 - [Complete Phase IV execution order and Oracle verification status](database/PHASE4_README.md)
 
-**Live PDB tests passed for Phase IV.** The Node.js/Express/Handlebars citizen app connected through restricted ABANY_WEB and passed actual HTTP/Oracle tests, including verified positive synthetic results, saved home, fallback and cleanup. Homepage and 112 fallback screenshots exist; positive-contact, saved-home and post-fix mobile evidence remains owner pending. It does not hardcode available officers.
+**Live PDB tests passed for Phase IV.** The Node.js/Express/Handlebars citizen app connected through restricted ABANY_WEB and passed actual HTTP/Oracle tests, including verified positive synthetic results, saved home, fallback and cleanup. Homepage, 112 fallback, proposed-hidden, positive synthetic-contact and post-cleanup zero-result screenshots exist; saved-home and post-fix mobile evidence remains owner pending. It does not hardcode available officers.
 
 - [Citizen web app: Node/Express/Handlebars + Oracle](innovation/citizen-web/) · [restricted web database user](database/ddl/10_web_app_role.sql) · [static web CI](.github/workflows/verify-citizen-web.yml)
 

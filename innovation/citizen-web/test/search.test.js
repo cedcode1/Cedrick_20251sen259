@@ -141,3 +141,23 @@ test("a late location response cannot overwrite a newer choice", async () => {
   await first;
   assert.deepEqual(selects.get("district").options.map(option => option.value), ["new-district"]);
 });
+
+test("invalid new search removes the previous contact result and fallback", () => {
+  const form = { addEventListener(_, callback) { this.submit = callback; } };
+  const status = { textContent: "" };
+  const nodes = new Map([[".results", { removed: false, remove() { this.removed = true; } }],
+    ["aside.warning", { removed: false, remove() { this.removed = true; } }]]);
+  const selects = Object.fromEntries(["province","district","sector","cell","village"].map(level => [level,{value:"",addEventListener(){}}]));
+  vm.runInNewContext(fs.readFileSync(path.join(webRoot,"public/search.js"),"utf8"), {
+    document: {
+      getElementById(id) { return id === "location-form" ? form : id === "location-status" ? status : selects[id]; },
+      querySelector(selector) { return nodes.get(selector); }
+    }
+  });
+  let prevented = false;
+  form.submit({ submitter: { value:"search" }, preventDefault() { prevented = true; } });
+  assert(prevented);
+  assert(nodes.get(".results").removed);
+  assert(nodes.get("aside.warning").removed);
+  assert.match(status.textContent,/Select at least a district/);
+});

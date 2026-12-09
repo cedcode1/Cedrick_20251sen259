@@ -45,6 +45,9 @@ if (form) {
     const selected = allowed.find(level => document.getElementById(level).value);
     if (!selected) {
       event.preventDefault();
+      // A prior result no longer describes the attempted search.
+      document.querySelector?.(".results")?.remove();
+      document.querySelector?.("aside.warning")?.remove();
       status.textContent = target === "save" ? "Select a village to save." : "Select at least a district to search.";
       return;
     }

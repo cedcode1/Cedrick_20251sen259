@@ -1,0 +1,34 @@
+Live HTTP and Oracle integration, 2026-12-09T10:05:05.226Z
+Actual Oracle identity: {"CONNECTED_USER":"CEDRICK_ADMIN","PDB_NAME":"MON_20251SEN259_CEDRICK_AB_DB","CAPTURED_AT":"2026-12-09T10:05:06.394Z"}
+PASS: anonymous homepage loads real Oracle provinces without registration
+PASS: real district options contain the expected source location
+PASS: real sector options contain the expected source location
+PASS: real cell options contain the expected source location
+PASS: real village options contain the expected source location
+PASS: invalid level and invalid form token rejected without Oracle details
+MANUAL DEMO TAG: P4WEB_1796810705229; emergency cleanup uses node test/cleanup-demo.js
+PASS: generated proposal stays hidden in the real website
+MANUAL DEMO 1 - proposed, contact hidden: select village Gihanga in the separate local browser at http://127.0.0.1:3000.
+PASS: supervisor-approved duty without attendance stays hidden
+MANUAL DEMO 2 - approved, no attendance, contact hidden: select village Gihanga in the separate local browser at http://127.0.0.1:3000.
+PASS: attendance without publication approval stays hidden
+MANUAL DEMO 3 - attended, contact unapproved and hidden: select village Gihanga in the separate local browser at http://127.0.0.1:3000.
+PASS: verified approved synthetic contact appears for DISTRICT
+PASS: verified approved synthetic contact appears for SECTOR
+PASS: verified approved synthetic contact appears for CELL
+PASS: verified approved synthetic contact appears for VILLAGE
+MANUAL DEMO 4 - fully verified synthetic contact visible: select village Gihanga in the separate local browser at http://127.0.0.1:3000.
+PASS: alternate village search works
+PASS: saved-home button resolves the stored home instead of submitted key
+PASS: explicit saved home survives alternate-area and saved-home searches
+PASS: expired duty contact is hidden with honest 112 fallback
+MANUAL DEMO 5 - approved contact expired and hidden: select village Gihanga in the separate local browser at http://127.0.0.1:3000.
+PASS: stale upstream feed hides the contact in the real website
+PASS: emergency replacement stays hidden until new attendance
+PASS: replacement becomes visible only after attendance confirmation
+PASS: official suspension immediately hides the contact
+PASS: actual HTTP searches create Oracle audit rows
+PASS: invalid source location returns a sanitized 400 response
+PASS: only newly created synthetic web fixtures and this test client's rows cleaned up
+PASS: all original geographic row counts unchanged
+ALL LIVE HTTP / ORACLE INTEGRATION TESTS PASSED

@@ -1,6 +1,6 @@
 # ABANYERONDO — Citizen-first web demonstration
 
-A **real Oracle-backed** Node.js + Express + Handlebars citizen search interface. Local HTTP requests against the owner's PDB passed the [integration test](../../screenshots/phase4_web_integration_output.txt) on 8 December 2026. Genuine homepage and no-result browser screenshots exist; saved-home, positive-contact and post-fix mobile captures remain pending.
+A **real Oracle-backed** Node.js + Express + Handlebars citizen search interface. Local HTTP requests against the owner's PDB passed the [integration test](../../screenshots/phase4_web_integration_output.txt) on 8 December 2026. Genuine homepage and no-result browser screenshots exist; saved-home and post-fix mobile captures remain pending; positive synthetic-contact and post-cleanup screenshots exist.
 
 **Do not present it as an official Rwandan emergency site or publish to the internet.** It is an academic demonstration. No real officer numbers or personal phones are supplied. Oracle is the source of truth for availability; Node.js does not decide who is on duty.
 

@@ -39,14 +39,16 @@ Statuses are `VERIFIED_AUTOMATED`, `VERIFIED_MANUAL_OWNER`, `MANUAL_OWNER_PENDIN
 | Homepage, academic identity, no login | [HTTP integration](phase4_web_integration_output.txt) | [existing homepage](phase4_website.png) | VERIFIED_MANUAL_OWNER |
 | Real province → district → sector → cell → village options | [HTTP integration](phase4_web_integration_output.txt) | Complete selected chain not yet pictured | MANUAL_OWNER_PENDING |
 | District, sector, cell and village positive searches | [HTTP integration](phase4_web_integration_output.txt) | Synthetic positive result not yet pictured | MANUAL_OWNER_PENDING |
-| Proposed, approved without attendance, attended without public approval remain hidden | [HTTP integration](phase4_web_integration_output.txt) | Three staged browser results not yet pictured | MANUAL_OWNER_PENDING |
+| Proposed assignment hidden | [staged demo transcript](phase4_manual_demo_output.txt) | [Gihanga proposed result](phase4_client_proposed_hidden.png) | VERIFIED_MANUAL_OWNER |
+| Approved without attendance and attended without publication remain hidden | [staged demo transcript](phase4_manual_demo_output.txt) | Two staged browser results not yet pictured | MANUAL_OWNER_PENDING |
 | Explicit saved home and alternate search preserving home | [HTTP integration](phase4_web_integration_output.txt) | Saved-home and alternate-area views not yet pictured | MANUAL_OWNER_PENDING |
 | Selected village with zero verified contacts and 112 | [HTTP integration](phase4_web_integration_output.txt) | [Umunini result](phase4_noresult.png) | VERIFIED_MANUAL_OWNER |
-| Approved synthetic contact visible, then disappears on expiry | [HTTP integration](phase4_web_integration_output.txt) | Before/after browser images not yet pictured | MANUAL_OWNER_PENDING |
+| Approved synthetic contact visible | [staged demo transcript](phase4_manual_demo_output.txt) | [real Gihanga positive result](phase4_client_06_verified_contact.png) | VERIFIED_MANUAL_OWNER |
+| Same synthetic contact disappears after demo cleanup | [staged demo transcript](phase4_manual_demo_output.txt) | [fresh Gihanga zero result](phase4_client_07_contact_revoked.png) | VERIFIED_MANUAL_OWNER |
 | Restricted public Oracle API; denial of internal privileges | [login test](phase4_public_login_output.txt) | No browser credential screenshot required | VERIFIED_AUTOMATED |
 | Narrow viewport after CSS header correction | Six JS tests; owner visual check needed | [prior defect](phase4_phoneview.png) | MANUAL_OWNER_PENDING |
-| Sanitized errors, CSRF, invalid IDs, no stale availability | [HTTP integration](phase4_web_integration_output.txt) | Error-page visual check pending | MANUAL_OWNER_PENDING |
-| Synthetic cleanup; original geography unchanged | [HTTP integration](phase4_web_integration_output.txt) | SQL transcript is sufficient | VERIFIED_AUTOMATED |
+| Sanitized errors, CSRF, invalid IDs, no stale availability | [HTTP integration](phase4_web_integration_output.txt); invalid-form stale-result defect fixed and seven unit tests pass | Error-page visual check pending | MANUAL_OWNER_PENDING |
+| Synthetic cleanup; original geography unchanged | [staged demo transcript](phase4_manual_demo_output.txt) | SQL transcript is sufficient | VERIFIED_AUTOMATED |
 
 ## Exact owner captures still needed
 
