@@ -19,6 +19,9 @@ jobs:
         run: |
           node --check innovation/citizen-web/server.js
           node --check innovation/citizen-web/public/search.js
+          node --check innovation/citizen-web/tools/import-roster.js
+          node --check innovation/citizen-web/tools/authority.js
+          node --check innovation/citizen-web/test/oracle.integration.js
       - name: Test citizen search and location selection
         working-directory: innovation/citizen-web
         run: npm test
@@ -39,7 +42,7 @@ jobs:
           server=Path('innovation/citizen-web/server.js').read_text()
           api=Path('database/ddl/09_operational_api.sql').read_text()
           view=Path('database/ddl/08_operational_views.sql').read_text()
-          for x in ['pkg_abany_public.search_contacts','/save-home','/search','SESSION_SECRET','ABANY_DB_USER']:
+          for x in ['pkg_abany_public.search_demo_duty','/save-home','/search','SESSION_SECRET','ABANY_DB_USER']:
               assert x in server, x
           for x in ['PROCEDURE save_home','PROCEDURE get_home','PROCEDURE search_contacts','PROCEDURE confirm_arrival','PROCEDURE emergency_release','PROCEDURE manual_replacement','PROCEDURE generate_duty_plan']:
               assert x in api,x
@@ -52,5 +55,8 @@ jobs:
           assert 'PROCEDURE confirm_arrival' not in public
           assert 'PROCEDURE apply_personnel_event' not in public
           assert 'PROCEDURE search_contacts' in public
+          assert 'PROCEDURE search_demo_duty' in public
+          assert 'PROCEDURE replace_document' not in public
+          assert 'PROCEDURE propose_replacement' not in public
           print('Citizen-first SQL/web contract and PUBLIC PRIVILEGE checks OK; Oracle execution is separate.')
           PY
