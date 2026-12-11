@@ -33,6 +33,8 @@ SHOW ERRORS PACKAGE pkg_p5_personnel_intake
 
 CREATE OR REPLACE PACKAGE BODY pkg_p5_personnel_intake AS
   c_fetch_size CONSTANT PLS_INTEGER := 100;
+  c_max_batch CONSTANT PLS_INTEGER := 500;
+  c_demo_prefix CONSTANT VARCHAR2(8) := 'P5_DEMO_';
 
   TYPE t_ref_array IS TABLE OF officer_reference.external_officer_ref%TYPE INDEX BY PLS_INTEGER;
   TYPE t_alias_array IS TABLE OF officer_reference.public_alias%TYPE INDEX BY PLS_INTEGER;
@@ -49,7 +51,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_personnel_intake AS
     v_label personnel_source.source_label%TYPE;
     v_flag personnel_source.enabled_flag%TYPE;
   BEGIN
-    IF p_source_code IS NULL OR SUBSTR(p_source_code,1,8)<>'P5_DEMO_' THEN
+    IF p_source_code IS NULL OR SUBSTR(p_source_code,1,LENGTH(c_demo_prefix))<>c_demo_prefix THEN
       RAISE_APPLICATION_ERROR(-20801,'Only clearly labeled P5_DEMO_ personnel sources are allowed.');
     END IF;
     SELECT source_label,enabled_flag INTO v_label,v_flag
@@ -95,7 +97,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_personnel_intake AS
     IF p_rows.COUNT=0 THEN
       RAISE_APPLICATION_ERROR(-20804,'Empty personnel batch: no valid records to import.');
     END IF;
-    IF p_rows.COUNT>500 THEN
+    IF p_rows.COUNT>c_max_batch THEN
       RAISE_APPLICATION_ERROR(-20805,'Demo batches are limited to 500 records.');
     END IF;
 
