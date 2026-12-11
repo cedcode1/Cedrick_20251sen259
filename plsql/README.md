@@ -112,3 +112,6 @@ The compile step already runs `04_verify_compilation.sql`. The tests use **self-
 - [Local agent execution brief](PHASE5_AGENT_HANDOFF.md)
 
 **Status codes until actual evidence exists:** `SOURCE_PREPARED`; `ORACLE_EXECUTION_PENDING`; `MANUAL_OWNER_PENDING`.
+
+## Operational hardening review branch
+The additional `PKG_P5_ROSTER` is a project extension, separate from the lecturer's original four procedures/four functions and bulk intake package. See [operational challenge, migration and assumptions](OPERATIONAL_HARDENING.md). Run `08_verify_roster_objects.sql` and `09_roster_lifecycle.sql` as well. All new runtime evidence remains pending; the original eleven objects must still pass the rubric.

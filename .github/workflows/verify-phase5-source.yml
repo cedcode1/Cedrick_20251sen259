@@ -23,14 +23,14 @@ jobs:
           tests=sorted(Path('tests/phase5').glob('[0-9][0-9]_*.sql'))
           assert len(funcs)==4,(funcs,len(funcs))
           assert len(procs)==4,(procs,len(procs))
-          assert len(packs)==1,(packs,len(packs))
+          assert len(packs)==2,(packs,len(packs))
           assert len(analytics)==4,(analytics,len(analytics))
-          assert len(tests)==7,(tests,len(tests))
+          assert len(tests)==9,(tests,len(tests))
           for p in [*funcs,*procs,*packs,*analytics,*tests,root/'00_run_order.sql']:
               text=p.read_text(encoding='utf-8')
               for required in ('IRAKOZE PEACE CEDRICK','20251SEN259','Monday Group I','ABANYERONDO'):
                   assert required in text[:600],(str(p),required)
-          pkg=packs[0].read_text(encoding='utf-8').upper()
+          pkg=(root/'packages/01_pkg_p5_personnel_intake.sql').read_text(encoding='utf-8').upper()
           for text in ('CREATE OR REPLACE PACKAGE ','CREATE OR REPLACE PACKAGE BODY ',
                        'CURSOR C_EXISTING','FETCH C_EXISTING BULK COLLECT',
                        'LIMIT C_FETCH_SIZE','FORALL ','SAVEPOINT','ROLLBACK TO',
@@ -50,5 +50,9 @@ jobs:
           public=Path('database/ddl/10_web_app_role.sql').read_text()
           assert 'GRANT EXECUTE ON pkg_abany_public TO abany_web;' in public
           assert 'GRANT EXECUTE ON pkg_p5_personnel_intake TO abany_web;' not in public
+          roster=(root/'packages/15_pkg_p5_roster.sql').read_text().upper()
+          for required in ('REPLACE_DOCUMENT','PROPOSE_REPLACEMENT','ROLLBACK TO ROSTER_BEGIN','ROSTER_PRESENT_FLAG','DBMS_LOB.COMPARE'):
+              assert required in roster,required
+          assert 'GRANT EXECUTE ON pkg_p5_roster TO abany_web;' not in public
           print('Phase V static structure PASS. Real Oracle compilation and tests are still required.')
           PY

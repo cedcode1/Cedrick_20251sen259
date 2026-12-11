@@ -57,8 +57,8 @@ if (form) {
 }
 
 // Never let an unattended page indefinitely claim a duty contact is current.
-const results = document.querySelector(".results");
-if (results) {
+const results = document.querySelector?.(".results");
+if (results && typeof results.querySelectorAll === "function" && typeof setTimeout === "function") {
   const expires = Date.now() + 60000;
   function expireResults() {
     if (Date.now() < expires || results.dataset.expired) return;

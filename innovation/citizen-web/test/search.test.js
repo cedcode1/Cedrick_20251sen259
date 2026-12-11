@@ -29,7 +29,7 @@ function loadServer({ user = "ABANY_WEB", rows = [], total = 0, searchError } = 
         return {
           async execute(sql, bind) {
             calls.push({ sql, bind });
-            if (sql.includes("pkg_abany_public.search_contacts")) {
+            if (sql.includes("pkg_abany_public.search_demo_duty")) {
               if (searchError) throw searchError;
               return { outBinds: { contacts: { async getRows() { return rows; }, async close() {} }, total, fallback: total ? "N" : "Y" } };
             }
@@ -66,7 +66,7 @@ function loadServer({ user = "ABANY_WEB", rows = [], total = 0, searchError } = 
 test("saved-home search resolves its village from the same anonymous client and never saves", async () => {
   const { request, calls } = loadServer();
   const result = await request("POST /search", { body: { action: "home", search_level: "DISTRICT", search_key: "other-area" } });
-  const lookup = calls.find(({ sql }) => sql.includes("pkg_abany_public.search_contacts"));
+  const lookup = calls.find(({ sql }) => sql.includes("pkg_abany_public.search_demo_duty"));
   assert.equal(lookup.bind.level, "VILLAGE");
   assert.equal(lookup.bind.place, "saved-village");
   assert.equal(lookup.bind.client, "client");
@@ -75,11 +75,12 @@ test("saved-home search resolves its village from the same anonymous client and 
 });
 
 test("alternate search preserves home and sends personalized results with no-store", async () => {
-  const { request, calls } = loadServer({ rows: [{ POST_LABEL: "Synthetic post" }], total: 1 });
+  const { request, calls } = loadServer({ rows: [{ POST_LABEL: "Synthetic post", DEMO_OFFICER_ALIASES: "SYNTHETIC A" }], total: 1 });
   const result = await request("POST /search", { body: { search_level: "DISTRICT", search_key: "other-area" } });
   assert.equal(result.body.contacts[0].post, "Synthetic post");
+  assert.equal(result.body.contacts[0].demoAliases, "SYNTHETIC A");
   assert.equal(result.headers["cache-control"], "no-store");
-  assert.equal(calls.find(({ sql }) => sql.includes("search_contacts")).bind.place, "other-area");
+  assert.equal(calls.find(({ sql }) => sql.includes("search_demo_duty")).bind.place, "other-area");
   assert.ok(calls.every(({ sql }) => !sql.includes("pkg_abany_public.save_home")));
 });
 

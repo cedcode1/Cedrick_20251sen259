@@ -117,3 +117,6 @@ The database is not complete unless citizens can locate *verified on-duty* appro
 - [Google Antigravity local Oracle handoff](plsql/PHASE5_AGENT_HANDOFF.md)
 
 **Authority → citizen acceptance remains mandatory:** simulated personnel import does not itself make an officer discoverable. Only an eligible officer on an approved, current, supervisor-checked-in assignment with an approved public post contact appears through `VW_VERIFIED_DUTY_CONTACTS`. `ABANY_WEB` must never execute personnel-import or supervisor packages. Real personnel source integration remains a separate future authenticated adapter.
+
+### Phase V operational review extension
+See [versioned synthetic roster replacement, duty recovery, authority CLI and citizen refresh](plsql/OPERATIONAL_HARDENING.md). This review branch changes the schema additively (one table and one flag), and requires local Oracle verification before merge. No real external personnel authentication or live verification is claimed.
