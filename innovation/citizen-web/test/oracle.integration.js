@@ -14,11 +14,13 @@ db.outFormat = db.OUT_FORMAT_OBJECT;
 const base = process.env.ABANY_TEST_BASE_URL || "http://127.0.0.1:3000";
 if (!/^http:\/\/(127\.0\.0\.1|localhost):\d+$/.test(base)) throw Error("Use a local test server only");
 if (!process.env.ABANY_TEST_ADMIN_PASSWORD) throw Error("Set private ABANY_TEST_ADMIN_PASSWORD");
+const rosterMode = process.env.ABANY_TEST_ROSTER === "1";
 const manualDemo = process.env.ABANY_DEMO_MANUAL === "1";
+if (rosterMode && manualDemo) throw Error("Roster HTTP mode is automated; use the local authority console for owner screenshots.");
 const input = manualDemo ? readline.createInterface({ input: process.stdin, output: process.stdout }) : null;
 const demoAbort = new AbortController();
 if (manualDemo) process.on("SIGINT", () => demoAbort.abort());
-const output = path.resolve(__dirname, manualDemo
+const output = path.resolve(__dirname, rosterMode ? '../../../screenshots/phase5_roster_http_output.txt' : manualDemo
  ? "../../../screenshots/phase4_manual_demo_output.txt"
  : "../../../screenshots/phase4_web_integration_output.txt");
 const demoState = path.resolve(__dirname, "../.manual-demo-state.json");
@@ -31,7 +33,7 @@ async function pauseForOwner(stage, village) {
 }
 const jar = new Map();
 let csrf, client, conn, created = false, sup, post, shift, officerA, officerB, assignmentA, assignmentB;
-const tag = "P4WEB_" + Date.now();
+const tag = (rosterMode ? "P5_ROSTER_HTTP_" : "P4WEB_") + Date.now();
 const channel = "DEMO-NOT-A-REAL-NUMBER";
 function persistDemoState(villageId) {
  if (!manualDemo) return;
@@ -70,6 +72,13 @@ async function search(level, key, visible, message, extra={}) {
  if (!visible) assert(html.includes('href="tel:112"'));
  log("PASS: " + message);
 }
+async function importRoster(version,effective,village,statusB) {
+ const document=JSON.stringify({source_code:tag,document_id:version,effective_at:effective,officers:[
+ {external_ref:"WEB-A",public_alias:"SYNTHETIC A",village_id:village,status:"ACTIVE"},
+ {external_ref:"WEB-B",public_alias:"SYNTHETIC B",village_id:"village-11010103",status:statusB}]});
+ const out={dir:db.BIND_OUT,type:db.NUMBER};
+ return conn.execute("BEGIN pkg_p5_roster.replace_document(:doc,'N',:c,:u,:m,:r); END;",{doc:{val:document,type:db.CLOB},c:out,u:out,m:out,r:{dir:db.BIND_OUT,type:db.STRING,maxSize:1}});
+}
 async function counts() {
  return row("SELECT (SELECT COUNT(*) FROM province) provinces,(SELECT COUNT(*) FROM district) districts," +
   "(SELECT COUNT(*) FROM sector) sectors,(SELECT COUNT(*) FROM cell) cells,(SELECT COUNT(*) FROM village) villages FROM dual");
@@ -92,6 +101,7 @@ async function cleanup() {
  if (shift) await conn.execute("DELETE FROM duty_shift WHERE shift_id=:s",{s:shift});
  await conn.execute("DELETE FROM personnel_event WHERE source_code=:tag",{tag});
  await conn.execute("DELETE FROM officer_reference WHERE source_code=:tag",{tag});
+ if (rosterMode) await conn.execute("DELETE FROM personnel_roster_document WHERE source_code=:tag",{tag});
  await conn.execute("DELETE FROM personnel_source WHERE source_code=:tag",{tag});
  if (sup) await conn.execute("DELETE FROM authority_user WHERE user_id=:s",{s:sup});
  await conn.commit();
@@ -126,8 +136,17 @@ async function cleanup() {
   }
   sup=await insert("INSERT INTO authority_user(login_name,user_role) VALUES(:name,'SUPERVISOR')",{name:tag},"user_id");
   persistDemoState(place.VILLAGE_ID);
+  if (rosterMode) {
+   const initialTime = new Date(Date.now()-120000).toISOString().slice(0,19)+"+00:00";
+   await importRoster("v1",initialTime,place.VILLAGE_ID,"ACTIVE");
+   officerA=(await row("SELECT officer_id FROM officer_reference WHERE source_code=:tag AND external_officer_ref='WEB-A'",{tag})).OFFICER_ID;
+   officerB=(await row("SELECT officer_id FROM officer_reference WHERE source_code=:tag AND external_officer_ref='WEB-B'",{tag})).OFFICER_ID;
+   await conn.commit();
+   await search("VILLAGE",place.VILLAGE_ID,false,"imported document alone does not publish a duty contact");
+  } else {
   officerA=await insert("INSERT INTO officer_reference(source_code,external_officer_ref,public_alias,current_village_id,last_event_at,last_synced_at) VALUES(:tag,'WEB-A','SYNTHETIC A',:v,SYSTIMESTAMP-NUMTODSINTERVAL(2,'DAY'),SYSTIMESTAMP)",{tag,v:place.VILLAGE_ID},"officer_id");
   officerB=await insert("INSERT INTO officer_reference(source_code,external_officer_ref,public_alias,current_village_id,last_event_at,last_synced_at) VALUES(:tag,'WEB-B','SYNTHETIC B',:v,SYSTIMESTAMP-NUMTODSINTERVAL(2,'DAY'),SYSTIMESTAMP)",{tag,v:"village-11010103"},"officer_id");
+  }
   post=await insert("INSERT INTO patrol_post(post_label,home_village_id) VALUES(:label,:v)",{label:`SYNTHETIC DEMO ${tag} - NOT AN EMERGENCY SERVICE`,v:place.VILLAGE_ID},"post_id");
   persistDemoState(place.VILLAGE_ID);
   await conn.execute("INSERT INTO post_coverage(post_id,village_id) VALUES(:p,:v)",{p:post,v:place.VILLAGE_ID});
@@ -148,6 +167,11 @@ async function cleanup() {
   await pauseForOwner("3 - attended, contact unapproved and hidden", place.VILLAGE_NAME);
   await conn.execute("UPDATE public_duty_contact SET approved_flag='Y',approved_by=:s,approved_at=SYSTIMESTAMP WHERE post_id=:p",{s:sup,p:post}); await conn.commit();
   for(const [level,id] of [["DISTRICT",place.DISTRICT_ID],["SECTOR",place.SECTOR_ID],["CELL",place.CELL_ID],["VILLAGE",place.VILLAGE_ID]]) await search(level,id,true,"verified approved synthetic contact appears for "+level);
+  if(rosterMode) {
+   const page=await request("/search",{csrf,search_level:"VILLAGE",search_key:place.VILLAGE_ID});
+   assert(page.html.includes("SYNTHETIC A")); assert(!page.html.includes("SYNTHETIC B"));
+   log("PASS: approved current roster alias only");
+  }
   await pauseForOwner("4 - fully verified synthetic contact visible", place.VILLAGE_NAME);
   const saved=await request("/save-home",{csrf,search_level:"VILLAGE",search_key:place.VILLAGE_ID}); assert.equal(saved.response.status,303);
   await request("/?saved=1");
@@ -166,7 +190,15 @@ async function cleanup() {
   await search("VILLAGE",place.VILLAGE_ID,false,"emergency replacement stays hidden until new attendance");
   await conn.execute("BEGIN pkg_abanyerondo.confirm_arrival(:a,:s,'Y'); END;",{a:assignmentB,s:sup}); await conn.commit();
   await search("VILLAGE",place.VILLAGE_ID,true,"replacement becomes visible only after attendance confirmation");
+  if(rosterMode){
+   const page=await request("/search",{csrf,search_level:"VILLAGE",search_key:place.VILLAGE_ID});
+   assert(page.html.includes("SYNTHETIC B")); assert(!page.html.includes("SYNTHETIC A"));
+   await importRoster("v2",new Date(Date.now()-1000).toISOString().slice(0,19)+"+00:00",place.VILLAGE_ID,"SUSPENDED");
+   await conn.commit();
+   log("PASS: newer full roster document committed; older officer alias not returned");
+  }else{
   await conn.execute("BEGIN pkg_abanyerondo.apply_personnel_event(:tag,'WEB-SUSPENSION',:officer,'SUSPENDED',SYSTIMESTAMP-NUMTODSINTERVAL(1,'MINUTE'),SYSTIMESTAMP); END;",{tag,officer:officerB}); await conn.commit();
+  }
   await search("VILLAGE",place.VILLAGE_ID,false,"official suspension immediately hides the contact");
   assert((await row("SELECT COUNT(*) n FROM contact_lookup_audit WHERE client_key=:c",{c:client})).N>=12);
   log("PASS: actual HTTP searches create Oracle audit rows");
