@@ -183,7 +183,7 @@ app.post("/search", async (req, res) => {
       let cur;
       try {
         const r = await conn.execute(
-          "BEGIN cedrick_admin.pkg_abany_public.search_contacts(:level,:place,:client,:contacts,:total,:fallback); END;",
+          "BEGIN cedrick_admin.pkg_abany_public.search_demo_duty(:level,:place,:client,:contacts,:total,:fallback); END;",
           { level: def.table.toUpperCase(), place: selectedKey, client: s.clientKey,
             contacts: { dir: oracledb.BIND_OUT, type: oracledb.CURSOR },
             total: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER },
@@ -197,12 +197,14 @@ app.post("/search", async (req, res) => {
         const contacts = rows.slice(0, 100).map(x => ({
           post: x.POST_LABEL, label: x.CONTACT_LABEL,
           value: x.CONTACT_VALUE, channel: x.CHANNEL_TYPE,
+          demoAliases: x.DEMO_OFFICER_ALIASES || null,
+          shiftEnd: x.EARLIEST_SHIFT_END ? new Date(x.EARLIEST_SHIFT_END).toLocaleString('en-RW', { timeZone: 'Africa/Kigali' }) : '',
           verified: x.LAST_VERIFIED_AT ? new Date(x.LAST_VERIFIED_AT).toLocaleString("en-RW", { timeZone: "Africa/Kigali" }) : ""
         }));
         return { data: {
           ...data, searchDone: true, contacts, resultCount: contacts.length,
           truncated: rows.length > contacts.length, fallback: contacts.length === 0,
-          selectedName, selectedLevel: def.table
+          selectedName, selectedLevel: def.table, selectedKey, checkedAt: new Date().toLocaleString('en-RW', { timeZone: 'Africa/Kigali' })
         }, status: 200 };
       } catch (err) { await conn.rollback(); throw err; }
       finally { if (cur) await cur.close(); }

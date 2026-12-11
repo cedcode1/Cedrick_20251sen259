@@ -20,7 +20,9 @@ SELECT cov.village_id AS coverage_village_id,
        contact.channel_type, a.assignment_id,
        officer.public_alias AS duty_public_alias,
        attend.confirmed_at AS last_verified_at,
-       sh.shift_end
+       sh.shift_end,
+       CASE WHEN SUBSTR(officer.source_code,1,10)='P5_ROSTER_' AND officer.public_alias LIKE 'SYNTHETIC %'
+            THEN officer.public_alias END AS demo_public_alias
 FROM post_coverage cov
 JOIN village v ON v.village_id=cov.village_id
 JOIN cell c ON c.cell_id=v.cell_id
@@ -41,24 +43,29 @@ JOIN village post_v ON post_v.village_id=post.home_village_id
 JOIN cell post_cell ON post_cell.cell_id=post_v.cell_id
 WHERE post.enabled_flag='Y'
  AND officer.eligibility_status='ACTIVE'
+ AND officer.roster_present_flag='Y'
+ AND officer.last_event_at<=SYSTIMESTAMP
+ AND officer.last_synced_at<=SYSTIMESTAMP
  AND officer_cell.sector_id=post_cell.sector_id
  -- Never publish posts to another sector unless the official assignment authorizes it.
  AND c.sector_id=post_cell.sector_id
  AND src.enabled_flag='Y'
  AND src.last_success_at IS NOT NULL
+ AND src.last_success_at<=SYSTIMESTAMP
  AND src.last_success_at >= SYSTIMESTAMP - NUMTODSINTERVAL(src.max_age_minutes,'MINUTE')
  AND officer.last_synced_at >= SYSTIMESTAMP - NUMTODSINTERVAL(src.max_age_minutes,'MINUTE')
  AND sh.shift_status='APPROVED'
- AND SYSTIMESTAMP BETWEEN sh.shift_start AND sh.shift_end
+ AND sh.shift_start<=SYSTIMESTAMP AND SYSTIMESTAMP<sh.shift_end
  AND a.assignment_status='ACTIVE'
  AND a.released_at IS NULL
  AND a.approved_at IS NOT NULL
  AND a.activated_at IS NOT NULL
  AND attend.attendance_status='PRESENT'
- AND attend.confirmed_at >= a.approved_at
+ AND attend.confirmed_at >= a.approved_at AND attend.confirmed_at<=SYSTIMESTAMP
+ AND a.approved_at<=SYSTIMESTAMP AND a.activated_at<=SYSTIMESTAMP
  AND approver.active_flag='Y' AND approver.user_role IN ('ADMIN','SUPERVISOR')
  AND verifier.active_flag='Y' AND verifier.user_role IN ('ADMIN','SUPERVISOR')
- AND contact.approved_flag='Y' AND contact.approved_at IS NOT NULL
+ AND contact.approved_flag='Y' AND contact.approved_at IS NOT NULL AND contact.approved_at<=SYSTIMESTAMP
  AND (contact.valid_until IS NULL OR contact.valid_until>SYSTIMESTAMP)
  AND contact_approver.active_flag='Y'
  AND contact_approver.user_role IN ('ADMIN','SUPERVISOR');

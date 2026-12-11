@@ -55,3 +55,21 @@ if (form) {
     document.getElementById("search-key").value = document.getElementById(selected).value;
   });
 }
+
+// Never let an unattended page indefinitely claim a duty contact is current.
+const results = document.querySelector(".results");
+if (results) {
+  const expires = Date.now() + 60000;
+  function expireResults() {
+    if (Date.now() < expires || results.dataset.expired) return;
+    results.dataset.expired = "true";
+    results.querySelectorAll(".contact").forEach(el => el.remove());
+    const message = document.createElement("p");
+    message.setAttribute("role", "status");
+    message.textContent = "These results have expired. Refresh verified results before relying on them. In an emergency call 112.";
+    results.append(message);
+  }
+  setTimeout(expireResults, 60000);
+  document.addEventListener("visibilitychange", expireResults);
+  window.addEventListener("pageshow", expireResults);
+}

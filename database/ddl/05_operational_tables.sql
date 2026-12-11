@@ -44,6 +44,7 @@ CREATE TABLE officer_reference (
  public_alias VARCHAR2(100 CHAR) CONSTRAINT nn_or_alias NOT NULL,
  current_village_id VARCHAR2(100 CHAR) CONSTRAINT nn_or_village NOT NULL,
  eligibility_status VARCHAR2(20 CHAR) DEFAULT 'ACTIVE' CONSTRAINT nn_or_status NOT NULL,
+ roster_present_flag CHAR(1) DEFAULT 'Y' NOT NULL CONSTRAINT ck_or_roster_present CHECK (roster_present_flag IN ('Y','N')),
  last_event_at TIMESTAMP WITH TIME ZONE CONSTRAINT nn_or_eventat NOT NULL,
  last_synced_at TIMESTAMP WITH TIME ZONE CONSTRAINT nn_or_synced NOT NULL
 ) TABLESPACE abany_data;

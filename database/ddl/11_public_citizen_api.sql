@@ -15,6 +15,8 @@ CREATE OR REPLACE PACKAGE pkg_abany_public AUTHID DEFINER AS
  PROCEDURE search_contacts(p_search_level IN VARCHAR2,p_search_key IN VARCHAR2,
   p_client_key IN VARCHAR2,p_results OUT SYS_REFCURSOR,
   p_result_count OUT NUMBER,p_fallback OUT CHAR);
+ PROCEDURE search_demo_duty(p_search_level IN VARCHAR2,p_search_key IN VARCHAR2,
+  p_client_key IN VARCHAR2,p_results OUT SYS_REFCURSOR,p_result_count OUT NUMBER,p_fallback OUT CHAR);
 END pkg_abany_public;
 /
 SHOW ERRORS PACKAGE pkg_abany_public
@@ -34,6 +36,11 @@ CREATE OR REPLACE PACKAGE BODY pkg_abany_public AS
  BEGIN
    pkg_abanyerondo.search_contacts(p_search_level,p_search_key,p_client_key,
     p_results,p_result_count,p_fallback);
+ END;
+ PROCEDURE search_demo_duty(p_search_level IN VARCHAR2,p_search_key IN VARCHAR2,
+  p_client_key IN VARCHAR2,p_results OUT SYS_REFCURSOR,p_result_count OUT NUMBER,p_fallback OUT CHAR) IS
+ BEGIN
+   pkg_abanyerondo.search_contacts(p_search_level,p_search_key,p_client_key,p_results,p_result_count,p_fallback,'Y');
  END;
 END pkg_abany_public;
 /

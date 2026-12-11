@@ -21,7 +21,8 @@ BEGIN
  IF v_exists=0 THEN RAISE_APPLICATION_ERROR(-20821,'Officer reference not found.'); END IF;
  SELECT COUNT(*) INTO v_valid FROM officer_reference o
  JOIN personnel_source s ON s.source_code=o.source_code
- WHERE o.officer_id=p_officer_id AND o.eligibility_status='ACTIVE'
+ WHERE o.officer_id=p_officer_id AND o.eligibility_status='ACTIVE' AND o.roster_present_flag='Y'
+   AND o.last_event_at<=SYSTIMESTAMP AND o.last_synced_at<=SYSTIMESTAMP AND s.last_success_at<=SYSTIMESTAMP
    AND s.enabled_flag='Y' AND s.last_success_at IS NOT NULL
    AND s.last_success_at>=SYSTIMESTAMP-NUMTODSINTERVAL(s.max_age_minutes,'MINUTE')
    AND o.last_synced_at>=SYSTIMESTAMP-NUMTODSINTERVAL(s.max_age_minutes,'MINUTE');

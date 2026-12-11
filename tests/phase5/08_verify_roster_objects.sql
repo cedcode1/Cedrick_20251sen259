@@ -1,0 +1,13 @@
+-- Student: IRAKOZE PEACE CEDRICK | ID: 20251SEN259 | Group: Monday Group I
+-- Project: ABANYERONDO: Community Security Availability and Emergency Assistance System
+SET SERVEROUTPUT ON
+WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
+SELECT object_name,object_type,status FROM user_objects WHERE object_name IN ('PERSONNEL_ROSTER_DOCUMENT','PKG_P5_ROSTER','PKG_ABANYERONDO','PKG_ABANY_PUBLIC','VW_VERIFIED_DUTY_CONTACTS') ORDER BY object_name,object_type;
+SELECT name,type,line,position,text FROM user_errors WHERE name IN ('PKG_P5_ROSTER','PKG_ABANYERONDO','PKG_ABANY_PUBLIC','VW_VERIFIED_DUTY_CONTACTS');
+DECLARE n NUMBER; BEGIN
+ SELECT COUNT(*) INTO n FROM user_objects WHERE object_name IN ('PERSONNEL_ROSTER_DOCUMENT','PKG_P5_ROSTER','PKG_ABANYERONDO','PKG_ABANY_PUBLIC','VW_VERIFIED_DUTY_CONTACTS') AND status='VALID' AND object_type IN ('TABLE','PACKAGE','PACKAGE BODY','VIEW');
+ IF n<>8 THEN RAISE_APPLICATION_ERROR(-20895,'Roster migration/dependencies not all valid.'); END IF;
+ SELECT COUNT(*) INTO n FROM user_tab_privs_made WHERE grantee='ABANY_WEB' AND table_name IN ('PKG_P5_ROSTER','PERSONNEL_ROSTER_DOCUMENT');
+ IF n<>0 THEN RAISE_APPLICATION_ERROR(-20895,'Public account has roster privileges.'); END IF;
+END;
+/

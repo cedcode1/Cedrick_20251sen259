@@ -33,7 +33,8 @@ CREATE OR REPLACE PACKAGE pkg_abanyerondo AS
                                  p_new_village_id IN VARCHAR2 DEFAULT NULL);
  PROCEDURE search_contacts(p_search_level IN VARCHAR2, p_search_key IN VARCHAR2,
                            p_client_key IN VARCHAR2, p_results OUT SYS_REFCURSOR,
-                           p_result_count OUT NUMBER, p_fallback OUT CHAR);
+                           p_result_count OUT NUMBER, p_fallback OUT CHAR,
+                           p_demo_aliases IN CHAR DEFAULT 'N');
 END pkg_abanyerondo;
 /
 SHOW ERRORS PACKAGE pkg_abanyerondo
@@ -60,12 +61,14 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
    v_home_sector VARCHAR2(200);
    v_post_sector VARCHAR2(200);
    v_count NUMBER;
+   v_present CHAR(1);
+   v_effective TIMESTAMP WITH TIME ZONE;
  BEGIN
    SELECT o.eligibility_status, s.enabled_flag, post.enabled_flag,
           o.last_synced_at, s.last_success_at, s.max_age_minutes,
-          home_cell.sector_id,post_cell.sector_id
+          home_cell.sector_id,post_cell.sector_id,o.roster_present_flag,o.last_event_at
     INTO v_state,v_enabled,v_post_enabled,v_sync,v_last,v_max,
-         v_home_sector,v_post_sector
+         v_home_sector,v_post_sector,v_present,v_effective
     FROM officer_reference o JOIN personnel_source s ON s.source_code=o.source_code
     JOIN patrol_post post ON post.post_id=p_post
     JOIN village home_v ON home_v.village_id=o.current_village_id
@@ -73,17 +76,19 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
     JOIN village post_v ON post_v.village_id=post.home_village_id
     JOIN cell post_cell ON post_cell.cell_id=post_v.cell_id
     WHERE o.officer_id=p_officer;
-   IF v_state<>'ACTIVE' OR v_enabled<>'Y' OR v_post_enabled<>'Y' THEN
+   IF v_state<>'ACTIVE' OR v_enabled<>'Y' OR v_post_enabled<>'Y' OR v_present<>'Y'
+      OR v_effective>SYSTIMESTAMP THEN
      RAISE_APPLICATION_ERROR(-20502,'Officer/source/post not eligible.');
    END IF;
-   IF v_last IS NULL OR v_last<SYSTIMESTAMP-NUMTODSINTERVAL(v_max,'MINUTE')
+   IF v_last IS NULL OR v_last>SYSTIMESTAMP OR v_sync>SYSTIMESTAMP OR v_last<SYSTIMESTAMP-NUMTODSINTERVAL(v_max,'MINUTE')
       OR v_sync<SYSTIMESTAMP-NUMTODSINTERVAL(v_max,'MINUTE') THEN
      RAISE_APPLICATION_ERROR(-20503,'Stale upstream personnel data.');
    END IF;
    IF v_home_sector<>v_post_sector THEN
      RAISE_APPLICATION_ERROR(-20504,'Cannot assign an officer outside source-authorized sector.');
    END IF;
-   SELECT COUNT(*) INTO v_count FROM post_coverage WHERE post_id=p_post;
+   SELECT COUNT(*) INTO v_count FROM post_coverage cov JOIN village cv ON cv.village_id=cov.village_id
+     JOIN cell cc ON cc.cell_id=cv.cell_id WHERE cov.post_id=p_post AND cc.sector_id=v_post_sector;
    IF v_count=0 THEN RAISE_APPLICATION_ERROR(-20505,'Post has no configured coverage.'); END IF;
  EXCEPTION
    WHEN NO_DATA_FOUND THEN
@@ -118,6 +123,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
    v_status VARCHAR2(15);
    v_state VARCHAR2(20);
    v_count NUMBER;
+   v_post_lock NUMBER;
  BEGIN
    -- Per-officer lock serializes scheduling operations for that person.
    SELECT eligibility_status INTO v_state FROM officer_reference
@@ -136,6 +142,10 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
    IF v_count>0 THEN
      RAISE_APPLICATION_ERROR(-20513,'Overlapping assignment: officer already scheduled.');
    END IF;
+   SELECT post_id INTO v_post_lock FROM patrol_post WHERE post_id=p_post_id FOR UPDATE;
+   SELECT COUNT(*) INTO v_count FROM duty_assignment WHERE shift_id=p_shift_id AND post_id=p_post_id
+    AND assignment_status IN ('PROPOSED','APPROVED','ACTIVE');
+   IF v_count>0 THEN RAISE_APPLICATION_ERROR(-20541,'Post already has a live assignment in this shift.'); END IF;
    INSERT INTO duty_assignment(shift_id,officer_id,post_id,assignment_origin)
    VALUES(p_shift_id,p_officer_id,p_post_id,'AUTO')
    RETURNING assignment_id INTO p_assignment_id;
@@ -182,7 +192,9 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
        JOIN cell oc ON oc.cell_id=ov.cell_id
        JOIN village pv ON pv.village_id=post_row.home_village_id
        JOIN cell pc ON pc.cell_id=pv.cell_id
-       WHERE o.eligibility_status='ACTIVE'
+       WHERE o.eligibility_status='ACTIVE' AND o.roster_present_flag='Y'
+        AND o.last_event_at<=SYSTIMESTAMP AND o.last_synced_at<=SYSTIMESTAMP
+        AND src.last_success_at<=SYSTIMESTAMP
         AND src.enabled_flag='Y'
         AND src.last_success_at>=SYSTIMESTAMP-NUMTODSINTERVAL(src.max_age_minutes,'MINUTE')
         AND o.last_synced_at>=SYSTIMESTAMP-NUMTODSINTERVAL(src.max_age_minutes,'MINUTE')
@@ -196,7 +208,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
          EXIT;
        EXCEPTION
          WHEN OTHERS THEN
-           IF SQLCODE<>-20513 THEN RAISE; END IF; -- candidate already booked
+           IF SQLCODE NOT IN (-20502,-20503,-20504,-20505,-20513,-20541,-1) THEN RAISE; END IF;
        END;
      END LOOP;
      IF NOT v_matched THEN p_uncovered_posts:=p_uncovered_posts+1; END IF;
@@ -241,7 +253,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
    FROM duty_assignment a JOIN duty_shift sh ON sh.shift_id=a.shift_id
    WHERE a.assignment_id=p_assignment_id FOR UPDATE OF a.assignment_status;
    IF v_state<>'APPROVED' OR v_shift_state<>'APPROVED'
-      OR SYSTIMESTAMP NOT BETWEEN v_start AND v_end THEN
+      OR SYSTIMESTAMP<v_start OR SYSTIMESTAMP>=v_end THEN
      RAISE_APPLICATION_ERROR(-20517,'Duty must be approved and currently within shift hours.');
    END IF;
    IF p_present='Y' THEN require_eligible(v_officer,v_post); END IF;
@@ -308,10 +320,22 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
    v_status VARCHAR2(20);
    v_existing NUMBER;
    v_village_count NUMBER;
+   v_source_enabled CHAR(1);
+   v_same NUMBER;
  BEGIN
+   SAVEPOINT p5_event_begin;
    IF p_external_event_id IS NULL OR p_effective_at IS NULL OR p_occurred_at IS NULL THEN
      RAISE_APPLICATION_ERROR(-20520,'External event identifiers and timestamps required.');
    END IF;
+   IF p_source_code IS NULL OR p_event_kind IS NULL OR p_event_kind NOT IN ('ENROLLED','TRANSFERRED','SUSPENDED','DISMISSED','REINSTATED')
+      OR p_effective_at>SYSTIMESTAMP OR p_occurred_at>SYSTIMESTAMP THEN
+     RAISE_APPLICATION_ERROR(-20524,'Invalid or future-effective event; submit when effective.');
+   END IF;
+   IF SUBSTR(p_source_code,1,10)='P5_ROSTER_' THEN
+     RAISE_APPLICATION_ERROR(-20525,'Document-managed source requires a newer complete roster.');
+   END IF;
+   SELECT enabled_flag INTO v_source_enabled FROM personnel_source WHERE source_code=p_source_code FOR UPDATE;
+   IF v_source_enabled<>'Y' THEN RAISE_APPLICATION_ERROR(-20526,'Personnel source disabled.'); END IF;
    SELECT source_code,last_event_at INTO v_source,v_previous
    FROM officer_reference WHERE officer_id=p_officer_id FOR UPDATE;
    IF v_source<>p_source_code THEN
@@ -319,7 +343,13 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
    END IF;
    SELECT COUNT(*) INTO v_existing FROM personnel_event
      WHERE source_code=p_source_code AND external_event_id=p_external_event_id;
-   IF v_existing>0 THEN RETURN; END IF; -- idempotent: no duplicate event row
+   IF v_existing>0 THEN
+     SELECT COUNT(*) INTO v_same FROM personnel_event WHERE source_code=p_source_code AND external_event_id=p_external_event_id
+       AND officer_id=p_officer_id AND event_kind=p_event_kind AND effective_at=p_effective_at AND occurred_at=p_occurred_at
+       AND DECODE(new_village_id,p_new_village_id,1,0)=1;
+     IF v_same<>1 THEN RAISE_APPLICATION_ERROR(-20527,'Conflicting payload for existing external event ID.'); END IF;
+     RETURN;
+   END IF;
    IF p_event_kind='TRANSFERRED' THEN
      SELECT COUNT(*) INTO v_village_count FROM village WHERE village_id=p_new_village_id;
      IF v_village_count=0 THEN RAISE_APPLICATION_ERROR(-20522,'Transfer requires valid source village.'); END IF;
@@ -354,11 +384,12 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
      WHERE officer_id=p_officer_id
        AND assignment_status IN ('PROPOSED','APPROVED','ACTIVE');
    END IF;
+ EXCEPTION WHEN OTHERS THEN ROLLBACK TO p5_event_begin; RAISE;
  END;
 
  PROCEDURE search_contacts(p_search_level IN VARCHAR2,p_search_key IN VARCHAR2,
                            p_client_key IN VARCHAR2,p_results OUT SYS_REFCURSOR,
-                           p_result_count OUT NUMBER,p_fallback OUT CHAR) IS
+                           p_result_count OUT NUMBER,p_fallback OUT CHAR,p_demo_aliases IN CHAR DEFAULT 'N') IS
    v_level VARCHAR2(15):=UPPER(TRIM(p_search_level));
    v_exists NUMBER;
  BEGIN
@@ -387,6 +418,23 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
    p_fallback:=CASE WHEN p_result_count=0 THEN 'Y' ELSE 'N' END;
    INSERT INTO contact_lookup_audit(client_key,search_level,search_key,result_count,fallback_used)
    VALUES(p_client_key,v_level,p_search_key,p_result_count,p_fallback);
+   IF p_demo_aliases='Y' THEN
+   OPEN p_results FOR
+     SELECT post_id,MAX(post_label) AS post_label,
+            contact_id,MAX(display_label) AS contact_label,
+            MAX(contact_value) AS contact_value,
+            MAX(channel_type) AS channel_type,
+            MAX(last_verified_at) AS last_verified_at,
+            LISTAGG(DISTINCT demo_public_alias, ', ' ON OVERFLOW TRUNCATE '...' WITHOUT COUNT)
+              WITHIN GROUP (ORDER BY demo_public_alias) AS demo_officer_aliases,
+            MIN(shift_end) AS earliest_shift_end
+     FROM vw_verified_duty_contacts
+     WHERE (v_level='VILLAGE' AND coverage_village_id=p_search_key)
+        OR (v_level='CELL' AND cell_id=p_search_key)
+        OR (v_level='SECTOR' AND sector_id=p_search_key)
+        OR (v_level='DISTRICT' AND district_id=p_search_key)
+     GROUP BY post_id,contact_id ORDER BY post_label,contact_label;
+   ELSE
    OPEN p_results FOR
      SELECT post_id,MAX(post_label) AS post_label,
             contact_id,MAX(display_label) AS contact_label,
@@ -399,6 +447,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
         OR (v_level='SECTOR' AND sector_id=p_search_key)
         OR (v_level='DISTRICT' AND district_id=p_search_key)
      GROUP BY post_id,contact_id ORDER BY post_label,contact_label;
+   END IF;
    -- Important: searching NEVER updates citizen_location_pref. Explicit
    -- save_home is the sole method for changing home location.
    -- When p_fallback='Y', UI should show approved emergency service 112.

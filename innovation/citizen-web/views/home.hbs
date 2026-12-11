@@ -37,12 +37,15 @@
 </form>
 {{#if searchDone}}
 <section class="results">
+<p>Search checked at {{checkedAt}} (Kigali time). Results can change; search again before relying on them.</p>
+<form method="post" action="/search"><input type="hidden" name="csrf" value="{{csrf}}"><input type="hidden" name="search_level" value="{{selectedLevel}}"><input type="hidden" name="search_key" value="{{selectedKey}}"><button type="submit">Refresh verified results</button></form>
+<p>In an emergency, call <a href="tel:112">112</a>.</p>
 <h2>Verified duty contacts for {{selectedName}}</h2>
 <p>{{#if truncated}}Showing the first {{resultCount}}{{else}}{{resultCount}}{{/if}} verified contacts for this {{selectedLevel}}.</p>
 {{#each contacts}}
 <article class="contact">
 <h3>{{this.post}}</h3>
-<dl><dt>Approved contact</dt><dd>{{this.label}}</dd><dt>Channel</dt><dd>{{this.channel}}</dd><dt>Contact detail</dt><dd><strong>{{this.value}}</strong></dd><dt>Last attendance check</dt><dd>{{this.verified}}</dd></dl>
+<dl><dt>Approved contact</dt><dd>{{this.label}}</dd><dt>Channel</dt><dd>{{this.channel}}</dd><dt>Contact detail</dt><dd><strong>{{this.value}}</strong></dd><dt>Last attendance check</dt><dd>{{this.verified}}</dd>{{#if this.demoAliases}}<dt>Synthetic verified duty alias (demonstration only)</dt><dd>{{this.demoAliases}}</dd>{{/if}}{{#if this.shiftEnd}}<dt>Earliest shift end</dt><dd>{{this.shiftEnd}}</dd>{{/if}}</dl>
 </article>
 {{/each}}
 {{#if truncated}}<p>Additional verified results exist. Narrow the search location for fewer results.</p>{{/if}}
