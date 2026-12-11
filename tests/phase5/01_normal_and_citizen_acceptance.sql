@@ -67,6 +67,12 @@ BEGIN
  SELECT officer_id INTO v_officer_c FROM officer_reference
  WHERE source_code=v_source AND external_officer_ref='TEST_C';
  assert_true(fn_p5_officer_eligible(v_officer_b)=1,'Second imported officer eligible');
+ UPDATE personnel_source SET last_success_at=SYSTIMESTAMP-NUMTODSINTERVAL(1500,'MINUTE')
+ WHERE source_code=v_source;
+ assert_true(fn_p5_officer_eligible(v_officer_b)=0,
+  'STALE external source must not establish eligibility');
+ UPDATE personnel_source SET last_success_at=SYSTIMESTAMP WHERE source_code=v_source;
+ assert_true(fn_p5_officer_eligible(v_officer_b)=1,'Fresh verified source restores eligibility');
 
  INSERT INTO authority_user(login_name,user_role)
  VALUES('P5_DEMO_SUPERVISOR','SUPERVISOR') RETURNING user_id INTO v_supervisor;
@@ -116,6 +122,16 @@ BEGIN
  pr_p5_release_duty(v_assignment,v_supervisor,
    'SYNTHETIC officer emergency release',v_status);
  assert_true(v_status='RELEASED','Emergency release returns RELEASED state');
+ INSERT INTO duty_shift(shift_start,shift_end)
+ VALUES(SYSTIMESTAMP+NUMTODSINTERVAL(20,'MINUTE'),
+        SYSTIMESTAMP+NUMTODSINTERVAL(60,'MINUTE'))
+ RETURNING shift_id INTO v_shift;
+ assert_true(fn_p5_shift_minutes_left(v_shift)=0,'Future shift has zero active minutes remaining');
+ INSERT INTO duty_shift(shift_start,shift_end)
+ VALUES(SYSTIMESTAMP-NUMTODSINTERVAL(70,'MINUTE'),
+        SYSTIMESTAMP-NUMTODSINTERVAL(10,'MINUTE'))
+ RETURNING shift_id INTO v_shift;
+ assert_true(fn_p5_shift_minutes_left(v_shift)=0,'Expired shift has zero active minutes remaining');
  assert_true(fn_p5_village_contact_count('village-11010102')=0,
   'Released assignment instantly hidden from citizen search');
 
