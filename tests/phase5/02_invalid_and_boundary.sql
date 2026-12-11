@@ -15,7 +15,8 @@ SELECT USER AS db_user,SYS_CONTEXT('USERENV','CON_NAME') AS pdb FROM dual;
 DECLARE
  v_alias officer_reference.public_alias%TYPE:='Bad';
  v_id NUMBER; v_status duty_assignment.assignment_status%TYPE;
- v_number NUMBER; v_source personnel_source.source_code%TYPE:='P5_DEMO_INVALID';
+ v_number NUMBER; v_created PLS_INTEGER; v_skipped PLS_INTEGER;
+ v_source personnel_source.source_code%TYPE:='P5_DEMO_INVALID';
  v_rows pkg_p5_personnel_intake.t_input_rows;
  PROCEDURE expect_error(p_actual NUMBER,p_expected NUMBER,p_label VARCHAR2) IS
  BEGIN
@@ -40,7 +41,7 @@ BEGIN
  END;
 
  BEGIN
-  pkg_p5_personnel_intake.import_demo_batch(v_source,v_rows,v_number,v_id);
+  pkg_p5_personnel_intake.import_demo_batch(v_source,v_rows,v_created,v_skipped);
   RAISE_APPLICATION_ERROR(-20912,'Empty batch incorrectly accepted');
  EXCEPTION WHEN OTHERS THEN
   IF SQLCODE=-20912 THEN RAISE; END IF;
@@ -96,6 +97,24 @@ BEGIN
  EXCEPTION WHEN OTHERS THEN
   IF SQLCODE=-20912 THEN RAISE; END IF;
   expect_error(SQLCODE,-20501,'Unauthorized emergency release');
+ END;
+
+ -- Trigger covers a business rule not guaranteed by separate FKs:
+ -- a personnel event cannot name a DIFFERENT source than its officer.
+ v_alias:='SYNTHETIC Guard Officer';
+ pr_p5_enroll_one(v_source,'GUARD_PERSON',v_alias,'village-11010102',
+   'GUARD_ENROLLED',SYSTIMESTAMP,v_id);
+ INSERT INTO personnel_source(source_code,source_label)
+ VALUES('P5_DEMO_OTHER','SYNTHETIC SECOND SOURCE');
+ BEGIN
+  INSERT INTO personnel_event(source_code,external_event_id,officer_id,event_kind,
+    effective_at,occurred_at,event_status)
+   VALUES('P5_DEMO_OTHER','CROSS_SOURCE_BAD',v_id,'ENROLLED',
+    SYSTIMESTAMP,SYSTIMESTAMP,'APPLIED');
+  RAISE_APPLICATION_ERROR(-20912,'Cross-source trigger incorrectly accepted event');
+ EXCEPTION WHEN OTHERS THEN
+  IF SQLCODE=-20912 THEN RAISE; END IF;
+  expect_error(SQLCODE,-20880,'Cross-source personnel event trigger');
  END;
 
  ROLLBACK TO p5_invalid_start;
