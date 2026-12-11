@@ -23,4 +23,4 @@ WITH demand AS (
 )
 SELECT district_name,search_count,fallback_count,
  DENSE_RANK() OVER (ORDER BY search_count DESC) AS demand_rank
-FROM demand ORDER BY demand_rank,district_name;
+FROM demand WHERE search_count>0 ORDER BY demand_rank,district_name;

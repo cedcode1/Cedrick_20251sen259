@@ -30,9 +30,9 @@ BEGIN
  v_rows(1).external_event_id:=p_external_event_id;
  v_rows(1).effective_at:=p_effective_at;
  pkg_p5_personnel_intake.import_demo_batch(p_source_code,v_rows,v_created,v_skipped);
- SELECT officer_id INTO p_officer_id FROM officer_reference
+ SELECT officer_id,public_alias INTO p_officer_id,p_alias FROM officer_reference
   WHERE source_code=p_source_code AND external_officer_ref=TRIM(p_external_ref);
- p_alias:=v_normalized; -- IN OUT: return the normalized public alias to the caller
+ -- IN OUT returns the actual stored alias, including for idempotently skipped imports.
 EXCEPTION
  WHEN OTHERS THEN
   ROLLBACK TO p5_single_enroll;

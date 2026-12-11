@@ -18,6 +18,7 @@ BEGIN
  IF p_shift_id IS NULL THEN RAISE_APPLICATION_ERROR(-20829,'Shift ID is required.'); END IF;
  SELECT shift_start,shift_end INTO v_start,v_end
  FROM duty_shift WHERE shift_id=p_shift_id;
+ IF SYSTIMESTAMP<v_start THEN RETURN 0; END IF; -- not on duty yet
  -- UTC comparison handles midnight rollovers; rounded to one decimal minute.
  v_minutes:=(CAST((v_end AT TIME ZONE 'UTC') AS DATE)-
              CAST((SYSTIMESTAMP AT TIME ZONE 'UTC') AS DATE))*1440;
