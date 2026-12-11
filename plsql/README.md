@@ -40,6 +40,7 @@ The source maximum age is in `PERSONNEL_SOURCE.MAX_AGE_MINUTES`, source enabled 
 | Source absent, disabled or not explicitly synthetic | `-20801`–`-20803` | Trusted demo source required; no import attempted |
 | Empty/oversize/non-dense batch, invalid IDs/aliases/villages | `-20804`–`-20809` | Fix source input before retry |
 | Conflicting event ID / uniqueness violation midway | `-20811` | Whole batch rolled back; source owners can resubmit after correcting event |
+| Future-dated enrollment incorrectly becoming ACTIVE | `-20812` | Reject until official effective date, rather than publishing a premature active record |
 | Officer ID missing/not found | `-20820`, `-20821` | Do not expose or schedule nonexistent staff |
 | Post/village missing or invalid | `-20823`, `-20824`, `-20826`, `-20827` | Select a valid geographic location |
 | Shift missing or invalid | `-20829`, `-20830`, `-20841` | Review the target shift |

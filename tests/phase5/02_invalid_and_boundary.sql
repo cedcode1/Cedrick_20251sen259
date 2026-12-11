@@ -99,6 +99,17 @@ BEGIN
   expect_error(SQLCODE,-20501,'Unauthorized emergency release');
  END;
 
+ -- A future effective date must NOT make an officer eligible immediately.
+ v_alias:='SYNTHETIC Future Officer';
+ BEGIN
+  pr_p5_enroll_one(v_source,'FUTURE_OFFICER',v_alias,'village-11010102',
+   'EVENT_IN_FUTURE',SYSTIMESTAMP+NUMTODSINTERVAL(60,'MINUTE'),v_id);
+  RAISE_APPLICATION_ERROR(-20912,'Future-dated officer incorrectly activated');
+ EXCEPTION WHEN OTHERS THEN
+  IF SQLCODE=-20912 THEN RAISE; END IF;
+  expect_error(SQLCODE,-20812,'Future-dated enrollment');
+ END;
+
  -- Trigger covers a business rule not guaranteed by separate FKs:
  -- a personnel event cannot name a DIFFERENT source than its officer.
  v_alias:='SYNTHETIC Guard Officer';

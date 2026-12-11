@@ -123,6 +123,9 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_personnel_intake AS
          p_rows(i).village_id IS NULL OR p_rows(i).effective_at IS NULL THEN
         RAISE_APPLICATION_ERROR(-20807,'Source reference, event, alias, village, and timestamp are required.');
       END IF;
+      IF p_rows(i).effective_at>SYSTIMESTAMP THEN
+        RAISE_APPLICATION_ERROR(-20812,'Future-dated enrollment cannot be made ACTIVE immediately.');
+      END IF;
       IF v_seen_events.EXISTS(v_event) THEN
         RAISE_APPLICATION_ERROR(-20808,'Duplicate external event ID within import batch.');
       END IF;
