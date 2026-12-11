@@ -5,7 +5,7 @@ require("dotenv").config();
 const db=require("oracledb");
 const output={dir:db.BIND_OUT,type:db.NUMBER};
 const [command,...args]=process.argv.slice(2);
-const usage="Commands: register-source CODE | create-supervisor LOGIN | create-post LABEL VILLAGE | add-coverage POST VILLAGE | create-shift START END | plan SHIFT | assignments SHIFT | approve ASSIGNMENT SUPERVISOR | arrive ASSIGNMENT SUPERVISOR Y/N | release ASSIGNMENT SUPERVISOR REASON | replace ASSIGNMENT SUPERVISOR REASON | create-contact POST LABEL | approve-contact CONTACT SUPERVISOR | revoke-contact CONTACT SUPERVISOR";
+const usage="Commands: register-source CODE | create-supervisor LOGIN | create-post LABEL VILLAGE | add-coverage POST VILLAGE | create-shift START END | plan SHIFT | assignments SHIFT | approve ASSIGNMENT SUPERVISOR | arrive ASSIGNMENT SUPERVISOR Y/N | release ASSIGNMENT SUPERVISOR REASON | release-and-replace ASSIGNMENT SUPERVISOR REASON | replace ASSIGNMENT SUPERVISOR REASON | create-contact POST LABEL | approve-contact CONTACT SUPERVISOR | revoke-contact CONTACT SUPERVISOR";
 function id(x){if(!/^\d+$/.test(x||"")||!Number.isSafeInteger(Number(x))||Number(x)<1)throw Error("Positive numeric ID required.");return Number(x);}
 function text(x,max){if(typeof x!=="string"||!x.trim()||x.length>max)throw Error("Invalid text argument.");return x.trim();}
 function stamp(x){if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/.test(x||""))throw Error("ISO timestamp with explicit offset required.");return x;}
@@ -47,12 +47,16 @@ async function main(){
  case "approve":
  case "arrive":
  case "release":
+ case "release-and-replace":
  case "replace":
   a=id(args[0]);s=id(args[1]);await assignment(a);await sup(s);
   if(command==="approve")await emit("BEGIN pkg_abanyerondo.supervisor_approve(:a,:s); END;",{a,s});
   if(command==="arrive"){if(!["Y","N"].includes(args[2]))throw Error("Attendance requires Y/N.");await emit("BEGIN pkg_abanyerondo.confirm_arrival(:a,:s,:present); END;",{a,s,present:args[2]});}
-  if(command==="release")await emit("BEGIN pkg_abanyerondo.emergency_release(:a,:s,:reason); END;",{a,s,reason:text(args[2],400)});
-  if(command==="replace"){
+  if(command==="release"||command==="release-and-replace"){
+   await emit("BEGIN pkg_abanyerondo.emergency_release(:a,:s,:reason); END;",{a,s,reason:text(args[2],400)});
+   if(command==="release-and-replace"){await conn.commit();console.log("Release committed first; old duty remains hidden even if replacement fails.");}
+  }
+  if(command==="replace"||command==="release-and-replace"){
    if(await count("SELECT COUNT(*) FROM officer_reference WHERE eligibility_status='ACTIVE' AND SUBSTR(source_code,1,10)<>'P5_ROSTER_'"))throw Error("Replace only in isolated roster demo.");
    await emit("BEGIN pkg_p5_roster.propose_replacement(:a,:s,:reason,:replacement); END;",{a,s,reason:text(args[2],400),replacement:output});
   }break;

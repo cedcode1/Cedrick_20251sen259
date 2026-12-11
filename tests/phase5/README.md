@@ -34,4 +34,4 @@ Do not edit the prior Phase IV screenshot files. No fake screenshot placeholders
 ## Operational hardening review tests (execution pending)
 - `08_verify_roster_objects.sql`: additional package, view/facade, restricted grants.
 - `09_roster_lifecycle.sql`: full-document import, exact replay, conflicting ID, duplicate/future input, missing-record confirmation, hold instead of dismissal, cancellation, proposed replacement, arrival, suspension and rollback. Requires isolated academic PDB without existing operational officers.
-- Existing real HTTP integration must be rerun and extended to use imported roster fixtures; no Phase V runtime results are claimed.
+- Opt-in `ABANY_TEST_ROSTER=1 node test/oracle.integration.js` (from citizen-web) tests the imported roster lifecycle across Oracle and actual HTTP, with separate Phase V evidence. Re-run normal Phase IV HTTP mode as well; preserve original evidence via backup. No Phase V runtime results are claimed.
