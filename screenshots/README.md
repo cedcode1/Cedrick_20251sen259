@@ -26,3 +26,7 @@ Oracle queries were executed on the owner's private local Oracle 21.3 installati
 **PDF reviewed:** all three pages of docs/Phase3_Database_Creation.pdf. Page 2 requires each submitted screenshot to show the PDB name. The replacement 04_archive_mode.png now shows TARGET_PDB and timestamp. 07_em_resources.png remains local supplementary material and is not included in the submission commit.
 
 See [setup instructions](../database/setup/README.md) and [audit](../database/setup/PHASE3_AUDIT.md). Do not recreate this PDB or repeat the archive-mode change just to capture evidence.
+
+## Phase V — PL/SQL evidence (NOT YET CAPTURED)
+
+No genuine Phase V screenshots or new local Oracle text logs have been uploaded in this phase. See [test matrix and required manual screenshots](../tests/phase5/README.md) and [local execution instructions](../plsql/PHASE5_AGENT_HANDOFF.md). Required future text logs include: `phase5_compile_evidence.txt`, `phase5_normal_results.txt`, `phase5_invalid_results.txt`, `phase5_rollback_proof.txt`, `phase5_analytics_output.txt`, `phase5_privilege_evidence.txt`, and `phase5_commit_example_output.txt`. The owner must capture real Oracle GUI screenshots showing the PDB identity and personally confirm manual PASS.

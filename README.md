@@ -103,3 +103,17 @@ The database is not complete unless citizens can locate *verified on-duty* appro
 - [Citizen web app: Node/Express/Handlebars + Oracle](innovation/citizen-web/) · [restricted web database user](database/ddl/10_web_app_role.sql) · [static web CI](.github/workflows/verify-citizen-web.yml)
 
 **Public authorization boundary:** The citizen Express app accesses `PKG_ABANY_PUBLIC` only through a restricted `ABANY_WEB` database user; the internal supervisor/event methods in `PKG_ABANYERONDO` are not granted to the web account. [Facade SQL](database/ddl/11_public_citizen_api.sql) · [permission test](database/tests/12_public_role_test.sql).
+
+## Phase V – PL/SQL Development (source prepared; Oracle testing pending)
+
+**Current status: prepared in GitHub; no new Phase V live Oracle compile/test or owner GUI screenshot has been verified yet.** This phase builds directly on the successfully verified Phase IV schema and citizen-search logic, without recreating the PDB or changing original Rwanda geographic data.
+
+- [Phase V design answers, all eight questions, exact run order](plsql/README.md)
+- [Simulated external officer intake package with private validation, cursor, BULK COLLECT and FORALL](plsql/packages/01_pkg_p5_personnel_intake.sql)
+- [Four project-specific functions](plsql/functions/) · [Four business procedures](plsql/procedures/)
+- [Additional personnel-event source integrity trigger](plsql/triggers/)
+- [Four business window-function analyses](plsql/analytics/)
+- [Normal/edge/invalid/rollback/caller-COMMIT/permission tests](tests/phase5/)
+- [Google Antigravity local Oracle handoff](plsql/PHASE5_AGENT_HANDOFF.md)
+
+**Authority → citizen acceptance remains mandatory:** simulated personnel import does not itself make an officer discoverable. Only an eligible officer on an approved, current, supervisor-checked-in assignment with an approved public post contact appears through `VW_VERIFIED_DUTY_CONTACTS`. `ABANY_WEB` must never execute personnel-import or supervisor packages. Real personnel source integration remains a separate future authenticated adapter.

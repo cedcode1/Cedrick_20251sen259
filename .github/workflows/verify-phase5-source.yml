@@ -1,0 +1,54 @@
+name: Phase V source structure and citizen safety (NOT Oracle compilation)
+on:
+  push:
+    paths:
+      - 'plsql/**'
+      - 'tests/phase5/**'
+      - '.github/workflows/verify-phase5-source.yml'
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify lecturer artifact structure and mandatory headers
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          root=Path('plsql')
+          funcs=sorted((root/'functions').glob('*.sql'))
+          procs=sorted((root/'procedures').glob('*.sql'))
+          packs=sorted((root/'packages').glob('*.sql'))
+          analytics=sorted((root/'analytics').glob('*.sql'))
+          tests=sorted(Path('tests/phase5').glob('[0-9][0-9]_*.sql'))
+          assert len(funcs)==4,(funcs,len(funcs))
+          assert len(procs)==4,(procs,len(procs))
+          assert len(packs)==1,(packs,len(packs))
+          assert len(analytics)==4,(analytics,len(analytics))
+          assert len(tests)==7,(tests,len(tests))
+          for p in [*funcs,*procs,*packs,*analytics,*tests,root/'00_run_order.sql']:
+              text=p.read_text(encoding='utf-8')
+              for required in ('IRAKOZE PEACE CEDRICK','20251SEN259','Monday Group I','ABANYERONDO'):
+                  assert required in text[:600],(str(p),required)
+          pkg=packs[0].read_text(encoding='utf-8').upper()
+          for text in ('CREATE OR REPLACE PACKAGE ','CREATE OR REPLACE PACKAGE BODY ',
+                       'CURSOR C_EXISTING','FETCH C_EXISTING BULK COLLECT',
+                       'LIMIT C_FETCH_SIZE','FORALL ','SAVEPOINT','ROLLBACK TO',
+                       'PROCEDURE REQUIRE_SYNTHETIC_SOURCE'):
+              assert text in pkg,text
+          for p in [*procs,*funcs]:
+              text=p.read_text(encoding='utf-8').upper()
+              assert 'EXCEPTION' in text,p
+              assert not any(line.strip().startswith('COMMIT') for line in text.splitlines()),p
+          for p in analytics:
+              text=p.read_text(encoding='utf-8').upper()
+              assert 'OVER (' in text,p
+              assert '-- BUSINESS QUESTION:' in text,(p,'business question')
+          readme=(root/'README.md').read_text(encoding='utf-8')
+          for n in range(1,9):
+              assert f'### {n}.' in readme,n
+          public=Path('database/ddl/10_web_app_role.sql').read_text()
+          assert 'GRANT EXECUTE ON pkg_abany_public TO abany_web;' in public
+          assert 'GRANT EXECUTE ON pkg_p5_personnel_intake TO abany_web;' not in public
+          print('Phase V static structure PASS. Real Oracle compilation and tests are still required.')
+          PY

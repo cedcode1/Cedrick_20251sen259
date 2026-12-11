@@ -70,3 +70,11 @@ INCOMPLETE regardless of how strong its SQL, diagrams or screenshots appear.
 **Citizen website source path:** `innovation/citizen-web/` (Node.js + Express + Handlebars), which calls only the `PKG_ABANY_PUBLIC` citizen facade as restricted `ABANY_WEB`. Never grant the citizen account EXECUTE on internal `PKG_ABANYERONDO` supervisor/event routines. It passed live local HTTP/Oracle integration on 8 December 2026. Manual browser GUI screenshots remain pending; source presence and CI syntax tests alone are not feature PASS.
 
 **Automatic duty plan acceptance:** `PKG_ABANYERONDO.GENERATE_DUTY_PLAN` must propose one eligible/nonoverlapping officer per covered active post in a DRAFT shift and report uncovered posts. This is a prototype scheduling baseline; duty rest/fairness policies are future decisions. A PROPOSED assignment must never appear in citizen search without supervisor approval and PRESENT attendance.
+
+## Phase V permanent integration boundary
+
+The project now includes `PKG_P5_PERSONNEL_INTAKE`, a separate **synthetic-only** initial officer enrollment package. It models how future official personnel records can be imported (unique source key + external officer reference + authoritative enrollment event), with batch idempotency, a private validator, explicit cursor, bounded BULK COLLECT, FORALL, and SAVEPOINT rollback. Its public entry is **not granted to ABANY_WEB**.
+
+**This does NOT mean a real authenticated external feed has been implemented**. Integration of a trusted identity/signed channel, enrollment validation and subsequent official status events must be reviewed separately before any actual personnel are imported. The existing `PKG_ABANYERONDO` controls assignment, attendance and authoritative changes; `PKG_ABANY_PUBLIC` exposes only citizen search/home APIs. A newly imported officer can never become visible without independent duty verification and approved contact.
+
+Phase V design, execution and screenshot instructions: [plsql/README.md](../../plsql/README.md).
