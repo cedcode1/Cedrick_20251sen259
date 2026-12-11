@@ -40,7 +40,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_personnel_intake AS
   TYPE t_event_array IS TABLE OF personnel_event.external_event_id%TYPE INDEX BY PLS_INTEGER;
   TYPE t_time_array IS TABLE OF TIMESTAMP WITH TIME ZONE INDEX BY PLS_INTEGER;
   TYPE t_id_array IS TABLE OF officer_reference.officer_id%TYPE INDEX BY PLS_INTEGER;
-  TYPE t_seen IS TABLE OF BOOLEAN INDEX BY VARCHAR2(100 CHAR);
+  TYPE t_seen IS TABLE OF BOOLEAN INDEX BY VARCHAR2(100);
 
   -- Private validation: no public interface, no trust in caller-supplied source names.
   PROCEDURE require_synthetic_source(
