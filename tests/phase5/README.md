@@ -30,3 +30,8 @@ An uploaded text log or screenshot becomes evidence only once a real Oracle sess
 - [ ] All synthetic fixtures rolled back; original 17,409 geography objects unchanged
 
 Do not edit the prior Phase IV screenshot files. No fake screenshot placeholders.
+
+## Operational hardening review tests (execution pending)
+- `08_verify_roster_objects.sql`: additional package, view/facade, restricted grants.
+- `09_roster_lifecycle.sql`: full-document import, exact replay, conflicting ID, duplicate/future input, missing-record confirmation, hold instead of dismissal, cancellation, proposed replacement, arrival, suspension and rollback. Requires isolated academic PDB without existing operational officers.
+- Existing real HTTP integration must be rerun and extended to use imported roster fixtures; no Phase V runtime results are claimed.

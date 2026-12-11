@@ -6,8 +6,8 @@ const oracledb = require("oracledb");
 require("dotenv").config();
 async function main() {
   const args = process.argv.slice(2);
-  if (!args[0] || args.slice(1).some(x=>x!=="--allow-missing") || args.length>2)
-    throw new Error("Usage: node tools/import-roster.js document.json [--allow-missing]");
+  if (!args[0] || args.slice(1).some(x=>!["--allow-missing","--preview"].includes(x)) || args.length>3)
+    throw new Error("Usage: node tools/import-roster.js document.json [--allow-missing] [--preview]");
   const stat = fs.statSync(args[0]);
   if (!stat.isFile() || stat.size > 1000000) throw new Error("Expected a JSON file no larger than 1 MB.");
   const document = fs.readFileSync(args[0], "utf8");
@@ -22,8 +22,8 @@ async function main() {
     const out = {dir:oracledb.BIND_OUT,type:oracledb.NUMBER};
     const r = await conn.execute("BEGIN pkg_p5_roster.replace_document(:doc,:allow_missing,:created,:updated,:absent,:replay); END;",
       {doc:{val:document,type:oracledb.CLOB},allow_missing:args.includes("--allow-missing")?"Y":"N",created:out,updated:out,absent:out,replay:{dir:oracledb.BIND_OUT,type:oracledb.STRING,maxSize:1}});
-    await conn.commit();
-    console.log("Committed synthetic roster:", r.outBinds);
+    if (args.includes("--preview")) { await conn.rollback(); console.log("Preview rolled back; no roster changes persisted:", r.outBinds); }
+    else { await conn.commit(); console.log("Committed synthetic roster:", r.outBinds); }
   } catch (err) { await conn.rollback(); throw err; }
   finally { await conn.close(); }
 }

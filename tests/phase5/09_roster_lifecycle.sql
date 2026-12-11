@@ -21,12 +21,29 @@ DECLARE
 BEGIN
  SAVEPOINT roster_test;
  IF USER<>'CEDRICK_ADMIN' OR SYS_CONTEXT('USERENV','CON_NAME')<>'MON_20251SEN259_CEDRICK_AB_DB' THEN RAISE_APPLICATION_ERROR(-20895,'Wrong PDB'); END IF;
+ SELECT COUNT(*) INTO v_n FROM officer_reference;
+ ok(v_n=0,'Use isolated academic PDB without existing operational officers');
  INSERT INTO personnel_source(source_code,source_label) VALUES(v_source,'SYNTHETIC roster fixture');
  v_doc:=doc('v1',0,'{"external_ref":"A","public_alias":"SYNTHETIC A","village_id":"village-11010102","status":"ACTIVE"},{"external_ref":"B","public_alias":"SYNTHETIC B","village_id":"village-11010103","status":"ACTIVE"}');
  pkg_p5_roster.replace_document(v_doc,'N',v_c,v_u,v_m,v_r);
  ok(v_c=2 AND v_r='N','First complete document creates two officers');
  pkg_p5_roster.replace_document(v_doc,'N',v_c,v_u,v_m,v_r);
  ok(v_r='Y' AND v_c=0,'Exact replay is a no-op');
+ BEGIN
+ pkg_p5_roster.replace_document(doc('v1',0,'{"external_ref":"A","public_alias":"SYNTHETIC A","village_id":"village-11010102","status":"ACTIVE"}'),'Y',v_c,v_u,v_m,v_r);
+ RAISE_APPLICATION_ERROR(-20901,'Conflicting document accepted');
+ EXCEPTION WHEN OTHERS THEN IF SQLCODE<>-20852 THEN RAISE; END IF; END;
+ BEGIN
+ pkg_p5_roster.replace_document(doc('dup',1,'{"external_ref":"A","public_alias":"SYNTHETIC A","village_id":"village-11010102","status":"ACTIVE"},{"external_ref":"A","public_alias":"SYNTHETIC A","village_id":"village-11010102","status":"ACTIVE"}'),'Y',v_c,v_u,v_m,v_r);
+ RAISE_APPLICATION_ERROR(-20901,'Duplicate officer accepted');
+ EXCEPTION WHEN OTHERS THEN IF SQLCODE<>-20855 THEN RAISE; END IF; END;
+ BEGIN
+ pkg_p5_roster.replace_document(doc('future',7200,'{"external_ref":"A","public_alias":"SYNTHETIC A","village_id":"village-11010102","status":"ACTIVE"}'),'Y',v_c,v_u,v_m,v_r);
+ RAISE_APPLICATION_ERROR(-20901,'Future document accepted');
+ EXCEPTION WHEN OTHERS THEN IF SQLCODE<>-20853 THEN RAISE; END IF; END;
+ SELECT COUNT(*) INTO v_n FROM personnel_roster_document WHERE source_code=v_source;
+ ok(v_n=1,'All rejected versions leave only original ledger row');
+
  SELECT officer_id INTO v_a FROM officer_reference WHERE source_code=v_source AND external_officer_ref='A';
  SELECT officer_id INTO v_b FROM officer_reference WHERE source_code=v_source AND external_officer_ref='B';
  INSERT INTO authority_user(login_name,user_role) VALUES('P5_ROSTER_TEST_SUP','SUPERVISOR') RETURNING user_id INTO v_sup;
