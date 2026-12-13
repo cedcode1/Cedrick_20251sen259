@@ -22,7 +22,9 @@ const demoAbort = new AbortController();
 if (manualDemo) process.on("SIGINT", () => demoAbort.abort());
 const output = path.resolve(__dirname, rosterMode ? '../../../screenshots/phase5_roster_http_output.txt' : manualDemo
  ? "../../../screenshots/phase4_manual_demo_output.txt"
- : "../../../screenshots/phase4_web_integration_output.txt");
+ : process.env.ABANY_TEST_EVIDENCE === "phase5"
+  ? "../../../screenshots/phase5_citizen_http_integration_output.txt"
+  : "../../../screenshots/phase4_web_integration_output.txt");
 const demoState = path.resolve(__dirname, "../.manual-demo-state.json");
 fs.writeFileSync(output, "Live HTTP and Oracle integration, " + new Date().toISOString() + "\n");
 function log(s) { console.log(s); fs.appendFileSync(output, s + "\n"); }

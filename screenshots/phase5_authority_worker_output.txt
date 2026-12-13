@@ -1,0 +1,3 @@
+PASS: startup recovery worker completed: Last completed 2026-12-13T13:28:06.289Z; due&#x3D;0; proposed&#x3D;0; uncovered&#x3D;0
+PASS: periodic recovery worker advanced after 30 seconds: Last completed 2026-12-13T13:28:35.164Z; due&#x3D;0; proposed&#x3D;0; uncovered&#x3D;0
+

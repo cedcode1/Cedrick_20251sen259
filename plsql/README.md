@@ -4,7 +4,7 @@
 **Course:** INSY 8311 — Database Development with PL/SQL · Instructor: Eric Maniraguha  
 **PDB:** `MON_20251SEN259_CEDRICK_AB_DB` · Oracle 21c · Execute as `CEDRICK_ADMIN`.
 
-**Status: Phase V source code and tests committed to GitHub; LIVE ORACLE COMPILATION, TEST OUTPUT AND MANUAL SCREENSHOTS ARE STILL PENDING.** The Phase III PDB and Phase IV tables are reused; no underlying physical schema is replaced, no original geographic records are modified, and no actual security personnel are impersonated. The Phase IV `PKG_ABANYERONDO` and public `PKG_ABANY_PUBLIC` remain the owners of shift state and verified citizen search.
+**Status: Live Oracle compilation, SQL acceptance, Phase IV regressions, two-session concurrency, and both Oracle-backed websites were verified on 13 December 2026. Owner GUI screenshots remain `MANUAL_OWNER_PENDING`; this branch is not merged.** The Phase III PDB and Phase IV tables are reused; no underlying physical schema is replaced, no original geographic records are modified, and no actual security personnel are impersonated. The Phase IV `PKG_ABANYERONDO` and public `PKG_ABANY_PUBLIC` remain the owners of shift state and verified citizen search. Detailed generated outputs are indexed in [Phase V runtime evidence](../tests/phase5/README.md).
 
 ## Lecturer's eight design questions — answered before execution
 
@@ -111,12 +111,12 @@ The compile step already runs `04_verify_compilation.sql`. The tests use **self-
 - [Existing public-only Oracle facade](../database/ddl/11_public_citizen_api.sql)
 - [Local agent execution brief](PHASE5_AGENT_HANDOFF.md)
 
-**Status codes until actual evidence exists:** `SOURCE_PREPARED`; `ORACLE_EXECUTION_PENDING`; `MANUAL_OWNER_PENDING`.
+**Current status codes:** `ORACLE_RUNTIME_VERIFIED`; `MANUAL_OWNER_PENDING`.
 
 ## Operational hardening review branch
-The additional `PKG_P5_ROSTER` is a project extension, separate from the lecturer's original four procedures/four functions and bulk intake package. See [operational challenge, migration and assumptions](OPERATIONAL_HARDENING.md). Run `08_verify_roster_objects.sql` and `09_roster_lifecycle.sql` as well. All new runtime evidence remains pending; the original eleven objects must still pass the rubric.
+The additional `PKG_P5_ROSTER` is a project extension, separate from the lecturer's original four procedures/four functions and bulk intake package. See [operational challenge, migration and assumptions](OPERATIONAL_HARDENING.md). `08_verify_roster_objects.sql` and `09_roster_lifecycle.sql` both passed in the live PDB; the original eleven rubric objects also compiled VALID and passed their tests.
 
 ## Unified academic lifecycle (current review branch)
-The authoritative acceptance contract is [Phase V completion contract](PHASE5_COMPLETION_CONTRACT.md). The original lecturer deliverables remain (four standalone procedures, four standalone functions, bulk intake package, four analytics). Additional roster/workflow packages implement project behavior rather than inflating rubric counts. Run `10_workflow_acceptance.sql`, `11_verify_workflow_schema.sql`, and the role/HTTP tests after compilation. The 20 Phase IV application tables remain; five durable extension tables and one session-private temporary result table are additive. All new Oracle evidence and owner screenshots remain pending.
+The authoritative acceptance contract is [Phase V completion contract](PHASE5_COMPLETION_CONTRACT.md). The original lecturer deliverables remain (four standalone procedures, four standalone functions, bulk intake package, four analytics). Additional roster/workflow packages implement project behavior rather than inflating rubric counts. `10_workflow_acceptance.sql`, `11_verify_workflow_schema.sql`, the authority-role test, concurrent-session test, and normal/roster HTTP tests passed after compilation. The 20 Phase IV application tables remain; five durable extension tables and one session-private temporary result table are additive. Only owner GUI screenshots remain pending.
 
 Pending effective events also have a derived officer watermark; Oracle refuses eligibility at the effective boundary even while the local worker is stopped. See the completion contract.

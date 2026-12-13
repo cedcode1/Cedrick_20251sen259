@@ -13,7 +13,7 @@ WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 
 
 -- Run only AFTER real data load. All deliberately invalid DML is rolled back.
-SPOOL screenshots/phase4_constraint_tests_output.txt
+SPOOL screenshots/phase5_phaseiv_constraint_tests_output.txt
 SELECT USER AS connected_user, SYS_CONTEXT('USERENV','CON_NAME') AS pdb_name,
  TO_CHAR(SYSTIMESTAMP,'YYYY-MM-DD HH24:MI:SS TZH:TZM') AS captured_at FROM dual;
 DECLARE

@@ -1,0 +1,188 @@
+=== READ-ONLY PHASE V PREFLIGHT ===
+
+Session altered.
+
+
+CONNECTED_USER                                                                                                                                                                                          
+--------------------------------------------------------------------------------------------------------------------------------                                                                        
+PDB_NAME                                                                                                                                                                                                
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+CAPTURED_AT                                                                                                                                                                                             
+--------------------------                                                                                                                                                                              
+SYS                                                                                                                                                                                                     
+MON_20251SEN259_CEDRICK_AB_DB                                                                                                                                                                           
+2026-12-13 13:11:33 +02:00                                                                                                                                                                              
+                                                                                                                                                                                                        
+
+1 row selected.
+
+
+VERSION                                                                                                                                                                                                 
+-----------------                                                                                                                                                                                       
+21.0.0.0.0                                                                                                                                                                                              
+
+1 row selected.
+
+=== PHASE IV BASE TABLE AND FK COUNTS ===
+
+PERMANENT_BASE_TABLES                                                                                                                                                                                   
+---------------------                                                                                                                                                                                   
+                   22                                                                                                                                                                                   
+
+1 row selected.
+
+
+BASE_FOREIGN_KEYS                                                                                                                                                                                       
+-----------------                                                                                                                                                                                       
+               26                                                                                                                                                                                       
+
+1 row selected.
+
+=== ACTUAL GEOGRAPHY ROW COUNTS ===
+
+ENTITY   ACTUAL_ROWS                                                                                                                                                                                    
+-------- -----------                                                                                                                                                                                    
+PROVINCE           5                                                                                                                                                                                    
+DISTRICT          30                                                                                                                                                                                    
+SECTOR           416                                                                                                                                                                                    
+CELL            2142                                                                                                                                                                                    
+VILLAGE        14816                                                                                                                                                                                    
+
+5 rows selected.
+
+=== EXISTING OBJECTS AND COMPILE ERRORS ===
+
+OBJECT_NAME                                                                                                                      OBJECT_TYPE             STATUS  LAST_DDL_TIME                          
+-------------------------------------------------------------------------------------------------------------------------------- ----------------------- ------- -------------------                    
+PKG_ABANYERONDO                                                                                                                  PACKAGE                 VALID   2026-12-08 17:28:31                    
+PKG_ABANYERONDO                                                                                                                  PACKAGE BODY            VALID   2026-12-08 17:28:32                    
+PKG_ABANY_PUBLIC                                                                                                                 PACKAGE                 VALID   2026-12-08 17:36:45                    
+PKG_ABANY_PUBLIC                                                                                                                 PACKAGE BODY            VALID   2026-12-08 17:30:33                    
+
+4 rows selected.
+
+
+no rows selected
+
+=== PHASE V TABLES/EXTENSIONS ROW COUNTS ===
+
+no rows selected
+
+=== AUTHORITY ACCOUNT EXISTENCE ===
+
+USERNAME                                                                                                                         ACCOUNT_STATUS                   CREATED                               
+-------------------------------------------------------------------------------------------------------------------------------- -------------------------------- ---------                             
+ABANY_WEB                                                                                                                        OPEN                             08-DEC-26                             
+CEDRICK_ADMIN                                                                                                                    OPEN                             08-DEC-26                             
+
+2 rows selected.
+
+=== PUBLIC/PHASE V EXECUTE GRANTS ===
+
+GRANTEE                                                                                                                                                                                                 
+--------------------------------------------------------------------------------------------------------------------------------                                                                        
+OWNER                                                                                                                                                                                                   
+--------------------------------------------------------------------------------------------------------------------------------                                                                        
+TABLE_NAME                                                                                                                       PRIVILEGE                                GRA                           
+-------------------------------------------------------------------------------------------------------------------------------- ---------------------------------------- ---                           
+ABANY_WEB                                                                                                                                                                                               
+CEDRICK_ADMIN                                                                                                                                                                                           
+CELL                                                                                                                             SELECT                                   NO                            
+                                                                                                                                                                                                        
+ABANY_WEB                                                                                                                                                                                               
+CEDRICK_ADMIN                                                                                                                                                                                           
+DISTRICT                                                                                                                         SELECT                                   NO                            
+                                                                                                                                                                                                        
+ABANY_WEB                                                                                                                                                                                               
+CEDRICK_ADMIN                                                                                                                                                                                           
+PKG_ABANY_PUBLIC                                                                                                                 EXECUTE                                  NO                            
+                                                                                                                                                                                                        
+ABANY_WEB                                                                                                                                                                                               
+CEDRICK_ADMIN                                                                                                                                                                                           
+PROVINCE                                                                                                                         SELECT                                   NO                            
+                                                                                                                                                                                                        
+ABANY_WEB                                                                                                                                                                                               
+CEDRICK_ADMIN                                                                                                                                                                                           
+SECTOR                                                                                                                           SELECT                                   NO                            
+                                                                                                                                                                                                        
+ABANY_WEB                                                                                                                                                                                               
+CEDRICK_ADMIN                                                                                                                                                                                           
+VILLAGE                                                                                                                          SELECT                                   NO                            
+                                                                                                                                                                                                        
+
+6 rows selected.
+
+=== END PREFLIGHT ===
+=== READ-ONLY OPERATIONAL DATA SAFETY ===
+
+TABLE_NAME               ACTUAL_ROWS                                                                                                                                                
+------------------------ -----------                                                                                                                                                
+PERSONNEL_SOURCE                   0                                                                                                                                                
+OFFICER_REFERENCE                  0                                                                                                                                                
+PATROL_POST                        0                                                                                                                                                
+DUTY_SHIFT                         0                                                                                                                                                
+DUTY_ASSIGNMENT                    0                                                                                                                                                
+PUBLIC_DUTY_CONTACT                0                                                                                                                                                
+AUTHORITY_USER                     0                                                                                                                                                
+DUTY_ATTENDANCE                    0                                                                                                                                                
+VERIFIED_PUBLIC_CONTACTS           0                                                                                                                                                
+
+9 rows selected.
+
+=== END OPERATIONAL DATA SAFETY ===
+=== OWNER TABLES AND MIGRATION PRIVILEGES ===
+
+TABLE_NAME                                                                                                                       T TABLESPACE_NAME                                  
+-------------------------------------------------------------------------------------------------------------------------------- - ------------------------------                   
+AUTHORITY_USER                                                                                                                   N ABANY_DATA                                       
+CELL                                                                                                                             N ABANY_DATA                                       
+CITIZEN_LOCATION_PREF                                                                                                            N ABANY_DATA                                       
+CONTACT_LOOKUP_AUDIT                                                                                                             N ABANY_DATA                                       
+DISTRICT                                                                                                                         N ABANY_DATA                                       
+DUTY_ASSIGNMENT                                                                                                                  N ABANY_DATA                                       
+DUTY_ATTENDANCE                                                                                                                  N ABANY_DATA                                       
+DUTY_CHANGE_LOG                                                                                                                  N ABANY_DATA                                       
+DUTY_SHIFT                                                                                                                       N ABANY_DATA                                       
+OFFICER_REFERENCE                                                                                                                N ABANY_DATA                                       
+PATROL_POST                                                                                                                      N ABANY_DATA                                       
+PERSONNEL_EVENT                                                                                                                  N ABANY_DATA                                       
+PERSONNEL_SOURCE                                                                                                                 N ABANY_DATA                                       
+POST_COVERAGE                                                                                                                    N ABANY_DATA                                       
+PROVINCE                                                                                                                         N ABANY_DATA                                       
+PUBLIC_DUTY_CONTACT                                                                                                              N ABANY_DATA                                       
+SECTOR                                                                                                                           N ABANY_DATA                                       
+SOURCE_SNAPSHOT                                                                                                                  N ABANY_DATA                                       
+STG_RAW_SOURCE                                                                                                                   N ABANY_DATA                                       
+STG_RAW_UNIT                                                                                                                     N ABANY_DATA                                       
+VILLAGE                                                                                                                          N ABANY_DATA                                       
+VILLAGE_REVIEW                                                                                                                   N ABANY_DATA                                       
+
+22 rows selected.
+
+
+PRIVILEGE                                ADM                                                                                                                                        
+---------------------------------------- ---                                                                                                                                        
+UNLIMITED TABLESPACE                     NO                                                                                                                                         
+
+1 row selected.
+
+
+TABLESPACE_NAME                     BYTES  MAX_BYTES                                                                                                                                
+------------------------------ ---------- ----------                                                                                                                                
+ABANY_DATA                        9043968         -1                                                                                                                                
+ABANY_IDX                         6684672         -1                                                                                                                                
+
+2 rows selected.
+
+
+DEFAULT_TABLESPACE             TEMPORARY_TABLESPACE                                                                                                                                 
+------------------------------ ------------------------------                                                                                                                       
+PROFILE                                                                                                                          AUTHENTI                                           
+-------------------------------------------------------------------------------------------------------------------------------- --------                                           
+ABANY_DATA                     ABANY_TEMP                                                                                                                                           
+DEFAULT                                                                                                                          PASSWORD                                           
+                                                                                                                                                                                    
+
+1 row selected.
+
+=== END OWNER PRIVILEGES ===

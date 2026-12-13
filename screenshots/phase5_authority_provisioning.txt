@@ -1,0 +1,58 @@
+
+PL/SQL procedure successfully completed.
+
+Random alphanumeric authority ADMIN database password (max 30 chars): Different random alphanumeric authority SUPERVISOR database password (max 30 chars): 
+User created.
+
+
+User created.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+Grant succeeded.
+
+
+2 rows merged.
+
+
+Commit complete.
+
+Inspect actual login and privileges of both accounts. No direct table SELECT/DML or citizen authority grant.
+
+USERNAME
+--------------------------------------------------------------------------------
+ABANY_AUTH_ADMIN
+ABANY_AUTH_SUP
+
+
+GRANTEE
+--------------------------------------------------------------------------------
+TABLE_NAME
+--------------------------------------------------------------------------------
+PRIVILEGE
+----------------------------------------
+ABANY_AUTH_ADMIN
+PKG_P5_WORKFLOW
+EXECUTE
+
+ABANY_AUTH_SUP
+PKG_P5_WORKFLOW
+EXECUTE
+
+GRANTEE
+--------------------------------------------------------------------------------
+TABLE_NAME
+--------------------------------------------------------------------------------
+PRIVILEGE
+----------------------------------------
+
+
+

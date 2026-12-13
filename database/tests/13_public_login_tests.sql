@@ -9,7 +9,7 @@ SET LINESIZE 150
 SET PAGESIZE 100
 SET TAB OFF
 WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
-SPOOL screenshots/phase4_public_login_output.txt
+SPOOL screenshots/phase5_phaseiv_public_login_output.txt
 SELECT USER connected_user,SYS_CONTEXT('USERENV','CON_NAME') pdb_name,
  TO_CHAR(SYSTIMESTAMP,'YYYY-MM-DD HH24:MI:SS TZH:TZM') captured_at FROM dual;
 DECLARE

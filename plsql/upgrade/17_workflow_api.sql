@@ -48,7 +48,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_workflow AS
   IF p_value IS NULL OR NOT REGEXP_LIKE(p_value,'^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[+-][0-9]{2}:[0-9]{2}$') THEN
    RAISE_APPLICATION_ERROR(-20861,'Use ISO timestamp with explicit offset.');
   END IF;
-  RETURN TO_TIMESTAMP_TZ(p_value,'FXYYYY-MM-DD"T"HH24:MI:SSTZH:TZM');
+  RETURN TO_TIMESTAMP_TZ(p_value,'YYYY-MM-DD"T"HH24:MI:SSTZH:TZM');
  END;
  PROCEDURE require_post(p_id NUMBER) IS n NUMBER; BEGIN
   SELECT COUNT(*) INTO n FROM patrol_post WHERE post_id=p_id AND SUBSTR(post_label,1,19)='SYNTHETIC WORKFLOW ';

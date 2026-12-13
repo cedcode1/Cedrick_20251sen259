@@ -1,0 +1,4 @@
+PASS: Isolated synthetic source and post configured; authority sessions use the target PDB
+PASS: Two concurrent imports serialized to one document, two officers and one exact replay
+PASS: Two concurrent reconciliations created exactly one live proposal; it remains hidden before approval and arrival
+PASS: unique synthetic source, post, shift, roster, assignments and audit rows cleaned up

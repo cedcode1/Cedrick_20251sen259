@@ -1,0 +1,33 @@
+
+USER                                                                            
+--------------------------------------------------------------------------------
+SYS_CONTEXT('USERENV','CON_NAME')                                               
+--------------------------------------------------------------------------------
+SYSTIMESTAMP                                                                    
+---------------------------------------------------------------------------     
+CEDRICK_ADMIN                                                                   
+MON_20251SEN259_CEDRICK_AB_DB                                                   
+13-DEC-26 02.45.58.649000 PM +02:00                                             
+                                                                                
+
+PASS: Use isolated academic PDB without existing operational officers           
+PASS: First complete document creates two officers                              
+PASS: Exact replay is a no-op                                                   
+PASS: All rejected versions leave only original ledger row                      
+PASS: Verified roster officer available after attendance                        
+PASS: Unconfirmed incomplete replacement preserves prior valid state            
+PASS: Confirmed missing officer operationally held                              
+PASS: Absence is not invented employment dismissal                              
+PASS: Old verified duty disappears after roster replacement                     
+PASS: Replacement proposed for cancelled duty                                   
+PASS: Replacement hidden before independent approval and attendance             
+PASS: Replacement visible after fresh independent confirmation                  
+PASS: Official suspension in newer document revokes public result               
+PASS: No eligible replacement leaves coverage uncovered                         
+PASS: Roster documents and fixtures rolled back                                 
+
+PL/SQL procedure successfully completed.
+
+
+Rollback complete.
+

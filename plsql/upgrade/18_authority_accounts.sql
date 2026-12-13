@@ -1,7 +1,7 @@
 -- Student: IRAKOZE PEACE CEDRICK | ID: 20251SEN259 | Group: Monday Group I
 -- Project: ABANYERONDO: Community Security Availability and Emergency Assistance System
 -- OPTIONAL one-time local academic authority account provisioning.
--- Run as CEDRICK_ADMIN inside project PDB. Use two DIFFERENT random alphanumeric 32+ character passwords.
+-- Oracle Database 21c limits database passwords to 30 bytes. Use two DIFFERENT random alphanumeric 30-character passwords.
 -- No password stored in repository. Do not rerun to reset an existing account.
 SET ECHO OFF
 SET VERIFY OFF
@@ -14,8 +14,8 @@ DECLARE n NUMBER; BEGIN
  IF n<>0 THEN RAISE_APPLICATION_ERROR(-20895,'Authority account exists. Inspect grants and do not reset automatically.'); END IF;
 END;
 /
-ACCEPT auth_admin_password CHAR PROMPT 'Random alphanumeric authority ADMIN database password: ' HIDE
-ACCEPT auth_sup_password CHAR PROMPT 'Different random alphanumeric authority SUPERVISOR database password: ' HIDE
+ACCEPT auth_admin_password CHAR PROMPT 'Random alphanumeric authority ADMIN database password (max 30 chars): ' HIDE
+ACCEPT auth_sup_password CHAR PROMPT 'Different random alphanumeric authority SUPERVISOR database password (max 30 chars): ' HIDE
 CREATE USER abany_auth_admin IDENTIFIED BY "&&auth_admin_password" DEFAULT TABLESPACE abany_data TEMPORARY TABLESPACE abany_temp;
 CREATE USER abany_auth_sup IDENTIFIED BY "&&auth_sup_password" DEFAULT TABLESPACE abany_data TEMPORARY TABLESPACE abany_temp;
 UNDEFINE auth_admin_password

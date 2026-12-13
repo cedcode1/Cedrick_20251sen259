@@ -1,0 +1,184 @@
+
+Package created.
+
+No errors.
+
+Package body created.
+
+No errors.
+
+PL/SQL procedure successfully completed.
+
+
+USER
+--------------------------------------------------------------------------------
+SYS_CONTEXT('USERENV','CON_NAME')
+--------------------------------------------------------------------------------
+SYSTIMESTAMP
+---------------------------------------------------------------------------
+CEDRICK_ADMIN
+MON_20251SEN259_CEDRICK_AB_DB
+13-DEC-26 02.47.59.761000 PM +02:00
+
+
+
+OBJECT_NAME
+--------------------------------------------------------------------------------
+OBJECT_TYPE		STATUS
+----------------------- -------
+P5_FEED_EVENT
+TABLE			VALID
+
+P5_OPER_LOCK
+TABLE			VALID
+
+P5_PLAN_TARGET
+TABLE			VALID
+
+
+OBJECT_NAME
+--------------------------------------------------------------------------------
+OBJECT_TYPE		STATUS
+----------------------- -------
+P5_SEARCH_RESULT
+TABLE			VALID
+
+P5_WORKFLOW_AUDIT
+TABLE			VALID
+
+PERSONNEL_ROSTER_DOCUMENT
+TABLE			VALID
+
+
+OBJECT_NAME
+--------------------------------------------------------------------------------
+OBJECT_TYPE		STATUS
+----------------------- -------
+PKG_P5_WORKFLOW
+PACKAGE 		VALID
+
+PKG_P5_WORKFLOW
+PACKAGE BODY		VALID
+
+
+8 rows selected.
+
+
+no rows selected
+
+
+GRANTEE
+--------------------------------------------------------------------------------
+TABLE_NAME
+--------------------------------------------------------------------------------
+PRIVILEGE
+----------------------------------------
+ABANY_WEB
+CELL
+SELECT
+
+ABANY_WEB
+DISTRICT
+SELECT
+
+GRANTEE
+--------------------------------------------------------------------------------
+TABLE_NAME
+--------------------------------------------------------------------------------
+PRIVILEGE
+----------------------------------------
+
+ABANY_WEB
+PKG_ABANY_PUBLIC
+EXECUTE
+
+ABANY_WEB
+PROVINCE
+
+GRANTEE
+--------------------------------------------------------------------------------
+TABLE_NAME
+--------------------------------------------------------------------------------
+PRIVILEGE
+----------------------------------------
+SELECT
+
+ABANY_WEB
+SECTOR
+SELECT
+
+ABANY_WEB
+
+GRANTEE
+--------------------------------------------------------------------------------
+TABLE_NAME
+--------------------------------------------------------------------------------
+PRIVILEGE
+----------------------------------------
+VILLAGE
+SELECT
+
+
+6 rows selected.
+
+PASS: workflow objects, compilation, existing geography and configured object
+grants
+
+PL/SQL procedure successfully completed.
+
+
+USER
+--------------------------------------------------------------------------------
+SYS_CONTEXT('USERENV','CON_NAME')
+--------------------------------------------------------------------------------
+SYSTIMESTAMP
+---------------------------------------------------------------------------
+CEDRICK_ADMIN
+MON_20251SEN259_CEDRICK_AB_DB
+13-DEC-26 02.47.59.799000 PM +02:00
+
+
+PASS: Isolated demo has no existing officers
+PASS: No previous workflow targets
+PASS: No previous verified contacts
+PASS: Preview returns reconciliation counts but persists nothing
+PASS: Three synthetic officers imported
+PASS: Facade count, cursor and fallback agree
+PASS: Reconcile creates exactly one targeted proposal
+PASS: Untargeted post not assigned automatically
+PASS: Facade count, cursor and fallback agree
+PASS: Manual override cancels only prior proposal
+PASS: Facade count, cursor and fallback agree
+PASS: Only expected synthetic verified alias and non-callable channel
+PASS: Facade count, cursor and fallback agree
+PASS: Configured rest interval blocks a too-close assignment
+PASS: Future-effective official change queued, not applied early
+PASS: Due processor does not apply future event
+PASS: Only expected synthetic verified alias and non-callable channel
+PASS: Facade count, cursor and fallback agree
+PASS: Facade count, cursor and fallback agree
+PASS: due pending event blocks public duty even before worker processes it
+PASS: Future change processed when effective
+PASS: Facade count, cursor and fallback agree
+PASS: Identical event replay is idempotent
+PASS: Conflicting event ID rejected and original retained
+PASS: Official suspension triggers replacement proposal in existing target
+PASS: Facade count, cursor and fallback agree
+PASS: Only expected synthetic verified alias and non-callable channel
+PASS: Facade count, cursor and fallback agree
+PASS: Facade count, cursor and fallback agree
+PASS: No eligible replacement: durable target remains uncovered, no invented
+availability
+PASS: Uncovered coverage intent persists for later reassessment
+PASS: Explicitly confirmed empty authoritative snapshot holds every officer
+PASS: Roster hold retains employment records
+PASS: Missing from roster does not invent dismissal
+PASS: Facade count, cursor and fallback agree
+PASS: Whole fixture and policy changes rolled back
+
+PL/SQL procedure successfully completed.
+
+
+Rollback complete.
+
+

@@ -1,0 +1,33 @@
+
+NAME																 TYPE			   LINE   POSITION
+-------------------------------------------------------------------------------------------------------------------------------- ------------------- ---------- ----------
+TEXT
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+PKG_P5_ROSTER															 PACKAGE BODY		    143 	44
+PL/SQL: ORA-00984: column not allowed here
+
+PKG_P5_ROSTER															 PACKAGE BODY		    142 	 3
+PL/SQL: SQL Statement ignored
+
+
+
+OBJECT_NAME															 OBJECT_TYPE		 STATUS
+-------------------------------------------------------------------------------------------------------------------------------- ----------------------- -------
+P5_FEED_EVENT															 TABLE			 VALID
+P5_OPER_LOCK															 TABLE			 VALID
+P5_PLAN_TARGET															 TABLE			 VALID
+P5_SEARCH_RESULT														 TABLE			 VALID
+P5_WORKFLOW_AUDIT														 TABLE			 VALID
+PKG_P5_PERSONNEL_INTAKE 													 PACKAGE		 VALID
+PKG_P5_PERSONNEL_INTAKE 													 PACKAGE BODY		 VALID
+PKG_P5_ROSTER															 PACKAGE		 VALID
+PKG_P5_ROSTER															 PACKAGE BODY		 INVALID
+
+9 rows selected.
+
+
+VILLAGE_COUNT
+-------------
+	14816
+
+

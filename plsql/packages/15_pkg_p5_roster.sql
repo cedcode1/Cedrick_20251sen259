@@ -38,6 +38,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_roster AS
   v_ref VARCHAR2(100); v_alias VARCHAR2(100); v_village VARCHAR2(100); v_status VARCHAR2(20);
   v_officer NUMBER; v_old_village VARCHAR2(100); v_old_status VARCHAR2(20); v_old_present CHAR(1);
   v_event VARCHAR2(100); v_kind VARCHAR2(25); v_date VARCHAR2(40); v_valid NUMBER;
+  v_row_count PLS_INTEGER;
   TYPE t_row IS RECORD(officer_ref VARCHAR2(100),alias_text VARCHAR2(100),village_key VARCHAR2(100),status_code VARCHAR2(20));
   TYPE t_rows IS TABLE OF t_row INDEX BY PLS_INTEGER;
   TYPE t_seen IS TABLE OF BOOLEAN INDEX BY VARCHAR2(100);
@@ -140,8 +141,8 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_roster AS
     p_created:=p_created+1;
    END;
    IF v_kind IS NOT NULL THEN
-    SELECT 'ROSTER:'||RAWTOHEX(STANDARD_HASH(v_id||':'||v_ref,'SHA256')) INTO v_event FROM dual;
-    INSERT INTO personnel_event(source_code,external_event_id,officer_id,event_kind,effective_at,occurred_at,new_village_id,event_note)
+     SELECT 'ROSTER:'||RAWTOHEX(STANDARD_HASH(v_id||':'||v_ref,'SHA256')) INTO v_event FROM dual;
+     INSERT INTO personnel_event(source_code,external_event_id,officer_id,event_kind,effective_at,occurred_at,new_village_id,event_note)
     VALUES(v_source,v_event,v_officer,v_kind,v_effective,v_effective,v_village,'SYNTHETIC snapshot '||v_id||'; full state in document ledger');
    END IF;
   END LOOP;
@@ -153,8 +154,9 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_roster AS
      WHERE officer_id=o.officer_id AND assignment_status IN ('PROPOSED','APPROVED','ACTIVE');
    END IF;
   END LOOP;
+  v_row_count:=v_rows.COUNT;
   INSERT INTO personnel_roster_document(source_code,document_id,effective_at,officer_count,absent_count,imported_by,payload)
-   VALUES(v_source,v_id,v_effective,v_rows.COUNT,p_absent,SYS_CONTEXT('USERENV','SESSION_USER'),p_document);
+   VALUES(v_source,v_id,v_effective,v_row_count,p_absent,SYS_CONTEXT('USERENV','SESSION_USER'),p_document);
   -- A newer complete snapshot supersedes pending events at or before its watermark.
   UPDATE p5_feed_event SET state='STALE',detail='Superseded by newer complete authoritative snapshot'
    WHERE source_code=v_source AND state='PENDING' AND effective_at<=v_effective;

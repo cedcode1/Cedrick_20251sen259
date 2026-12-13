@@ -14,7 +14,7 @@ WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 
 -- Demonstrate all three Oracle delete rules with real IDs and rolled-back fixtures.
 -- The CORE geography uses NO ACTION. Only review rows use CASCADE/SET NULL.
-SPOOL screenshots/phase4_delete_rules_output.txt
+SPOOL screenshots/phase5_phaseiv_delete_rules_output.txt
 SELECT USER AS connected_user, SYS_CONTEXT('USERENV','CON_NAME') AS pdb_name,
  TO_CHAR(SYSTIMESTAMP,'YYYY-MM-DD HH24:MI:SS TZH:TZM') AS captured_at FROM dual;
 DECLARE

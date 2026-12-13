@@ -1,0 +1,45 @@
+
+SESSION_USER
+--------------------------------------------------------------------------------------------------------------------------------
+PDB
+------------------------------------------------------------------------------------------------------------------------------------------------------
+CHECKED_AT
+--------------------------
+CEDRICK_ADMIN
+MON_20251SEN259_CEDRICK_AB_DB
+2026-12-13 15:23:07 +02:00
+
+
+
+ITEM		 ROWS_COUNT
+---------------- ----------
+VILLAGES	      14816
+PERSONNEL_SOURCE	  0
+OFFICERS		  0
+PERSONNEL_EVENTS	  0
+POSTS			  0
+SHIFTS			  0
+ASSIGNMENTS		  0
+ATTENDANCE		  0
+PUBLIC_CONTACTS 	  0
+ROSTER_DOCUMENTS	  0
+FEED_EVENTS		  0
+
+ITEM		 ROWS_COUNT
+---------------- ----------
+PLAN_TARGETS		  0
+WORKFLOW_AUDIT		  0
+CITIZEN_PREFS		  2
+SEARCH_AUDIT		 18
+
+15 rows selected.
+
+
+no rows selected
+
+
+COMPILE_ERRORS
+--------------
+	     0
+
+

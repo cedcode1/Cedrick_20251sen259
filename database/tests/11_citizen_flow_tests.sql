@@ -11,7 +11,7 @@ SET ECHO ON
 SET LINESIZE 180
 SET PAGESIZE 120
 WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
-SPOOL screenshots/phase4_citizen_flow_output.txt
+SPOOL screenshots/phase5_phaseiv_citizen_flow_output.txt
 SELECT USER AS connected_user, SYS_CONTEXT('USERENV','CON_NAME') AS pdb_name,
  TO_CHAR(SYSTIMESTAMP,'YYYY-MM-DD HH24:MI:SS TZH:TZM') AS captured_at FROM dual;
 

@@ -1,0 +1,22 @@
+
+> abanyerondo-citizen-web@0.1.0 test
+> node --test test/search.test.js test/feed-envelope.test.js
+
+✔ signed envelope preserves original exact document (3.7627ms)
+✔ tampered payload, swapped kind, source mismatch and unknown source fail closed (2.196ms)
+✔ reject unsafe source, short signing key, noncanonical envelope and oversized payload (6.3442ms)
+✔ saved-home search resolves its village from the same anonymous client and never saves (383.862ms)
+✔ alternate search preserves home and sends personalized results with no-store (7.6974ms)
+✔ an empty cursor gets zero results and a fallback even if the reported count was positive (6.4721ms)
+✔ Oracle failure reports unavailable without asserting a valid zero-result lookup (3.9213ms)
+✔ restricts startup identity and accepts only scalar parameters and supported location levels (12.4468ms)
+✔ a late location response cannot overwrite a newer choice (4.6513ms)
+✔ invalid new search removes the previous contact result and fallback (3.0507ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2199.655

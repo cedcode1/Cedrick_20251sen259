@@ -1,0 +1,34 @@
+
+Warning: Package Body altered with compilation errors.
+
+Errors for PACKAGE BODY PKG_P5_ROSTER:
+
+LINE/COL ERROR
+-------- -----------------------------------------------------------------
+142/3	 PL/SQL: SQL Statement ignored
+143/44	 PL/SQL: ORA-00984: column not allowed here
+
+OBJECT_NAME
+--------------------------------------------------------------------------------
+OBJECT_TYPE		STATUS
+----------------------- -------
+PKG_P5_ROSTER
+PACKAGE 		VALID
+
+PKG_P5_ROSTER
+PACKAGE BODY		INVALID
+
+
+
+      LINE   POSITION
+---------- ----------
+TEXT
+--------------------------------------------------------------------------------
+       143	   44
+PL/SQL: ORA-00984: column not allowed here
+
+       142	    3
+PL/SQL: SQL Statement ignored
+
+
+

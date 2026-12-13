@@ -1,0 +1,41 @@
+
+DB_USER                                                                                                                                                                                       
+--------------------------------------------------------------------------------------------------------------------------------                                                              
+PDB                                                                                                                                                                                           
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+OBSERVED_AT                                                                                                                                                                                   
+--------------------------                                                                                                                                                                    
+CEDRICK_ADMIN                                                                                                                                                                                 
+MON_20251SEN259_CEDRICK_AB_DB                                                                                                                                                                 
+2026-12-13 14:54:58 +02:00                                                                                                                                                                    
+                                                                                                                                                                                              
+
+
+OBJECT_NAME                                                                                                                      OBJECT_TYPE             STATUS                               
+-------------------------------------------------------------------------------------------------------------------------------- ----------------------- -------                              
+FN_P5_OFFICER_ELIGIBLE                                                                                                           FUNCTION                VALID                                
+FN_P5_POST_COVERS                                                                                                                FUNCTION                VALID                                
+FN_P5_SHIFT_MINUTES_LEFT                                                                                                         FUNCTION                VALID                                
+FN_P5_VILLAGE_CONTACT_COUNT                                                                                                      FUNCTION                VALID                                
+PKG_ABANYERONDO                                                                                                                  PACKAGE                 VALID                                
+PKG_ABANYERONDO                                                                                                                  PACKAGE BODY            VALID                                
+PKG_ABANY_PUBLIC                                                                                                                 PACKAGE                 VALID                                
+PKG_ABANY_PUBLIC                                                                                                                 PACKAGE BODY            VALID                                
+PKG_P5_PERSONNEL_INTAKE                                                                                                          PACKAGE                 VALID                                
+PKG_P5_PERSONNEL_INTAKE                                                                                                          PACKAGE BODY            VALID                                
+PR_P5_CONFIRM_ATTENDANCE                                                                                                         PROCEDURE               VALID                                
+PR_P5_ENROLL_ONE                                                                                                                 PROCEDURE               VALID                                
+PR_P5_PREPARE_PLAN                                                                                                               PROCEDURE               VALID                                
+PR_P5_RELEASE_DUTY                                                                                                               PROCEDURE               VALID                                
+TRG_P5_EVENT_SOURCE_GUARD                                                                                                        TRIGGER                 VALID                                
+VW_VERIFIED_DUTY_CONTACTS                                                                                                        VIEW                    VALID                                
+
+16 rows selected.
+
+
+no rows selected
+
+PASS: all 11 Phase V Oracle objects compiled VALID.                                                                                                                                           
+
+PL/SQL procedure successfully completed.
+

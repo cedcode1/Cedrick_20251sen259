@@ -1,0 +1,4 @@
+Connected site: http://127.0.0.1:3000
+GET /: HTTP 200, 5 province options
+GET /location-options: 3 Kigali district options, Nyarugenge present
+All requests used the branch server configured with local ABANY_WEB credentials.

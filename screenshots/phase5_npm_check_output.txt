@@ -1,0 +1,4 @@
+
+> abanyerondo-citizen-web@0.1.0 check
+> node --check server.js && node --check public/search.js && node --check tools/import-roster.js && node --check tools/authority.js && node --check tools/authority-server.js && node --check tools/feed-envelope.js && node --check tools/sign-feed.js && node --check tools/authority-assets/authority.js && node --check test/authority-roles.integration.js && node --check test/workflow-concurrency.integration.js
+

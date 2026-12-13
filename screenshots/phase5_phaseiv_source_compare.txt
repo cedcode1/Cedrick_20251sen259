@@ -1,0 +1,8 @@
+Live source comparison against Phase IV baseline commit e2fb381
+PASS: PKG_ABANYERONDO SPEC matches repository source.
+PASS: PKG_ABANYERONDO BODY matches repository source.
+PASS: PKG_ABANY_PUBLIC SPEC matches repository source.
+PASS: PKG_ABANY_PUBLIC BODY matches repository source.
+PASS: VW_VERIFIED_DUTY_CONTACTS matches repository source.
+PASS: VW_SUPERVISOR_DUTY_PLAN matches repository source.
+PASS: VW_ACTIVE_COVERAGE_SUMMARY matches repository source.

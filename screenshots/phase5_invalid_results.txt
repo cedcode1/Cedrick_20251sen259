@@ -1,0 +1,27 @@
+
+DB_USER                                                                                                                                                                                       
+--------------------------------------------------------------------------------------------------------------------------------                                                              
+PDB                                                                                                                                                                                           
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+CEDRICK_ADMIN                                                                                                                                                                                 
+MON_20251SEN259_CEDRICK_AB_DB                                                                                                                                                                 
+                                                                                                                                                                                              
+
+PASS: Invalid source village rejected with Oracle error -20809                                                                                                                                
+PASS: Empty batch rejected with Oracle error -20804                                                                                                                                           
+PASS: Missing officer ID rejected with Oracle error -20820                                                                                                                                    
+PASS: Missing post ID rejected with Oracle error -20823                                                                                                                                       
+PASS: Unknown citizen-search location rejected with Oracle error -20827                                                                                                                       
+PASS: Unknown shift rejected with Oracle error -20830                                                                                                                                         
+PASS: Unknown duty shift for plan rejected with Oracle error -20841                                                                                                                           
+PASS: Unauthorized attendance supervisor rejected with Oracle error -20501                                                                                                                    
+PASS: Unauthorized emergency release rejected with Oracle error -20501                                                                                                                        
+PASS: Future-dated enrollment rejected with Oracle error -20812                                                                                                                               
+PASS: Cross-source personnel event trigger rejected with Oracle error -20880                                                                                                                  
+PASS: all invalid/edge-case fixtures rolled back.                                                                                                                                             
+
+PL/SQL procedure successfully completed.
+
+
+Rollback complete.
+

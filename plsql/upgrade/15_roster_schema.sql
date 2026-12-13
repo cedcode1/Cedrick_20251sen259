@@ -3,13 +3,13 @@
 -- Additive migration. Oracle DDL commits; take a schema backup and run with no pending DML.
 SET SERVEROUTPUT ON
 WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
-DECLARE n NUMBER; BEGIN
+DECLARE n NUMBER; v_constraint VARCHAR2(128); BEGIN
  IF USER<>'CEDRICK_ADMIN' OR SYS_CONTEXT('USERENV','CON_NAME')<>'MON_20251SEN259_CEDRICK_AB_DB' THEN
    RAISE_APPLICATION_ERROR(-20895,'Wrong project schema or PDB.');
  END IF;
  SELECT COUNT(*) INTO n FROM user_tab_columns WHERE table_name='OFFICER_REFERENCE' AND column_name='ROSTER_PRESENT_FLAG';
  IF n=0 THEN
-   EXECUTE IMMEDIATE 'ALTER TABLE officer_reference ADD (roster_present_flag CHAR(1) DEFAULT ''Y'' NOT NULL CONSTRAINT ck_or_roster_present CHECK (roster_present_flag IN (''Y'',''N'')))';
+   EXECUTE IMMEDIATE 'ALTER TABLE officer_reference ADD (roster_present_flag CHAR(1) DEFAULT ''Y'' CONSTRAINT nn_or_roster_present NOT NULL CONSTRAINT ck_or_roster_present CHECK (roster_present_flag IN (''Y'',''N'')))';
  END IF;
  SELECT COUNT(*) INTO n FROM user_tab_columns WHERE table_name='OFFICER_REFERENCE' AND column_name='PENDING_EFFECTIVE_AT';
  IF n=0 THEN EXECUTE IMMEDIATE 'ALTER TABLE officer_reference ADD (pending_effective_at TIMESTAMP WITH TIME ZONE)'; END IF;
@@ -44,6 +44,16 @@ DECLARE n NUMBER; BEGIN
   SELECT COUNT(*) INTO n FROM user_constraints WHERE constraint_name='CK_ROSTER_COUNTS_V2';
   IF n=0 THEN EXECUTE IMMEDIATE 'ALTER TABLE personnel_roster_document ADD CONSTRAINT ck_roster_counts_v2 CHECK(officer_count BETWEEN 0 AND 500 AND absent_count>=0)'; END IF;
   EXECUTE IMMEDIATE 'ALTER TABLE personnel_roster_document DROP CONSTRAINT ck_roster_counts';
+ END IF;
+ SELECT COUNT(*) INTO n FROM user_constraints WHERE table_name='OFFICER_REFERENCE'
+  AND constraint_type='C' AND generated='GENERATED NAME'
+  AND search_condition_vc LIKE '%ROSTER_PRESENT_FLAG%IS NOT NULL%';
+ IF n>1 THEN RAISE_APPLICATION_ERROR(-20895,'Ambiguous system-named roster constraint.'); END IF;
+ IF n=1 THEN
+  SELECT constraint_name INTO v_constraint FROM user_constraints WHERE table_name='OFFICER_REFERENCE'
+   AND constraint_type='C' AND generated='GENERATED NAME'
+   AND search_condition_vc LIKE '%ROSTER_PRESENT_FLAG%IS NOT NULL%';
+  EXECUTE IMMEDIATE 'ALTER TABLE officer_reference RENAME CONSTRAINT '||v_constraint||' TO nn_or_roster_present';
  END IF;
 END;
 /

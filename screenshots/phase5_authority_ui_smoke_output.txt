@@ -1,0 +1,4 @@
+PASS: admin web login and live Oracle dashboard
+PASS: supervisor web login and live Oracle dashboard
+Authority UI login smoke passed for both roles.
+

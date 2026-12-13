@@ -67,7 +67,7 @@ Use SYNTHETIC officers, shifts and duty contacts, never real officers or persona
 **Project governance:** if a future phase only models the authority side, it is
 INCOMPLETE regardless of how strong its SQL, diagrams or screenshots appear.
 
-**Citizen website source path:** `innovation/citizen-web/` (Node.js + Express + Handlebars), which calls only the `PKG_ABANY_PUBLIC` citizen facade as restricted `ABANY_WEB`. Never grant the citizen account EXECUTE on internal `PKG_ABANYERONDO` supervisor/event routines. It passed live local HTTP/Oracle integration on 8 December 2026. Manual browser GUI screenshots remain pending; source presence and CI syntax tests alone are not feature PASS.
+**Citizen website source path:** `innovation/citizen-web/` (Node.js + Express + Handlebars), which calls only the `PKG_ABANY_PUBLIC` citizen facade as restricted `ABANY_WEB`. Never grant the citizen account EXECUTE on internal `PKG_ABANYERONDO` supervisor/event routines. Phase IV live HTTP/Oracle integration passed on 8 December 2026; the Phase V rerun and roster-mode flow both passed on 13 December 2026. Phase V authority GUI screenshots are still owner-captured; see the [runtime evidence index](../../tests/phase5/README.md).
 
 **Automatic duty plan acceptance:** `PKG_ABANYERONDO.GENERATE_DUTY_PLAN` must propose one eligible/nonoverlapping officer per covered active post in a DRAFT shift and report uncovered posts. This is a prototype scheduling baseline; duty rest/fairness policies are future decisions. A PROPOSED assignment must never appear in citizen search without supervisor approval and PRESENT attendance.
 
@@ -80,4 +80,4 @@ The project now includes `PKG_P5_PERSONNEL_INTAKE`, a separate **synthetic-only*
 Phase V design, execution and screenshot instructions: [plsql/README.md](../../plsql/README.md).
 
 ## Unified academic completion contract
-The approved November 16 process remains authoritative: external personnel authority; hybrid assignments; supervisor-confirmed availability; verified-only citizen search and safe fallback. See [Phase V completion contract](../../plsql/PHASE5_COMPLETION_CONTRACT.md) for the traceability and single acceptance gate. The local signed synthetic feed and authority dashboard are a simulation, not real external authority access. No runtime PASS is claimed until Codex local verification.
+The approved November 16 process remains authoritative: external personnel authority; hybrid assignments; supervisor-confirmed availability; verified-only citizen search and safe fallback. See [Phase V completion contract](../../plsql/PHASE5_COMPLETION_CONTRACT.md) for the traceability and single acceptance gate. The local signed synthetic feed and authority dashboard are a simulation, not real external authority access. Live Oracle/runtime verification is recorded in the [Phase V evidence index](../../tests/phase5/README.md); owner GUI screenshots remain pending.

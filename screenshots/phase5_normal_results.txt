@@ -1,0 +1,43 @@
+
+DB_USER                                                                                                                                                                                       
+--------------------------------------------------------------------------------------------------------------------------------                                                              
+PDB                                                                                                                                                                                           
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+CAPTURED_AT                                                                                                                                                                                   
+--------------------------                                                                                                                                                                    
+CEDRICK_ADMIN                                                                                                                                                                                 
+MON_20251SEN259_CEDRICK_AB_DB                                                                                                                                                                 
+2026-12-13 14:43:52 +02:00                                                                                                                                                                    
+                                                                                                                                                                                              
+
+PASS: IN OUT alias is normalized                                                                                                                                                              
+PASS: OUT officer ID returned                                                                                                                                                                 
+PASS: New source-synced officer eligible                                                                                                                                                      
+PASS: Imported officers alone create NO public duty contacts                                                                                                                                  
+PASS: BULK COLLECT/FORALL batch imported exactly 2 officers                                                                                                                                   
+PASS: Repeated batch is idempotent; existing officers unchanged                                                                                                                               
+PASS: Second imported officer eligible                                                                                                                                                        
+PASS: STALE external source must not establish eligibility                                                                                                                                    
+PASS: Fresh verified source restores eligibility                                                                                                                                              
+PASS: Post coverage returns 1 for covered village                                                                                                                                             
+PASS: Post coverage returns 0 for uncovered village                                                                                                                                           
+PASS: Shift minutes remaining calculated                                                                                                                                                      
+PASS: Automatic plan proposed at least one eligible assignment                                                                                                                                
+PASS: PROPOSED (not arrived) is hidden from citizen lookup                                                                                                                                    
+PASS: APPROVED without attendance remains hidden                                                                                                                                              
+PASS: Attendance confirmed and output state ACTIVE                                                                                                                                            
+PASS: Attendance alone cannot publish unapproved contact                                                                                                                                      
+PASS: Verified active duty + approved contact becomes visible                                                                                                                                 
+PASS: Emergency release returns RELEASED state                                                                                                                                                
+PASS: Future shift has zero active minutes remaining                                                                                                                                          
+PASS: Expired shift has zero active minutes remaining                                                                                                                                         
+PASS: Released assignment instantly hidden from citizen search                                                                                                                                
+PASS: All three enrollment events retained within transaction                                                                                                                                 
+PASS: All synthetic officer fixtures rolled back                                                                                                                                              
+ALL PHASE V NORMAL/CITIZEN TESTS PASSED (observed in this Oracle session).                                                                                                                    
+
+PL/SQL procedure successfully completed.
+
+
+Rollback complete.
+

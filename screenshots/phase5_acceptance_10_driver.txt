@@ -1,0 +1,30 @@
+
+USER
+--------------------------------------------------------------------------------
+SYS_CONTEXT('USERENV','CON_NAME')
+--------------------------------------------------------------------------------
+SYSTIMESTAMP
+---------------------------------------------------------------------------
+CEDRICK_ADMIN
+MON_20251SEN259_CEDRICK_AB_DB
+13-DEC-26 02.46.20.723000 PM +02:00
+
+
+PASS: Isolated demo has no existing officers
+PASS: No previous workflow targets
+PASS: No previous verified contacts
+PASS: Preview returns reconciliation counts but persists nothing
+PASS: Three synthetic officers imported
+PASS: Facade count, cursor and fallback agree
+DECLARE
+*
+ERROR at line 1:
+ORA-01862: the numeric value does not match the length of the format item
+ORA-06512: at line 136
+ORA-06512: at "CEDRICK_ADMIN.PKG_P5_WORKFLOW", line 156
+ORA-06512: at "CEDRICK_ADMIN.PKG_P5_WORKFLOW", line 32
+ORA-06512: at "CEDRICK_ADMIN.PKG_P5_WORKFLOW", line 152
+ORA-06512: at line 66
+
+
+
