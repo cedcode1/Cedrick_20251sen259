@@ -41,4 +41,5 @@ END;
 @plsql/upgrade/17_workflow_api.sql
 @tests/phase5/04_verify_compilation.sql
 @tests/phase5/08_verify_roster_objects.sql
+@tests/phase5/11_verify_workflow_schema.sql
 PROMPT Phase V scripts attempted: inspect USER_ERRORS and only proceed when VALID.

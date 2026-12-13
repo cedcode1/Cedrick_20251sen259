@@ -35,3 +35,9 @@ Do not edit the prior Phase IV screenshot files. No fake screenshot placeholders
 - `08_verify_roster_objects.sql`: additional package, view/facade, restricted grants.
 - `09_roster_lifecycle.sql`: full-document import, exact replay, conflicting ID, duplicate/future input, missing-record confirmation, hold instead of dismissal, cancellation, proposed replacement, arrival, suspension and rollback. Requires isolated academic PDB without existing operational officers.
 - Opt-in `ABANY_TEST_ROSTER=1 node test/oracle.integration.js` (from citizen-web) tests the imported roster lifecycle across Oracle and actual HTTP, with separate Phase V evidence. Re-run normal Phase IV HTTP mode as well; preserve original evidence via backup. No Phase V runtime results are claimed.
+
+## Unified workflow acceptance (not yet executed)
+- `10_workflow_acceptance.sql`: self-rollback test of preview, admin/supervisor roles, explicit target, rest, override, verified lookup, pending/effective event, conflicting replay, replacement, uncovered target, confirmed empty roster and cleanup.
+- `11_verify_workflow_schema.sql`: extra objects, actual compiler status, restricted grants and unchanged village count.
+- `node test/authority-roles.integration.js`: actual separate authority/citizen Oracle logins and forbidden direct reads/impersonation.
+- Use the [completion contract](../../plsql/PHASE5_COMPLETION_CONTRACT.md) for owner UI evidence; do not overwrite Phase IV screenshots. Run all original Phase V grading tests too.

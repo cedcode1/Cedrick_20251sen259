@@ -115,3 +115,6 @@ The compile step already runs `04_verify_compilation.sql`. The tests use **self-
 
 ## Operational hardening review branch
 The additional `PKG_P5_ROSTER` is a project extension, separate from the lecturer's original four procedures/four functions and bulk intake package. See [operational challenge, migration and assumptions](OPERATIONAL_HARDENING.md). Run `08_verify_roster_objects.sql` and `09_roster_lifecycle.sql` as well. All new runtime evidence remains pending; the original eleven objects must still pass the rubric.
+
+## Unified academic lifecycle (current review branch)
+The authoritative acceptance contract is [Phase V completion contract](PHASE5_COMPLETION_CONTRACT.md). The original lecturer deliverables remain (four standalone procedures, four standalone functions, bulk intake package, four analytics). Additional roster/workflow packages implement project behavior rather than inflating rubric counts. Run `10_workflow_acceptance.sql`, `11_verify_workflow_schema.sql`, and the role/HTTP tests after compilation. The 20 Phase IV application tables remain; five durable extension tables and one session-private temporary result table are additive. All new Oracle evidence and owner screenshots remain pending.

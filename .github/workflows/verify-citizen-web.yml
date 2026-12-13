@@ -26,6 +26,7 @@ jobs:
           node --check innovation/citizen-web/tools/feed-envelope.js
           node --check innovation/citizen-web/tools/sign-feed.js
           node --check innovation/citizen-web/tools/authority-assets/authority.js
+          node --check innovation/citizen-web/test/authority-roles.integration.js
       - name: Test citizen search and location selection
         working-directory: innovation/citizen-web
         run: npm test

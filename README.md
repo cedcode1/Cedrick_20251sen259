@@ -120,3 +120,6 @@ The database is not complete unless citizens can locate *verified on-duty* appro
 
 ### Phase V operational review extension
 See [versioned synthetic roster replacement, duty recovery, authority CLI and citizen refresh](plsql/OPERATIONAL_HARDENING.md). This review branch changes the schema additively (one table and one flag), and requires local Oracle verification before merge. No real external personnel authentication or live verification is claimed.
+
+### Unified Phase V academic workflow (review branch)
+The original design is now mapped to a single synthetic authority lifecycle with a signed external feed simulator, document ledger and event inbox, explicit shift targets, recovery worker, role-separated local authority website, and the restricted citizen website. See [completion contract](plsql/PHASE5_COMPLETION_CONTRACT.md) and [Codex verification handoff](plsql/PHASE5_AGENT_HANDOFF.md). These changes are source-level only until the local Oracle and HTTP acceptance runs pass. Historical Phase IV evidence is preserved.

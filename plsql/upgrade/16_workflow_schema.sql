@@ -29,9 +29,11 @@ DECLARE n NUMBER; BEGIN
   CONSTRAINT ck_p5_feed_state CHECK(state IN (''PENDING'',''APPLIED'',''STALE'',''QUARANTINED'')),
   CONSTRAINT ck_p5_feed_json CHECK(payload IS JSON)
  ) TABLESPACE abany_data'; END IF;
+ SELECT COUNT(*) INTO n FROM user_sequences WHERE sequence_name='SEQ_P5_WORKFLOW_AUDIT';
+ IF n=0 THEN EXECUTE IMMEDIATE 'CREATE SEQUENCE seq_p5_workflow_audit START WITH 1'; END IF;
  SELECT COUNT(*) INTO n FROM user_tables WHERE table_name='P5_WORKFLOW_AUDIT';
  IF n=0 THEN EXECUTE IMMEDIATE 'CREATE TABLE p5_workflow_audit(
-  audit_id NUMBER GENERATED ALWAYS AS IDENTITY CONSTRAINT nn_p5_audit_id NOT NULL,
+  audit_id NUMBER DEFAULT seq_p5_workflow_audit.NEXTVAL CONSTRAINT nn_p5_audit_id NOT NULL,
   actor_login VARCHAR2(100 CHAR) CONSTRAINT nn_p5_audit_actor NOT NULL, action_kind VARCHAR2(35 CHAR) CONSTRAINT nn_p5_audit_kind NOT NULL,
   object_ref VARCHAR2(200 CHAR), detail VARCHAR2(400 CHAR) CONSTRAINT nn_p5_audit_detail NOT NULL,
   recorded_at TIMESTAMP WITH TIME ZONE DEFAULT SYSTIMESTAMP CONSTRAINT nn_p5_audit_time NOT NULL,

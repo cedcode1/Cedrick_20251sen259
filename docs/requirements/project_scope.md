@@ -78,3 +78,6 @@ The project now includes `PKG_P5_PERSONNEL_INTAKE`, a separate **synthetic-only*
 **This does NOT mean a real authenticated external feed has been implemented**. Integration of a trusted identity/signed channel, enrollment validation and subsequent official status events must be reviewed separately before any actual personnel are imported. The existing `PKG_ABANYERONDO` controls assignment, attendance and authoritative changes; `PKG_ABANY_PUBLIC` exposes only citizen search/home APIs. A newly imported officer can never become visible without independent duty verification and approved contact.
 
 Phase V design, execution and screenshot instructions: [plsql/README.md](../../plsql/README.md).
+
+## Unified academic completion contract
+The approved November 16 process remains authoritative: external personnel authority; hybrid assignments; supervisor-confirmed availability; verified-only citizen search and safe fallback. See [Phase V completion contract](../../plsql/PHASE5_COMPLETION_CONTRACT.md) for the traceability and single acceptance gate. The local signed synthetic feed and authority dashboard are a simulation, not real external authority access. No runtime PASS is claimed until Codex local verification.

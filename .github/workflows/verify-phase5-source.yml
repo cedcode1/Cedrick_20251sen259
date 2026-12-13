@@ -25,7 +25,7 @@ jobs:
           assert len(procs)==4,(procs,len(procs))
           assert len(packs)==2,(packs,len(packs))
           assert len(analytics)==4,(analytics,len(analytics))
-          assert len(tests)==9,(tests,len(tests))
+          assert len(tests)==11,(tests,len(tests))
           for p in [*funcs,*procs,*packs,*analytics,*tests,root/'00_run_order.sql']:
               text=p.read_text(encoding='utf-8')
               for required in ('IRAKOZE PEACE CEDRICK','20251SEN259','Monday Group I','ABANYERONDO'):
@@ -54,5 +54,13 @@ jobs:
           for required in ('REPLACE_DOCUMENT','PROPOSE_REPLACEMENT','ROLLBACK TO ROSTER_BEGIN','ROSTER_PRESENT_FLAG','DBMS_LOB.COMPARE'):
               assert required in roster,required
           assert 'GRANT EXECUTE ON pkg_p5_roster TO abany_web;' not in public
+          workflow=(root/'upgrade/17_workflow_api.sql').read_text(encoding='utf-8').upper()
+          assert workflow.count('CREATE OR REPLACE PACKAGE BODY PKG_P5_WORKFLOW')==1
+          assert workflow.count('END PKG_P5_WORKFLOW;')==2
+          for required in ('P5_PLAN_TARGET','P5_FEED_EVENT','APPLY_DUE','RECONCILE','ROLLBACK TO WORKFLOW','ABANY_AUTH_ADMIN','ABANY_AUTH_SUP'):
+              assert required in workflow,required
+          assert 'GRANT EXECUTE ON PKG_P5_WORKFLOW TO ABANY_WEB' not in public.upper()
+          assert not any(line.strip().startswith('COMMIT') for line in workflow.splitlines())
+          assert 'P5_SEARCH_RESULT' in Path('database/ddl/09_operational_api.sql').read_text().upper()
           print('Phase V static structure PASS. Real Oracle compilation and tests are still required.')
           PY

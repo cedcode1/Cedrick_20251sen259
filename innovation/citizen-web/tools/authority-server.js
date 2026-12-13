@@ -21,9 +21,10 @@ if(!Number.isInteger(port)||port<1024||port>65535||!keyOK(env.ABANY_AUTH_SESSION
    Object.values(roles).some(x=>!keyOK(x.password)||!x.dbPassword)||
    roles.admin.password===roles.supervisor.password||roles.admin.dbPassword===roles.supervisor.dbPassword)
   throw Error("Configure distinct private authority passwords (UI 32+ characters), DB passwords, session secret and connection.");
+if(Object.values(roles).some(x=>x.password.startsWith('REPLACE')||x.dbPassword.startsWith('REPLACE'))||env.ABANY_AUTH_SESSION_SECRET.startsWith('REPLACE'))throw Error('Replace all example authority secrets.');
 const keys=JSON.parse(env.ABANY_FEED_KEYS||"{}");
 if(!keys||Array.isArray(keys)||typeof keys!=="object"||!Object.keys(keys).length||
-   Object.entries(keys).some(([source,key])=>!sourceOK(source)||!keyOK(key)))
+   Object.entries(keys).some(([source,key])=>!sourceOK(source)||!keyOK(key)||key.startsWith('REPLACE')))
   throw Error("Configure synthetic source HMAC keys in ABANY_FEED_KEYS.");
 const outNum=()=>({dir:db.BIND_OUT,type:db.NUMBER});
 const outStr=(maxSize=200)=>({dir:db.BIND_OUT,type:db.STRING,maxSize});
