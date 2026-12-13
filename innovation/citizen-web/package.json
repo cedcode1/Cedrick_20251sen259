@@ -5,8 +5,9 @@
   "description": "Citizen-first ABANYERONDO Oracle-backed location/contact lookup demo",
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js && node --check public/search.js && node --check tools/import-roster.js && node --check tools/authority.js",
-    "test": "node test/search.test.js"
+    "check": "node --check server.js && node --check public/search.js && node --check tools/import-roster.js && node --check tools/authority.js && node --check tools/authority-server.js && node --check tools/feed-envelope.js && node --check tools/sign-feed.js && node --check tools/authority-assets/authority.js",
+    "test": "node --test test/search.test.js test/feed-envelope.test.js",
+    "authority": "node tools/authority-server.js"
   },
   "engines": {
     "node": ">=18"

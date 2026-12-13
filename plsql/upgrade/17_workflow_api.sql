@@ -21,7 +21,12 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_workflow AS
  PROCEDURE lock_ops IS v_id NUMBER; BEGIN
   SELECT mutex_id INTO v_id FROM p5_oper_lock WHERE mutex_id=1 FOR UPDATE;
  END;
- FUNCTION actor(p_login VARCHAR2,p_admin CHAR DEFAULT 'N') RETURN NUMBER IS v_id NUMBER; BEGIN
+ FUNCTION actor(p_login VARCHAR2,p_admin CHAR DEFAULT 'N') RETURN NUMBER IS v_id NUMBER; v_session VARCHAR2(128); BEGIN
+  v_session:=SYS_CONTEXT('USERENV','SESSION_USER');
+  IF v_session<>'CEDRICK_ADMIN' AND NOT (v_session='ABANY_AUTH_ADMIN' AND p_login='P5_WORKFLOW_ADMIN')
+   AND NOT (v_session='ABANY_AUTH_SUP' AND p_login='P5_WORKFLOW_SUPERVISOR') THEN
+   RAISE_APPLICATION_ERROR(-20860,'Authority identity does not match database session.');
+  END IF;
   SELECT user_id INTO v_id FROM authority_user
    WHERE login_name=p_login AND SUBSTR(login_name,1,12)='P5_WORKFLOW_' AND active_flag='Y'
     AND (user_role='ADMIN' OR (p_admin='N' AND user_role='SUPERVISOR'));
@@ -71,15 +76,29 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_workflow AS
  BEGIN
   SAVEPOINT workflow_config;
   lock_ops;
-  v_actor:=actor(p_actor,CASE WHEN p_action IN ('SOURCE','POST','COVERAGE','CONTACT') THEN 'Y' ELSE 'N' END);
+  v_actor:=actor(p_actor,CASE WHEN p_action IN ('SOURCE','SOURCE_DISABLE','SOURCE_ENABLE','POST','POST_DISABLE','POST_ENABLE','COVERAGE','COVERAGE_REMOVE','CONTACT') THEN 'Y' ELSE 'N' END);
   p_result:=NULL;
   CASE p_action
    WHEN 'SOURCE' THEN
     IF p_a IS NULL OR NOT REGEXP_LIKE(p_a,'^P5_ROSTER_[A-Z0-9_]{1,40}$') THEN RAISE_APPLICATION_ERROR(-20861,'Synthetic roster source code required.'); END IF;
     INSERT INTO personnel_source(source_code,source_label) VALUES(p_a,'SYNTHETIC workflow source');
+   WHEN 'SOURCE_DISABLE' THEN
+    require_source(p_a);
+    UPDATE personnel_source SET enabled_flag='N',last_success_at=NULL WHERE source_code=p_a;
+    UPDATE duty_assignment SET assignment_status='CANCELLED',released_at=SYSTIMESTAMP,change_reason='Synthetic source disabled'
+     WHERE officer_id IN (SELECT officer_id FROM officer_reference WHERE source_code=p_a) AND assignment_status IN ('PROPOSED','APPROVED','ACTIVE');
+   WHEN 'SOURCE_ENABLE' THEN
+    UPDATE personnel_source SET enabled_flag='Y',last_success_at=NULL WHERE source_code=p_a AND SUBSTR(source_code,1,10)='P5_ROSTER_' AND UPPER(source_label) LIKE 'SYNTHETIC%' AND enabled_flag='N';
+    IF SQL%ROWCOUNT<>1 THEN RAISE_APPLICATION_ERROR(-20863,'Disabled synthetic source required.'); END IF;
    WHEN 'POST' THEN
     IF p_a IS NULL OR LENGTH(p_a)>130 OR LENGTH(TRIM(p_a))<3 THEN RAISE_APPLICATION_ERROR(-20861,'Post label required.'); END IF;
     INSERT INTO patrol_post(post_label,home_village_id) VALUES('SYNTHETIC WORKFLOW '||TRIM(p_a),p_b) RETURNING post_id INTO p_result;
+   WHEN 'POST_DISABLE' THEN
+    v_id:=num(p_a); require_post(v_id);
+    UPDATE patrol_post SET enabled_flag='N' WHERE post_id=v_id;
+    UPDATE duty_assignment SET assignment_status='CANCELLED',released_at=SYSTIMESTAMP,change_reason='Synthetic post disabled' WHERE post_id=v_id AND assignment_status IN ('PROPOSED','APPROVED','ACTIVE');
+   WHEN 'POST_ENABLE' THEN
+    v_id:=num(p_a); require_post(v_id); UPDATE patrol_post SET enabled_flag='Y' WHERE post_id=v_id;
    WHEN 'COVERAGE' THEN
     v_id:=num(p_a); require_post(v_id);
     INSERT INTO post_coverage(post_id,village_id)
@@ -87,13 +106,34 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_workflow AS
      JOIN cell pc ON pc.cell_id=pv.cell_id JOIN village v ON v.village_id=p_b JOIN cell vc ON vc.cell_id=v.cell_id
      WHERE p.post_id=v_id AND pc.sector_id=vc.sector_id;
     IF SQL%ROWCOUNT<>1 THEN RAISE_APPLICATION_ERROR(-20862,'Coverage must be in the configured sector.'); END IF;
+   WHEN 'COVERAGE_REMOVE' THEN
+    v_id:=num(p_a); require_post(v_id);
+    DELETE FROM post_coverage WHERE post_id=v_id AND village_id=p_b;
+    IF SQL%ROWCOUNT<>1 THEN RAISE_APPLICATION_ERROR(-20862,'Coverage not found.'); END IF;
+    SELECT COUNT(*) INTO v_n FROM post_coverage WHERE post_id=v_id;
+    IF v_n=0 THEN UPDATE duty_assignment SET assignment_status='CANCELLED',released_at=SYSTIMESTAMP,change_reason='All post coverage removed' WHERE post_id=v_id AND assignment_status IN ('PROPOSED','APPROVED','ACTIVE'); END IF;
+   WHEN 'SHIFT_CANCEL' THEN
+    v_id:=num(p_a);
+    UPDATE duty_shift SET shift_status='CANCELLED' WHERE shift_id=v_id AND shift_end>SYSTIMESTAMP AND shift_status<>'CANCELLED'
+     AND EXISTS (SELECT 1 FROM p5_workflow_audit l WHERE l.action_kind='CREATE_SHIFT' AND l.object_ref=TO_CHAR(v_id));
+    IF SQL%ROWCOUNT<>1 THEN RAISE_APPLICATION_ERROR(-20861,'Open workflow shift required.'); END IF;
+    UPDATE duty_assignment SET assignment_status='CANCELLED',released_at=SYSTIMESTAMP,change_reason='Workflow shift cancelled' WHERE shift_id=v_id AND assignment_status IN ('PROPOSED','APPROVED','ACTIVE');
    WHEN 'TARGET' THEN
     v_id:=num(p_b); require_post(v_id);
-    SELECT shift_status INTO v_state FROM duty_shift WHERE shift_id=num(p_a) AND shift_end>SYSTIMESTAMP FOR UPDATE;
+    SELECT shift_status INTO v_state FROM duty_shift WHERE shift_id=num(p_a) AND shift_end>SYSTIMESTAMP
+     AND EXISTS(SELECT 1 FROM p5_workflow_audit l WHERE l.action_kind='CREATE_SHIFT' AND l.object_ref=p_a) FOR UPDATE;
     IF v_state<>'DRAFT' THEN RAISE_APPLICATION_ERROR(-20861,'Set targets before approving the shift.'); END IF;
     SELECT COUNT(*) INTO v_n FROM post_coverage WHERE post_id=v_id;
     IF v_n=0 THEN RAISE_APPLICATION_ERROR(-20862,'Configure village coverage first.'); END IF;
     INSERT INTO p5_plan_target(shift_id,post_id,created_by) VALUES(num(p_a),v_id,v_actor);
+   WHEN 'TARGET_REMOVE' THEN
+    v_id:=num(p_b); require_post(v_id);
+    SELECT shift_status INTO v_state FROM duty_shift WHERE shift_id=num(p_a) AND shift_end>SYSTIMESTAMP FOR UPDATE;
+    IF v_state<>'DRAFT' THEN RAISE_APPLICATION_ERROR(-20861,'Only draft targets can be removed.'); END IF;
+    SELECT COUNT(*) INTO v_n FROM duty_assignment WHERE shift_id=num(p_a) AND post_id=v_id AND assignment_status IN ('PROPOSED','APPROVED','ACTIVE');
+    IF v_n>0 THEN RAISE_APPLICATION_ERROR(-20861,'Cancel or override the proposal before removing its target.'); END IF;
+    DELETE FROM p5_plan_target WHERE shift_id=num(p_a) AND post_id=v_id;
+    IF SQL%ROWCOUNT<>1 THEN RAISE_APPLICATION_ERROR(-20861,'Target not found.'); END IF;
    WHEN 'CONTACT' THEN
     v_id:=num(p_a); require_post(v_id);
     IF p_b IS NULL OR LENGTH(p_b)>130 THEN RAISE_APPLICATION_ERROR(-20861,'Synthetic contact label required.'); END IF;
@@ -103,6 +143,10 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_workflow AS
     v_id:=num(p_a);
     SELECT post_id INTO v_n FROM public_duty_contact WHERE contact_id=v_id AND contact_value='NOT-A-REAL-NUMBER'; require_post(v_n);
     UPDATE public_duty_contact SET approved_flag='Y',approved_by=v_actor,approved_at=SYSTIMESTAMP WHERE contact_id=v_id;
+   WHEN 'CONTACT_EXPIRY' THEN
+    v_id:=num(p_a);
+    SELECT post_id INTO v_n FROM public_duty_contact WHERE contact_id=v_id AND contact_value='NOT-A-REAL-NUMBER'; require_post(v_n);
+    UPDATE public_duty_contact SET valid_until=stamp(p_b) WHERE contact_id=v_id;
    WHEN 'CONTACT_REVOKE' THEN
     v_id:=num(p_a);
     SELECT post_id INTO v_n FROM public_duty_contact WHERE contact_id=v_id AND contact_value='NOT-A-REAL-NUMBER'; require_post(v_n);
@@ -171,7 +215,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_workflow AS
   v_effective TIMESTAMP WITH TIME ZONE; v_occurred TIMESTAMP WITH TIME ZONE;
   v_officer NUMBER; v_prev TIMESTAMP WITH TIME ZONE; v_old_sync TIMESTAMP WITH TIME ZONE;
   v_status VARCHAR2(20); v_village VARCHAR2(100); v_alias VARCHAR2(100); v_present CHAR(1);
-  v_source_time TIMESTAMP WITH TIME ZONE; v_max NUMBER; v_event VARCHAR2(100); v_n NUMBER;
+  v_source_time TIMESTAMP WITH TIME ZONE; v_snapshot_time TIMESTAMP WITH TIME ZONE; v_max NUMBER; v_event VARCHAR2(100); v_n NUMBER;
  BEGIN
   SELECT payload,external_ref,event_kind,state,effective_at,occurred_at
    INTO v_payload,v_ref,v_kind,v_state,v_effective,v_occurred FROM p5_feed_event
@@ -182,6 +226,10 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_workflow AS
    UPDATE p5_feed_event SET state='QUARANTINED',detail='Source disabled before effective time' WHERE source_code=p_source AND message_id=p_id; RETURN;
   END IF;
   SELECT last_success_at,max_age_minutes INTO v_source_time,v_max FROM personnel_source WHERE source_code=p_source FOR UPDATE;
+  SELECT MAX(effective_at) INTO v_snapshot_time FROM personnel_roster_document WHERE source_code=p_source;
+  IF v_snapshot_time IS NOT NULL AND v_effective<=v_snapshot_time THEN
+   UPDATE p5_feed_event SET state='STALE',detail='Superseded by complete authoritative snapshot' WHERE source_code=p_source AND message_id=p_id; RETURN;
+  END IF;
   v_obj:=JSON_OBJECT_T.parse(v_payload);
   BEGIN
    SELECT officer_id,last_event_at,last_synced_at,eligibility_status,current_village_id,public_alias,roster_present_flag
@@ -196,6 +244,9 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_workflow AS
   IF v_officer IS NULL AND v_kind<>'ENROLLED' THEN
    UPDATE p5_feed_event SET state='QUARANTINED',detail='Unknown officer; require official enrollment or snapshot'
     WHERE source_code=p_source AND message_id=p_id; RETURN;
+  END IF;
+  IF v_kind='ENROLLED' AND v_officer IS NOT NULL AND v_present='Y' THEN
+   UPDATE p5_feed_event SET state='QUARANTINED',detail='Existing roster member requires an explicit status or transfer event' WHERE source_code=p_source AND message_id=p_id; RETURN;
   END IF;
   IF v_kind='ENROLLED' THEN
    v_alias:=str(v_obj,'public_alias'); v_village:=str(v_obj,'village_id'); v_status:='ACTIVE'; v_present:='Y';
@@ -268,7 +319,13 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_workflow AS
  PROCEDURE apply_due(p_actor IN VARCHAR2,p_count OUT NUMBER) IS v_actor NUMBER; BEGIN
   SAVEPOINT workflow_due; lock_ops; v_actor:=actor(p_actor,'Y'); p_count:=0;
   FOR e IN (SELECT source_code,message_id FROM p5_feed_event WHERE state='PENDING' AND effective_at<=SYSTIMESTAMP ORDER BY effective_at,received_at,message_id) LOOP
-   apply_one(e.source_code,e.message_id); p_count:=p_count+1;
+   SAVEPOINT workflow_due_item;
+   BEGIN
+    apply_one(e.source_code,e.message_id); p_count:=p_count+1;
+   EXCEPTION WHEN OTHERS THEN
+    ROLLBACK TO workflow_due_item;
+    log_action(p_actor,'EVENT_RETRY',e.source_code||':'||e.message_id,'Unexpected Oracle failure; remains pending, SQLCODE='||SQLCODE);
+   END;
   END LOOP;
  EXCEPTION WHEN OTHERS THEN ROLLBACK TO workflow_due; RAISE;
  END;
@@ -322,7 +379,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_workflow AS
  END;
  PROCEDURE list_data(p_actor IN VARCHAR2,p_kind IN VARCHAR2,p_rows OUT SYS_REFCURSOR) IS v_actor NUMBER;
  BEGIN
-  v_actor:=actor(p_actor);
+  v_actor:=actor(p_actor,CASE WHEN p_kind IN ('EVENTS','AUDIT','DOCUMENTS') THEN 'Y' ELSE 'N' END);
   CASE p_kind
    WHEN 'SOURCES' THEN OPEN p_rows FOR SELECT source_code,last_success_at,max_age_minutes,enabled_flag FROM personnel_source WHERE SUBSTR(source_code,1,10)='P5_ROSTER_' AND UPPER(source_label) LIKE 'SYNTHETIC%' ORDER BY source_code;
    WHEN 'POSTS' THEN OPEN p_rows FOR SELECT post_id,post_label,home_village_id,enabled_flag FROM patrol_post WHERE SUBSTR(post_label,1,19)='SYNTHETIC WORKFLOW ' ORDER BY post_id;
@@ -339,6 +396,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_workflow AS
    WHEN 'ASSIGNMENTS' THEN OPEN p_rows FOR SELECT a.assignment_id,a.shift_id,a.post_id,o.officer_id,o.public_alias,a.assignment_status,a.change_reason FROM duty_assignment a JOIN p5_plan_target t ON t.shift_id=a.shift_id AND t.post_id=a.post_id JOIN officer_reference o ON o.officer_id=a.officer_id WHERE SUBSTR(o.source_code,1,10)='P5_ROSTER_' ORDER BY a.assignment_id DESC FETCH FIRST 200 ROWS ONLY;
    WHEN 'CONTACTS' THEN OPEN p_rows FOR SELECT c.contact_id,c.post_id,c.display_label,c.approved_flag FROM public_duty_contact c JOIN patrol_post p ON p.post_id=c.post_id WHERE SUBSTR(p.post_label,1,19)='SYNTHETIC WORKFLOW ' AND c.contact_value='NOT-A-REAL-NUMBER' ORDER BY c.contact_id DESC;
    WHEN 'OFFICERS' THEN OPEN p_rows FOR SELECT o.officer_id,o.source_code,o.public_alias,o.eligibility_status,o.roster_present_flag,fn_p5_officer_eligible(o.officer_id) eligible FROM officer_reference o JOIN personnel_source s ON s.source_code=o.source_code WHERE SUBSTR(o.source_code,1,10)='P5_ROSTER_' AND UPPER(s.source_label) LIKE 'SYNTHETIC%' ORDER BY o.officer_id FETCH FIRST 500 ROWS ONLY;
+   WHEN 'DOCUMENTS' THEN OPEN p_rows FOR SELECT source_code,document_id,effective_at,officer_count,absent_count,imported_at FROM personnel_roster_document ORDER BY imported_at DESC FETCH FIRST 200 ROWS ONLY;
    WHEN 'EVENTS' THEN OPEN p_rows FOR SELECT source_code,message_id,external_ref,event_kind,effective_at,state,detail FROM p5_feed_event ORDER BY received_at DESC FETCH FIRST 200 ROWS ONLY;
    WHEN 'AUDIT' THEN OPEN p_rows FOR SELECT actor_login,action_kind,object_ref,detail,recorded_at FROM p5_workflow_audit ORDER BY audit_id DESC FETCH FIRST 200 ROWS ONLY;
    ELSE RAISE_APPLICATION_ERROR(-20861,'Unknown report.');

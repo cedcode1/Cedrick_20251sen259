@@ -141,8 +141,8 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
    SELECT COUNT(*) INTO v_count FROM duty_assignment a JOIN duty_shift sh
     ON sh.shift_id=a.shift_id
     WHERE a.officer_id=p_officer_id
-      AND a.assignment_status IN ('PROPOSED','APPROVED','ACTIVE')
-      AND sh.shift_start<v_end AND sh.shift_end>v_start;
+      AND a.assignment_status IN ('PROPOSED','APPROVED','ACTIVE','RELEASED')
+      AND sh.shift_status<>'CANCELLED' AND sh.shift_start<v_end AND sh.shift_end>v_start;
    IF v_count>0 THEN
      RAISE_APPLICATION_ERROR(-20513,'Overlapping assignment: officer already scheduled.');
    END IF;
