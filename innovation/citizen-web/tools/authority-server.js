@@ -1,9 +1,9 @@
 "use strict";
 // Separate LOOPBACK academic authority UI. Never run the citizen app as an authority user.
-require("dotenv").config();
+const path=require("node:path");
+require("dotenv").config({path:process.env.ABANY_AUTH_ENV_FILE||path.join(__dirname,"../.env.authority")});
 const crypto=require("node:crypto");
 const fs=require("node:fs");
-const path=require("node:path");
 const express=require("express");
 const cookieSession=require("cookie-session");
 const handlebars=require("handlebars");
@@ -79,11 +79,11 @@ function scalar(req,name,max=400){const x=req.body?.[name];if(typeof x!=="string
 function optional(req,name,max=400){return req.body?.[name]===undefined||req.body[name]===""?null:scalar(req,name,max);}
 function positive(x){if(!/^[0-9]{1,12}$/.test(x)||Number(x)<1)throw Error("Positive numeric ID required.");return Number(x);}
 function errorText(err){return err.errorNum>=20000&&err.errorNum<=20999?"Oracle rejected the operation ("+err.errorNum+"). Review input and the owner log.":"Operation rejected or unavailable. Review input and the owner log.";}
-const adminConfig=new Set(["SOURCE","SOURCE_DISABLE","SOURCE_ENABLE","POST","POST_DISABLE","POST_ENABLE","COVERAGE","COVERAGE_REMOVE","CONTACT"]);
+const adminConfig=new Set(["SOURCE","SOURCE_DISABLE","SOURCE_ENABLE","REST_MINUTES","POST","POST_DISABLE","POST_ENABLE","COVERAGE","COVERAGE_REMOVE","CONTACT"]);
 const commonConfig=new Set(["TARGET","TARGET_REMOVE","SHIFT_CANCEL","CONTACT_APPROVE","CONTACT_REVOKE","CONTACT_EXPIRY"]);
 const dutyActions=new Set(["APPROVE","ARRIVAL","RELEASE","OVERRIDE"]);
 const adminOnlyReports=["DOCUMENTS","EVENTS","AUDIT"];
-const reports=["SOURCES","POSTS","SHIFTS","TARGETS","ASSIGNMENTS","CONTACTS","OFFICERS"];
+const reports=["POLICY","SOURCES","POSTS","SHIFTS","TARGETS","ASSIGNMENTS","CONTACTS","OFFICERS"];
 async function dashboard(req,res,notice,error,status=200){
  const role=req.session.role;
  if(!authenticated(req))return res.redirect(303,"/");
@@ -102,7 +102,7 @@ async function dashboard(req,res,notice,error,status=200){
   res.status(status).send(template({csrf:csrf(req),loggedIn:true,isAdmin:role==="admin",role,notice,error,reports:data,workerStatus}));
  }catch(err){console.error("Dashboard:",err.code||err.message);res.status(503).send(template({csrf:csrf(req),loggedIn:true,isAdmin:role==="admin",role,error:"Authority database unavailable. Citizen availability must remain fail-closed.",workerStatus}));}
 }
-app.get("/",async(req,res)=>authenticated(req)?dashboard(req,res,req.session.notice,null):res.send(template({csrf:csrf(req),login:true})));
+app.get("/",async(req,res)=>{if(!authenticated(req))return res.send(template({csrf:csrf(req),login:true}));const notice=req.session.notice;delete req.session.notice;return dashboard(req,res,notice,null);});
 app.post("/login",(req,res)=>{
  if(!validCsrf(req))return res.status(403).send("Invalid form token.");
  if(Date.now()<blockedUntil)return res.status(429).send("Too many failed login attempts. Retry later.");

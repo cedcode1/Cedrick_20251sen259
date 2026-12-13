@@ -13,7 +13,9 @@ WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 
 
 -- Run LAST, on the real local PDB; save genuine proof for the lecturer.
-SPOOL screenshots/phase4_validation_output.txt
+COLUMN validation_log NEW_VALUE validation_log NOPRINT
+SELECT CASE WHEN EXISTS(SELECT 1 FROM user_tables WHERE table_name='P5_OPER_LOCK') THEN 'screenshots/phase5_phase4_regression_validation.txt' ELSE 'screenshots/phase4_validation_output.txt' END validation_log FROM dual;
+SPOOL &validation_log
 PROMPT === IDENTITY / CAPTURE TIME ===
 SELECT USER AS connected_user, SYS_CONTEXT('USERENV','CON_NAME') AS pdb_name,
  TO_CHAR(SYSTIMESTAMP,'YYYY-MM-DD HH24:MI:SS TZH:TZM') AS captured_at FROM dual;
@@ -106,8 +108,11 @@ DECLARE
 BEGIN
  IF USER<>'CEDRICK_ADMIN' OR SYS_CONTEXT('USERENV','CON_NAME')<>'MON_20251SEN259_CEDRICK_AB_DB'
  THEN RAISE_APPLICATION_ERROR(-20811,'Wrong validation user or PDB'); END IF;
- SELECT COUNT(*) INTO n FROM user_tables; require_count('20 application + 2 staging tables',n,22);
- SELECT COUNT(*) INTO n FROM user_constraints WHERE constraint_type='R'; require_count('Foreign keys',n,26);
+ SELECT COUNT(*) INTO n FROM user_tables WHERE table_name IN ('SOURCE_SNAPSHOT','PROVINCE','DISTRICT','SECTOR','CELL','VILLAGE','VILLAGE_REVIEW','PERSONNEL_SOURCE','AUTHORITY_USER','OFFICER_REFERENCE','PERSONNEL_EVENT','PATROL_POST','POST_COVERAGE','DUTY_SHIFT','DUTY_ASSIGNMENT','DUTY_ATTENDANCE','DUTY_CHANGE_LOG','PUBLIC_DUTY_CONTACT','CITIZEN_LOCATION_PREF','CONTACT_LOOKUP_AUDIT','STG_RAW_UNIT','STG_RAW_SOURCE'); require_count('20 original application + 2 staging tables',n,22);
+ SELECT COUNT(*) INTO n FROM user_tables WHERE table_name NOT IN ('SOURCE_SNAPSHOT','PROVINCE','DISTRICT','SECTOR','CELL','VILLAGE','VILLAGE_REVIEW','PERSONNEL_SOURCE','AUTHORITY_USER','OFFICER_REFERENCE','PERSONNEL_EVENT','PATROL_POST','POST_COVERAGE','DUTY_SHIFT','DUTY_ASSIGNMENT','DUTY_ATTENDANCE','DUTY_CHANGE_LOG','PUBLIC_DUTY_CONTACT','CITIZEN_LOCATION_PREF','CONTACT_LOOKUP_AUDIT','STG_RAW_UNIT','STG_RAW_SOURCE','P5_OPER_LOCK','P5_SEARCH_RESULT','PERSONNEL_ROSTER_DOCUMENT','P5_PLAN_TARGET','P5_FEED_EVENT','P5_WORKFLOW_AUDIT'); require_count('Unexpected tables outside approved Phase IV/V schema',n,0);
+ SELECT COUNT(*) INTO n FROM user_constraints WHERE constraint_type='R' AND table_name IN ('SOURCE_SNAPSHOT','PROVINCE','DISTRICT','SECTOR','CELL','VILLAGE','VILLAGE_REVIEW','PERSONNEL_SOURCE','AUTHORITY_USER','OFFICER_REFERENCE','PERSONNEL_EVENT','PATROL_POST','POST_COVERAGE','DUTY_SHIFT','DUTY_ASSIGNMENT','DUTY_ATTENDANCE','DUTY_CHANGE_LOG','PUBLIC_DUTY_CONTACT','CITIZEN_LOCATION_PREF','CONTACT_LOOKUP_AUDIT','STG_RAW_UNIT','STG_RAW_SOURCE'); require_count('Original foreign keys',n,26);
+ SELECT COUNT(*) INTO n FROM user_tables WHERE table_name IN ('PERSONNEL_ROSTER_DOCUMENT','P5_PLAN_TARGET','P5_FEED_EVENT','P5_WORKFLOW_AUDIT');
+ IF n>0 THEN require_count('Complete Phase V durable extension',n,4); END IF;
  SELECT COUNT(*) INTO n FROM source_snapshot; require_count('Source snapshots',n,5);
  SELECT COUNT(*) INTO n FROM province; require_count('Provinces',n,5);
  SELECT COUNT(*) INTO n FROM district; require_count('Districts',n,30);
@@ -125,7 +130,8 @@ BEGIN
  require_count('System-named constraints',n,0);
  SELECT COUNT(*) INTO n FROM user_tables WHERE tablespace_name<>'ABANY_DATA';
  require_count('Tables outside ABANY_DATA',n,0);
- SELECT COUNT(*) INTO n FROM user_indexes WHERE tablespace_name<>'ABANY_IDX' OR status<>'VALID';
+ SELECT COUNT(*) INTO n FROM user_indexes WHERE index_type<>'LOB' AND (tablespace_name<>'ABANY_IDX' OR status<>'VALID');
+ -- Oracle-managed CLOB indexes reside with their LOB storage; not normal B-tree indexes.
  require_count('Invalid indexes or indexes outside ABANY_IDX',n,0);
  SELECT COUNT(*) INTO n FROM user_objects WHERE status<>'VALID'; require_count('Invalid objects',n,0);
  SELECT COUNT(*) INTO n FROM user_errors; require_count('Compilation errors',n,0);

@@ -76,6 +76,9 @@ PROMPT Explicit PK/UQ/FK/CK established for citizen and authority workflows.
 
 
 -- Shared transaction serialization for the academic operational API.
-CREATE TABLE p5_oper_lock (mutex_id NUMBER(1) CONSTRAINT pk_p5_oper_lock PRIMARY KEY CONSTRAINT ck_p5_oper_lock CHECK (mutex_id=1)) TABLESPACE abany_data;
+CREATE TABLE p5_oper_lock (mutex_id NUMBER(1) CONSTRAINT nn_p5_mutex NOT NULL, min_rest_minutes NUMBER(4) DEFAULT 0 CONSTRAINT nn_p5_rest NOT NULL, CONSTRAINT pk_p5_oper_lock PRIMARY KEY(mutex_id) USING INDEX TABLESPACE abany_idx, CONSTRAINT ck_p5_oper_lock CHECK (mutex_id=1), CONSTRAINT ck_p5_rest CHECK(min_rest_minutes BETWEEN 0 AND 1440)) TABLESPACE abany_data;
 INSERT INTO p5_oper_lock(mutex_id) VALUES(1);
 COMMIT;
+
+-- Session-private public result snapshot, read before caller commits.
+CREATE GLOBAL TEMPORARY TABLE p5_search_result (post_id NUMBER(12), post_label VARCHAR2(150 CHAR), contact_id NUMBER(12), contact_label VARCHAR2(150 CHAR), contact_value VARCHAR2(100 CHAR), channel_type VARCHAR2(20 CHAR), last_verified_at TIMESTAMP WITH TIME ZONE, demo_officer_aliases VARCHAR2(4000 BYTE), earliest_shift_end TIMESTAMP WITH TIME ZONE) ON COMMIT DELETE ROWS;

@@ -127,8 +127,10 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
    v_state VARCHAR2(20);
    v_count NUMBER;
    v_post_lock NUMBER;
+   v_rest NUMBER;
  BEGIN
    lock_operations;
+   SELECT min_rest_minutes INTO v_rest FROM p5_oper_lock WHERE mutex_id=1;
    -- Per-officer lock serializes scheduling operations for that person.
    SELECT eligibility_status INTO v_state FROM officer_reference
     WHERE officer_id=p_officer_id FOR UPDATE;
@@ -141,8 +143,10 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
    SELECT COUNT(*) INTO v_count FROM duty_assignment a JOIN duty_shift sh
     ON sh.shift_id=a.shift_id
     WHERE a.officer_id=p_officer_id
-      AND a.assignment_status IN ('PROPOSED','APPROVED','ACTIVE','RELEASED')
-      AND sh.shift_status<>'CANCELLED' AND sh.shift_start<v_end AND sh.shift_end>v_start;
+      AND a.assignment_status IN ('PROPOSED','APPROVED','ACTIVE','RELEASED','COMPLETED')
+      AND sh.shift_status<>'CANCELLED'
+      AND sh.shift_start<v_end+NUMTODSINTERVAL(v_rest,'MINUTE')
+      AND sh.shift_end>v_start-NUMTODSINTERVAL(v_rest,'MINUTE');
    IF v_count>0 THEN
      RAISE_APPLICATION_ERROR(-20513,'Overlapping assignment: officer already scheduled.');
    END IF;
@@ -419,45 +423,28 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
    END IF;
    IF v_exists=0 THEN RAISE_APPLICATION_ERROR(-20531,'Unknown search location.'); END IF;
 
-   SELECT COUNT(*) INTO p_result_count FROM (
-      SELECT DISTINCT post_id,contact_id FROM vw_verified_duty_contacts
-      WHERE (v_level='VILLAGE' AND coverage_village_id=p_search_key)
-         OR (v_level='CELL' AND cell_id=p_search_key)
-         OR (v_level='SECTOR' AND sector_id=p_search_key)
-         OR (v_level='DISTRICT' AND district_id=p_search_key)
-   );
+   -- One statement-consistent snapshot for results, count and audit; session-private.
+   DELETE FROM p5_search_result;
+   INSERT INTO p5_search_result(post_id,post_label,contact_id,contact_label,contact_value,channel_type,last_verified_at,demo_officer_aliases,earliest_shift_end)
+     SELECT post_id,MAX(post_label),contact_id,MAX(display_label),MAX(contact_value),MAX(channel_type),MAX(last_verified_at),
+            LISTAGG(DISTINCT demo_public_alias, ', ' ON OVERFLOW TRUNCATE '...' WITHOUT COUNT) WITHIN GROUP (ORDER BY demo_public_alias),
+            MIN(shift_end)
+     FROM vw_verified_duty_contacts
+     WHERE (v_level='VILLAGE' AND coverage_village_id=p_search_key)
+        OR (v_level='CELL' AND cell_id=p_search_key)
+        OR (v_level='SECTOR' AND sector_id=p_search_key)
+        OR (v_level='DISTRICT' AND district_id=p_search_key)
+     GROUP BY post_id,contact_id;
+   p_result_count:=SQL%ROWCOUNT;
    p_fallback:=CASE WHEN p_result_count=0 THEN 'Y' ELSE 'N' END;
    INSERT INTO contact_lookup_audit(client_key,search_level,search_key,result_count,fallback_used)
    VALUES(p_client_key,v_level,p_search_key,p_result_count,p_fallback);
    IF p_demo_aliases='Y' THEN
-   OPEN p_results FOR
-     SELECT post_id,MAX(post_label) AS post_label,
-            contact_id,MAX(display_label) AS contact_label,
-            MAX(contact_value) AS contact_value,
-            MAX(channel_type) AS channel_type,
-            MAX(last_verified_at) AS last_verified_at,
-            LISTAGG(DISTINCT demo_public_alias, ', ' ON OVERFLOW TRUNCATE '...' WITHOUT COUNT)
-              WITHIN GROUP (ORDER BY demo_public_alias) AS demo_officer_aliases,
-            MIN(shift_end) AS earliest_shift_end
-     FROM vw_verified_duty_contacts
-     WHERE (v_level='VILLAGE' AND coverage_village_id=p_search_key)
-        OR (v_level='CELL' AND cell_id=p_search_key)
-        OR (v_level='SECTOR' AND sector_id=p_search_key)
-        OR (v_level='DISTRICT' AND district_id=p_search_key)
-     GROUP BY post_id,contact_id ORDER BY post_label,contact_label;
+     OPEN p_results FOR SELECT post_id,post_label,contact_id,contact_label,contact_value,channel_type,last_verified_at,demo_officer_aliases,earliest_shift_end
+      FROM p5_search_result ORDER BY post_label,contact_label;
    ELSE
-   OPEN p_results FOR
-     SELECT post_id,MAX(post_label) AS post_label,
-            contact_id,MAX(display_label) AS contact_label,
-            MAX(contact_value) AS contact_value,
-            MAX(channel_type) AS channel_type,
-            MAX(last_verified_at) AS last_verified_at
-     FROM vw_verified_duty_contacts
-     WHERE (v_level='VILLAGE' AND coverage_village_id=p_search_key)
-        OR (v_level='CELL' AND cell_id=p_search_key)
-        OR (v_level='SECTOR' AND sector_id=p_search_key)
-        OR (v_level='DISTRICT' AND district_id=p_search_key)
-     GROUP BY post_id,contact_id ORDER BY post_label,contact_label;
+     OPEN p_results FOR SELECT post_id,post_label,contact_id,contact_label,contact_value,channel_type,last_verified_at
+      FROM p5_search_result ORDER BY post_label,contact_label;
    END IF;
    -- Important: searching NEVER updates citizen_location_pref. Explicit
    -- save_home is the sole method for changing home location.
