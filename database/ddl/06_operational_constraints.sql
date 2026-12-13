@@ -74,3 +74,8 @@ ALTER TABLE contact_lookup_audit ADD CONSTRAINT ck_la_count CHECK(result_count>=
 ALTER TABLE contact_lookup_audit ADD CONSTRAINT ck_la_fallback CHECK(fallback_used IN ('Y','N')) ENABLE VALIDATE;
 PROMPT Explicit PK/UQ/FK/CK established for citizen and authority workflows.
 
+
+-- Shared transaction serialization for the academic operational API.
+CREATE TABLE p5_oper_lock (mutex_id NUMBER(1) CONSTRAINT pk_p5_oper_lock PRIMARY KEY CONSTRAINT ck_p5_oper_lock CHECK (mutex_id=1)) TABLESPACE abany_data;
+INSERT INTO p5_oper_lock(mutex_id) VALUES(1);
+COMMIT;

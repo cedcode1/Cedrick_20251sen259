@@ -33,16 +33,18 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_roster AS
   v_source personnel_source.source_code%TYPE; v_label personnel_source.source_label%TYPE;
   v_enabled CHAR(1); v_id personnel_roster_document.document_id%TYPE;
   v_effective TIMESTAMP WITH TIME ZONE; v_prev TIMESTAMP WITH TIME ZONE;
+  v_mutex NUMBER; v_source_last TIMESTAMP WITH TIME ZONE; v_old_sync TIMESTAMP WITH TIME ZONE;
   v_latest TIMESTAMP WITH TIME ZONE; v_age NUMBER; v_existing CLOB; v_count NUMBER;
   v_ref VARCHAR2(100); v_alias VARCHAR2(100); v_village VARCHAR2(100); v_status VARCHAR2(20);
   v_officer NUMBER; v_old_village VARCHAR2(100); v_old_status VARCHAR2(20); v_old_present CHAR(1);
   v_event VARCHAR2(100); v_kind VARCHAR2(25); v_date VARCHAR2(40); v_valid NUMBER;
-  TYPE t_row IS RECORD(ref VARCHAR2(100),alias VARCHAR2(100),village VARCHAR2(100),status VARCHAR2(20));
+  TYPE t_row IS RECORD(officer_ref VARCHAR2(100),alias_text VARCHAR2(100),village_key VARCHAR2(100),status_code VARCHAR2(20));
   TYPE t_rows IS TABLE OF t_row INDEX BY PLS_INTEGER;
   TYPE t_seen IS TABLE OF BOOLEAN INDEX BY VARCHAR2(100);
   v_rows t_rows; v_seen t_seen;
  BEGIN
   SAVEPOINT roster_begin;
+  SELECT mutex_id INTO v_mutex FROM p5_oper_lock WHERE mutex_id=1 FOR UPDATE;
   p_created:=0; p_updated:=0; p_absent:=0; p_replay:='N';
   IF p_allow_missing IS NULL OR p_allow_missing NOT IN ('Y','N') OR p_document IS NULL
      OR DBMS_LOB.GETLENGTH(p_document)>1000000 THEN
@@ -56,7 +58,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_roster AS
   IF SUBSTR(v_source,1,LENGTH(c_prefix))<>c_prefix OR NOT REGEXP_LIKE(v_id,'^[A-Za-z0-9_-]{1,80}$') THEN
    RAISE_APPLICATION_ERROR(-20851,'Only registered synthetic roster sources and safe document IDs allowed.');
   END IF;
-  SELECT source_label,enabled_flag,max_age_minutes INTO v_label,v_enabled,v_age
+  SELECT source_label,enabled_flag,max_age_minutes,last_success_at INTO v_label,v_enabled,v_age,v_source_last
    FROM personnel_source WHERE source_code=v_source FOR UPDATE;
   IF v_enabled<>'Y' OR UPPER(v_label) NOT LIKE 'SYNTHETIC%' THEN
    RAISE_APPLICATION_ERROR(-20851,'Roster source must be enabled and labeled SYNTHETIC.');
@@ -75,14 +77,14 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_roster AS
   SELECT MAX(effective_at) INTO v_prev FROM personnel_roster_document WHERE source_code=v_source;
   SELECT MAX(last_event_at) INTO v_latest FROM officer_reference WHERE source_code=v_source;
   IF v_effective>SYSTIMESTAMP OR v_effective<SYSTIMESTAMP-NUMTODSINTERVAL(v_age,'MINUTE')
-     OR (v_prev IS NOT NULL AND v_effective<=v_prev) OR (v_latest IS NOT NULL AND v_effective<v_latest) THEN
+     OR (v_prev IS NOT NULL AND v_effective<=v_prev) OR (v_latest IS NOT NULL AND v_effective<=v_latest) THEN
    RAISE_APPLICATION_ERROR(-20853,'Roster is future, stale, or older than current authoritative state.');
   END IF;
   v_element:=v_root.get('officers');
   IF v_element IS NULL OR NOT v_element.is_array THEN RAISE_APPLICATION_ERROR(-20850,'officers must be an array.'); END IF;
   v_array:=TREAT(v_element AS JSON_ARRAY_T);
-  IF v_array.get_size=0 OR v_array.get_size>c_max_rows THEN
-   RAISE_APPLICATION_ERROR(-20854,'Empty or oversized roster rejected; use individual official status updates in a non-roster source or a reviewed migration.');
+  IF v_array.get_size>c_max_rows OR (v_array.get_size=0 AND p_allow_missing<>'Y') THEN
+   RAISE_APPLICATION_ERROR(-20854,'Oversized roster or unconfirmed empty roster.');
   END IF;
   FOR i IN 0..v_array.get_size-1 LOOP
    v_element:=v_array.get(i);
@@ -98,27 +100,34 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_roster AS
    SELECT COUNT(*) INTO v_count FROM village WHERE village_id=v_village;
    IF v_count<>1 THEN RAISE_APPLICATION_ERROR(-20855,'Unknown authoritative village ID.'); END IF;
    v_seen(v_ref):=TRUE;
-   v_rows(i+1).ref:=v_ref; v_rows(i+1).alias:=v_alias;
-   v_rows(i+1).village:=v_village; v_rows(i+1).status:=v_status;
+   v_rows(i+1).officer_ref:=v_ref; v_rows(i+1).alias_text:=v_alias;
+   v_rows(i+1).village_key:=v_village; v_rows(i+1).status_code:=v_status;
   END LOOP;
   FOR o IN (SELECT external_officer_ref FROM officer_reference WHERE source_code=v_source AND roster_present_flag='Y') LOOP
    IF NOT v_seen.EXISTS(o.external_officer_ref) THEN p_absent:=p_absent+1; END IF;
   END LOOP;
+  IF v_array.get_size=0 AND p_absent=0 THEN RAISE_APPLICATION_ERROR(-20854,'Empty replacement requires an existing current roster.'); END IF;
   IF p_absent>0 AND p_allow_missing<>'Y' THEN
    RAISE_APPLICATION_ERROR(-20856,'Replacement omits current officers; explicit missing-record confirmation required.');
   END IF;
   FOR i IN 1..v_rows.COUNT LOOP
-   v_ref:=v_rows(i).ref; v_alias:=v_rows(i).alias; v_village:=v_rows(i).village; v_status:=v_rows(i).status;
+   v_ref:=v_rows(i).officer_ref; v_alias:=v_rows(i).alias_text; v_village:=v_rows(i).village_key; v_status:=v_rows(i).status_code;
    v_kind:=NULL;
    BEGIN
-    SELECT officer_id,current_village_id,eligibility_status,roster_present_flag
-     INTO v_officer,v_old_village,v_old_status,v_old_present FROM officer_reference
+    SELECT officer_id,current_village_id,eligibility_status,roster_present_flag,last_synced_at
+     INTO v_officer,v_old_village,v_old_status,v_old_present,v_old_sync FROM officer_reference
      WHERE source_code=v_source AND external_officer_ref=v_ref FOR UPDATE;
     IF v_old_village<>v_village OR v_old_status<>v_status OR v_old_present<>'Y' THEN
      UPDATE duty_assignment SET assignment_status='CANCELLED',released_at=SYSTIMESTAMP,
       change_reason='Authoritative roster replacement: '||v_id
       WHERE officer_id=v_officer AND assignment_status IN ('PROPOSED','APPROVED','ACTIVE');
      v_kind:=CASE WHEN v_status<>'ACTIVE' THEN v_status WHEN v_old_village<>v_village THEN 'TRANSFERRED' ELSE 'REINSTATED' END;
+    END IF;
+    IF v_source_last IS NULL OR v_source_last<SYSTIMESTAMP-NUMTODSINTERVAL(v_age,'MINUTE')
+       OR v_old_sync<SYSTIMESTAMP-NUMTODSINTERVAL(v_age,'MINUTE') THEN
+     UPDATE duty_assignment SET assignment_status='CANCELLED',released_at=SYSTIMESTAMP,
+      change_reason='Roster restored after freshness lapse: '||v_id
+      WHERE officer_id=v_officer AND assignment_status IN ('PROPOSED','APPROVED','ACTIVE');
     END IF;
     UPDATE officer_reference SET public_alias=v_alias,current_village_id=v_village,eligibility_status=v_status,
      roster_present_flag='Y',last_event_at=v_effective,last_synced_at=v_effective WHERE officer_id=v_officer;
@@ -138,7 +147,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_roster AS
   END LOOP;
   FOR o IN (SELECT officer_id,external_officer_ref FROM officer_reference WHERE source_code=v_source AND roster_present_flag='Y' FOR UPDATE) LOOP
    IF NOT v_seen.EXISTS(o.external_officer_ref) THEN
-    UPDATE officer_reference SET roster_present_flag='N' WHERE officer_id=o.officer_id;
+    UPDATE officer_reference SET roster_present_flag='N',last_event_at=v_effective,last_synced_at=v_effective WHERE officer_id=o.officer_id;
     UPDATE duty_assignment SET assignment_status='CANCELLED',released_at=SYSTIMESTAMP,
      change_reason='Missing from authoritative roster: '||v_id
      WHERE officer_id=o.officer_id AND assignment_status IN ('PROPOSED','APPROVED','ACTIVE');
@@ -155,10 +164,11 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_roster AS
  END;
  PROCEDURE propose_replacement(p_old_assignment IN NUMBER,p_supervisor IN NUMBER,
   p_reason IN VARCHAR2,p_new_assignment OUT NUMBER) IS
-  v_count NUMBER; v_shift NUMBER; v_post NUMBER; v_old NUMBER; v_state VARCHAR2(20);
+  v_mutex NUMBER; v_count NUMBER; v_shift NUMBER; v_post NUMBER; v_old NUMBER; v_state VARCHAR2(20);
   v_end TIMESTAMP WITH TIME ZONE;
  BEGIN
   SAVEPOINT replacement_begin;
+  SELECT mutex_id INTO v_mutex FROM p5_oper_lock WHERE mutex_id=1 FOR UPDATE;
   p_new_assignment:=NULL;
   SELECT COUNT(*) INTO v_count FROM authority_user WHERE user_id=p_supervisor AND active_flag='Y' AND user_role IN ('ADMIN','SUPERVISOR');
   IF v_count<>1 OR p_reason IS NULL OR LENGTH(TRIM(p_reason))<5 THEN

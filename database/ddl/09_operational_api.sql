@@ -40,6 +40,9 @@ END pkg_abanyerondo;
 SHOW ERRORS PACKAGE pkg_abanyerondo
 
 CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
+ PROCEDURE lock_operations IS v_id NUMBER; BEGIN
+  SELECT mutex_id INTO v_id FROM p5_oper_lock WHERE mutex_id=1 FOR UPDATE;
+ END;
  PROCEDURE require_supervisor(p_user_id IN NUMBER) IS
    v_count NUMBER;
  BEGIN
@@ -125,12 +128,13 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
    v_count NUMBER;
    v_post_lock NUMBER;
  BEGIN
+   lock_operations;
    -- Per-officer lock serializes scheduling operations for that person.
    SELECT eligibility_status INTO v_state FROM officer_reference
     WHERE officer_id=p_officer_id FOR UPDATE;
    require_eligible(p_officer_id,p_post_id);
    SELECT shift_start,shift_end,shift_status INTO v_start,v_end,v_status
-     FROM duty_shift WHERE shift_id=p_shift_id;
+     FROM duty_shift WHERE shift_id=p_shift_id FOR UPDATE;
    IF v_status='CANCELLED' OR v_end<=SYSTIMESTAMP THEN
      RAISE_APPLICATION_ERROR(-20512,'Shift cancelled or already ended.');
    END IF;
@@ -143,9 +147,10 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
      RAISE_APPLICATION_ERROR(-20513,'Overlapping assignment: officer already scheduled.');
    END IF;
    SELECT post_id INTO v_post_lock FROM patrol_post WHERE post_id=p_post_id FOR UPDATE;
-   SELECT COUNT(*) INTO v_count FROM duty_assignment WHERE shift_id=p_shift_id AND post_id=p_post_id
-    AND assignment_status IN ('PROPOSED','APPROVED','ACTIVE');
-   IF v_count>0 THEN RAISE_APPLICATION_ERROR(-20541,'Post already has a live assignment in this shift.'); END IF;
+   SELECT COUNT(*) INTO v_count FROM duty_assignment a JOIN duty_shift sh ON sh.shift_id=a.shift_id
+    WHERE a.post_id=p_post_id AND a.assignment_status IN ('PROPOSED','APPROVED','ACTIVE')
+     AND sh.shift_status<>'CANCELLED' AND sh.shift_start<v_end AND sh.shift_end>v_start;
+   IF v_count>0 THEN RAISE_APPLICATION_ERROR(-20541,'Post already has a live assignment in an overlapping shift.'); END IF;
    INSERT INTO duty_assignment(shift_id,officer_id,post_id,assignment_origin)
    VALUES(p_shift_id,p_officer_id,p_post_id,'AUTO')
    RETURNING assignment_id INTO p_assignment_id;
@@ -161,6 +166,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
    v_assignment NUMBER;
    v_matched BOOLEAN;
  BEGIN
+   lock_operations;
    p_created_count:=0;
    p_uncovered_posts:=0;
    -- Lock shift to prevent concurrent automatic planning on same shift.
@@ -218,6 +224,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
  PROCEDURE supervisor_approve(p_assignment_id IN NUMBER,p_supervisor_id IN NUMBER) IS
    v_shift NUMBER; v_officer NUMBER; v_post NUMBER; v_state VARCHAR2(20);
  BEGIN
+   lock_operations;
    require_supervisor(p_supervisor_id);
    SELECT shift_id,officer_id,post_id,assignment_status
    INTO v_shift,v_officer,v_post,v_state
@@ -227,7 +234,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
    END IF;
    require_eligible(v_officer,v_post);
    UPDATE duty_shift SET shift_status='APPROVED'
-    WHERE shift_id=v_shift AND shift_status IN ('DRAFT','APPROVED');
+    WHERE shift_id=v_shift AND shift_status IN ('DRAFT','APPROVED') AND shift_end>SYSTIMESTAMP;
    IF SQL%ROWCOUNT=0 THEN RAISE_APPLICATION_ERROR(-20515,'Shift is cancelled.'); END IF;
    UPDATE duty_assignment SET assignment_status='APPROVED',
        approved_by=p_supervisor_id,approved_at=SYSTIMESTAMP
@@ -243,6 +250,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
    v_shift_state VARCHAR2(15);
    v_new_state VARCHAR2(20);
  BEGIN
+   lock_operations;
    require_supervisor(p_supervisor_id);
    IF p_present NOT IN ('Y','N') OR p_present IS NULL THEN
      RAISE_APPLICATION_ERROR(-20516,'Attendance must be Y or N.');
@@ -273,6 +281,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
                              p_reason IN VARCHAR2) IS
    v_state VARCHAR2(20);
  BEGIN
+   lock_operations;
    require_supervisor(p_supervisor_id);
    IF LENGTH(TRIM(p_reason))<5 OR p_reason IS NULL THEN
      RAISE_APPLICATION_ERROR(-20518,'Emergency release requires a meaningful reason.');
@@ -294,6 +303,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
                               p_reason IN VARCHAR2,p_new_assignment_id OUT NUMBER) IS
    v_shift NUMBER;v_post NUMBER;
  BEGIN
+   lock_operations;
    SAVEPOINT before_manual_replacement;
    require_supervisor(p_supervisor_id);
    SELECT shift_id,post_id INTO v_shift,v_post FROM duty_assignment
@@ -323,6 +333,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
    v_source_enabled CHAR(1);
    v_same NUMBER;
  BEGIN
+   lock_operations;
    SAVEPOINT p5_event_begin;
    IF p_external_event_id IS NULL OR p_effective_at IS NULL OR p_occurred_at IS NULL THEN
      RAISE_APPLICATION_ERROR(-20520,'External event identifiers and timestamps required.');

@@ -86,12 +86,14 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_personnel_intake AS
     v_seen_events t_seen;
     v_exists PLS_INTEGER;
     v_n PLS_INTEGER:=0;
+    v_mutex NUMBER;
     v_ref officer_reference.external_officer_ref%TYPE;
     v_event personnel_event.external_event_id%TYPE;
   BEGIN
     p_created:=0;
     p_skipped:=0;
     SAVEPOINT p5_batch_begin;
+    SELECT mutex_id INTO v_mutex FROM p5_oper_lock WHERE mutex_id=1 FOR UPDATE;
     require_synthetic_source(p_source_code);
 
     IF p_rows.COUNT=0 THEN

@@ -23,6 +23,7 @@ END;
 /
 -- Reviewed additive upgrade: DDL commits; use a backup and no open transactions.
 @plsql/upgrade/15_roster_schema.sql
+@plsql/upgrade/16_workflow_schema.sql
 @database/ddl/08_operational_views.sql
 @database/ddl/09_operational_api.sql
 @database/ddl/11_public_citizen_api.sql
@@ -37,6 +38,7 @@ END;
 @plsql/procedures/09_pr_p5_release_duty.sql
 @plsql/triggers/10_trg_p5_event_source_guard.sql
 @plsql/packages/15_pkg_p5_roster.sql
+@plsql/upgrade/17_workflow_api.sql
 @tests/phase5/04_verify_compilation.sql
 @tests/phase5/08_verify_roster_objects.sql
 PROMPT Phase V scripts attempted: inspect USER_ERRORS and only proceed when VALID.
