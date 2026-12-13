@@ -11,6 +11,8 @@ DECLARE n NUMBER; BEGIN
  IF n=0 THEN
    EXECUTE IMMEDIATE 'ALTER TABLE officer_reference ADD (roster_present_flag CHAR(1) DEFAULT ''Y'' NOT NULL CONSTRAINT ck_or_roster_present CHECK (roster_present_flag IN (''Y'',''N'')))';
  END IF;
+ SELECT COUNT(*) INTO n FROM user_tab_columns WHERE table_name='OFFICER_REFERENCE' AND column_name='PENDING_EFFECTIVE_AT';
+ IF n=0 THEN EXECUTE IMMEDIATE 'ALTER TABLE officer_reference ADD (pending_effective_at TIMESTAMP WITH TIME ZONE)'; END IF;
  SELECT COUNT(*) INTO n FROM user_tables WHERE table_name='P5_OPER_LOCK';
  IF n=0 THEN EXECUTE IMMEDIATE 'CREATE TABLE p5_oper_lock (mutex_id NUMBER(1) CONSTRAINT nn_p5_mutex NOT NULL, min_rest_minutes NUMBER(4) DEFAULT 0 CONSTRAINT nn_p5_rest NOT NULL, CONSTRAINT pk_p5_oper_lock PRIMARY KEY(mutex_id) USING INDEX TABLESPACE abany_idx, CONSTRAINT ck_p5_oper_lock CHECK (mutex_id=1), CONSTRAINT ck_p5_rest CHECK(min_rest_minutes BETWEEN 0 AND 1440)) TABLESPACE abany_data'; END IF;
  SELECT COUNT(*) INTO n FROM user_tab_columns WHERE table_name='P5_OPER_LOCK' AND column_name='MIN_REST_MINUTES';

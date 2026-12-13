@@ -44,6 +44,7 @@ JOIN cell post_cell ON post_cell.cell_id=post_v.cell_id
 WHERE post.enabled_flag='Y'
  AND officer.eligibility_status='ACTIVE'
  AND officer.roster_present_flag='Y'
+ AND (officer.pending_effective_at IS NULL OR officer.pending_effective_at>SYSTIMESTAMP)
  AND officer.last_event_at<=SYSTIMESTAMP
  AND officer.last_synced_at<=SYSTIMESTAMP
  AND officer_cell.sector_id=post_cell.sector_id

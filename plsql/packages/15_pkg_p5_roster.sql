@@ -155,6 +155,11 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_roster AS
   END LOOP;
   INSERT INTO personnel_roster_document(source_code,document_id,effective_at,officer_count,absent_count,imported_by,payload)
    VALUES(v_source,v_id,v_effective,v_rows.COUNT,p_absent,SYS_CONTEXT('USERENV','SESSION_USER'),p_document);
+  -- A newer complete snapshot supersedes pending events at or before its watermark.
+  UPDATE p5_feed_event SET state='STALE',detail='Superseded by newer complete authoritative snapshot'
+   WHERE source_code=v_source AND state='PENDING' AND effective_at<=v_effective;
+  UPDATE officer_reference o SET pending_effective_at=(SELECT MIN(e.effective_at) FROM p5_feed_event e
+   WHERE e.source_code=o.source_code AND e.external_ref=o.external_officer_ref AND e.state='PENDING') WHERE o.source_code=v_source;
   UPDATE personnel_source SET last_success_at=v_effective WHERE source_code=v_source;
  EXCEPTION WHEN OTHERS THEN
   ROLLBACK TO roster_begin;

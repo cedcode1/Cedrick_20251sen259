@@ -100,6 +100,8 @@ BEGIN
  ok(v_due=0,'Due processor does not apply future event');
  lookup(1,'SYNTHETIC B');
  DBMS_SESSION.SLEEP(7);
+ lookup(0);
+ DBMS_OUTPUT.PUT_LINE('PASS: due pending event blocks public duty even before worker processes it');
  pkg_p5_workflow.apply_due(c_admin,v_due);
  ok(v_due=1,'Future change processed when effective');
  lookup(0);

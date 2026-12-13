@@ -118,3 +118,5 @@ The additional `PKG_P5_ROSTER` is a project extension, separate from the lecture
 
 ## Unified academic lifecycle (current review branch)
 The authoritative acceptance contract is [Phase V completion contract](PHASE5_COMPLETION_CONTRACT.md). The original lecturer deliverables remain (four standalone procedures, four standalone functions, bulk intake package, four analytics). Additional roster/workflow packages implement project behavior rather than inflating rubric counts. Run `10_workflow_acceptance.sql`, `11_verify_workflow_schema.sql`, and the role/HTTP tests after compilation. The 20 Phase IV application tables remain; five durable extension tables and one session-private temporary result table are additive. All new Oracle evidence and owner screenshots remain pending.
+
+Pending effective events also have a derived officer watermark; Oracle refuses eligibility at the effective boundary even while the local worker is stopped. See the completion contract.

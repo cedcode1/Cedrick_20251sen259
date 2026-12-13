@@ -66,12 +66,13 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
    v_count NUMBER;
    v_present CHAR(1);
    v_effective TIMESTAMP WITH TIME ZONE;
+   v_pending TIMESTAMP WITH TIME ZONE;
  BEGIN
    SELECT o.eligibility_status, s.enabled_flag, post.enabled_flag,
           o.last_synced_at, s.last_success_at, s.max_age_minutes,
-          home_cell.sector_id,post_cell.sector_id,o.roster_present_flag,o.last_event_at
+          home_cell.sector_id,post_cell.sector_id,o.roster_present_flag,o.last_event_at,o.pending_effective_at
     INTO v_state,v_enabled,v_post_enabled,v_sync,v_last,v_max,
-         v_home_sector,v_post_sector,v_present,v_effective
+         v_home_sector,v_post_sector,v_present,v_effective,v_pending
     FROM officer_reference o JOIN personnel_source s ON s.source_code=o.source_code
     JOIN patrol_post post ON post.post_id=p_post
     JOIN village home_v ON home_v.village_id=o.current_village_id
@@ -80,7 +81,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
     JOIN cell post_cell ON post_cell.cell_id=post_v.cell_id
     WHERE o.officer_id=p_officer;
    IF v_state<>'ACTIVE' OR v_enabled<>'Y' OR v_post_enabled<>'Y' OR v_present<>'Y'
-      OR v_effective>SYSTIMESTAMP THEN
+      OR v_effective>SYSTIMESTAMP OR (v_pending IS NOT NULL AND v_pending<=SYSTIMESTAMP) THEN
      RAISE_APPLICATION_ERROR(-20502,'Officer/source/post not eligible.');
    END IF;
    IF v_last IS NULL OR v_last>SYSTIMESTAMP OR v_sync>SYSTIMESTAMP OR v_last<SYSTIMESTAMP-NUMTODSINTERVAL(v_max,'MINUTE')
@@ -203,6 +204,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
        JOIN village pv ON pv.village_id=post_row.home_village_id
        JOIN cell pc ON pc.cell_id=pv.cell_id
        WHERE o.eligibility_status='ACTIVE' AND o.roster_present_flag='Y'
+        AND (o.pending_effective_at IS NULL OR o.pending_effective_at>SYSTIMESTAMP)
         AND o.last_event_at<=SYSTIMESTAMP AND o.last_synced_at<=SYSTIMESTAMP
         AND src.last_success_at<=SYSTIMESTAMP
         AND src.enabled_flag='Y'

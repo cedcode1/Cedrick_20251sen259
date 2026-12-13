@@ -220,6 +220,11 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_workflow AS
   ELSE log_action(p_actor,'ROSTER_IMPORT',NULL,'Created='||p_created||'; updated='||p_updated||'; absent='||p_absent||'; replay='||p_replay); END IF;
  EXCEPTION WHEN OTHERS THEN ROLLBACK TO workflow_import; RAISE;
  END;
+ PROCEDURE refresh_pending(p_source VARCHAR2,p_ref VARCHAR2) IS BEGIN
+  UPDATE officer_reference o SET pending_effective_at=(SELECT MIN(e.effective_at) FROM p5_feed_event e
+   WHERE e.source_code=o.source_code AND e.external_ref=o.external_officer_ref AND e.state='PENDING')
+   WHERE o.source_code=p_source AND o.external_officer_ref=p_ref;
+ END;
  PROCEDURE apply_one(p_source VARCHAR2,p_id VARCHAR2) IS
   v_payload CLOB; v_obj JSON_OBJECT_T; v_ref VARCHAR2(100); v_kind VARCHAR2(25); v_state VARCHAR2(15);
   v_effective TIMESTAMP WITH TIME ZONE; v_occurred TIMESTAMP WITH TIME ZONE;
@@ -321,17 +326,19 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_workflow AS
   EXCEPTION WHEN NO_DATA_FOUND THEN NULL; END;
   INSERT INTO p5_feed_event(source_code,message_id,external_ref,event_kind,effective_at,occurred_at,payload,received_by)
    VALUES(v_source,v_id,v_ref,v_kind,v_effective,v_occurred,p_payload,p_actor);
+  refresh_pending(v_source,v_ref);
   apply_one(v_source,v_id);
+  refresh_pending(v_source,v_ref);
   SELECT state INTO p_state FROM p5_feed_event WHERE source_code=v_source AND message_id=v_id;
   log_action(p_actor,'EVENT_RECEIVED',v_source||':'||v_id,p_state);
  EXCEPTION WHEN OTHERS THEN ROLLBACK TO workflow_event; RAISE;
  END;
  PROCEDURE apply_due(p_actor IN VARCHAR2,p_count OUT NUMBER) IS v_actor NUMBER; BEGIN
   SAVEPOINT workflow_due; lock_ops; v_actor:=actor(p_actor,'Y'); p_count:=0;
-  FOR e IN (SELECT source_code,message_id FROM p5_feed_event WHERE state='PENDING' AND effective_at<=SYSTIMESTAMP ORDER BY effective_at,received_at,message_id) LOOP
+  FOR e IN (SELECT source_code,message_id,external_ref FROM p5_feed_event WHERE state='PENDING' AND effective_at<=SYSTIMESTAMP ORDER BY effective_at,received_at,message_id) LOOP
    SAVEPOINT workflow_due_item;
    BEGIN
-    apply_one(e.source_code,e.message_id); p_count:=p_count+1;
+    apply_one(e.source_code,e.message_id); refresh_pending(e.source_code,e.external_ref); p_count:=p_count+1;
    EXCEPTION WHEN OTHERS THEN
     ROLLBACK TO workflow_due_item;
     log_action(p_actor,'EVENT_RETRY',e.source_code||':'||e.message_id,'Unexpected Oracle failure; remains pending, SQLCODE='||SQLCODE);
@@ -406,7 +413,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_workflow AS
     FROM p5_plan_target t JOIN duty_shift s ON s.shift_id=t.shift_id JOIN patrol_post p ON p.post_id=t.post_id ORDER BY s.shift_start DESC,t.post_id FETCH FIRST 200 ROWS ONLY;
    WHEN 'ASSIGNMENTS' THEN OPEN p_rows FOR SELECT a.assignment_id,a.shift_id,a.post_id,o.officer_id,o.public_alias,a.assignment_status,a.change_reason FROM duty_assignment a JOIN p5_plan_target t ON t.shift_id=a.shift_id AND t.post_id=a.post_id JOIN officer_reference o ON o.officer_id=a.officer_id WHERE SUBSTR(o.source_code,1,10)='P5_ROSTER_' ORDER BY a.assignment_id DESC FETCH FIRST 200 ROWS ONLY;
    WHEN 'CONTACTS' THEN OPEN p_rows FOR SELECT c.contact_id,c.post_id,c.display_label,c.approved_flag FROM public_duty_contact c JOIN patrol_post p ON p.post_id=c.post_id WHERE SUBSTR(p.post_label,1,19)='SYNTHETIC WORKFLOW ' AND c.contact_value='NOT-A-REAL-NUMBER' ORDER BY c.contact_id DESC;
-   WHEN 'OFFICERS' THEN OPEN p_rows FOR SELECT o.officer_id,o.source_code,o.public_alias,o.eligibility_status,o.roster_present_flag,fn_p5_officer_eligible(o.officer_id) eligible FROM officer_reference o JOIN personnel_source s ON s.source_code=o.source_code WHERE SUBSTR(o.source_code,1,10)='P5_ROSTER_' AND UPPER(s.source_label) LIKE 'SYNTHETIC%' ORDER BY o.officer_id FETCH FIRST 500 ROWS ONLY;
+   WHEN 'OFFICERS' THEN OPEN p_rows FOR SELECT o.officer_id,o.source_code,o.public_alias,o.eligibility_status,o.roster_present_flag,o.pending_effective_at,fn_p5_officer_eligible(o.officer_id) eligible FROM officer_reference o JOIN personnel_source s ON s.source_code=o.source_code WHERE SUBSTR(o.source_code,1,10)='P5_ROSTER_' AND UPPER(s.source_label) LIKE 'SYNTHETIC%' ORDER BY o.officer_id FETCH FIRST 500 ROWS ONLY;
    WHEN 'DOCUMENTS' THEN OPEN p_rows FOR SELECT source_code,document_id,effective_at,officer_count,absent_count,imported_at FROM personnel_roster_document ORDER BY imported_at DESC FETCH FIRST 200 ROWS ONLY;
    WHEN 'EVENTS' THEN OPEN p_rows FOR SELECT source_code,message_id,external_ref,event_kind,effective_at,state,detail FROM p5_feed_event ORDER BY received_at DESC FETCH FIRST 200 ROWS ONLY;
    WHEN 'AUDIT' THEN OPEN p_rows FOR SELECT actor_login,action_kind,object_ref,detail,recorded_at FROM p5_workflow_audit ORDER BY audit_id DESC FETCH FIRST 200 ROWS ONLY;
