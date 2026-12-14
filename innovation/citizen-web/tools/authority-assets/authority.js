@@ -16,6 +16,25 @@ showSection(location.hash.slice(1)||document.body.dataset.section);
 window.addEventListener('hashchange',()=>showSection(location.hash.slice(1),true));
 const file=document.getElementById('envelope-file'),field=document.getElementById('envelope');
 const locationLoaders=new Map();
+const loginChoice=document.querySelector('.login-choice');
+if(loginChoice){
+ const tabs=[...loginChoice.querySelectorAll('[data-login-tab]')];
+ const panels=tabs.map(tab=>document.getElementById(tab.getAttribute('aria-controls')));
+ function selectLogin(index,focus=false){
+  loginChoice.dataset.activeLogin=String(index);
+  tabs.forEach((tab,i)=>{tab.setAttribute('aria-selected',String(i===index));tab.tabIndex=i===index?0:-1;panels[i].inert=i!==index;panels[i].setAttribute('aria-hidden',String(i!==index));});
+  if(focus)tabs[index].focus();
+ }
+ tabs.forEach((tab,index)=>{
+  tab.addEventListener('click',()=>selectLogin(index));
+  tab.addEventListener('keydown',event=>{
+   const next=event.key==='ArrowRight'?(index+1)%tabs.length:event.key==='ArrowLeft'?(index+tabs.length-1)%tabs.length:event.key==='Home'?0:event.key==='End'?tabs.length-1:null;
+   if(next===null)return;event.preventDefault();selectLogin(next,true);
+  });
+ });
+ loginChoice.classList.add('is-enhanced');
+ selectLogin(document.body.dataset.loginRole==='admin'?1:0);
+}
 if(file&&field){
  const status=document.getElementById('file-status');
  const preview=document.querySelector('#feed-form [value="Y"][name="preview"]');

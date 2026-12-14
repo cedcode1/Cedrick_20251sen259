@@ -153,7 +153,7 @@ app.post("/login",(req,res)=>{
  const role=req.body.role;
  if(typeof role!=="string"||!Object.hasOwn(roles,role)||!secretEqual(req.body.password,roles[role].password)){
   if(++authFailures>=5){blockedUntil=Date.now()+60000;authFailures=0;}
-  return res.status(401).send(template({csrf:csrf(req),login:true,error:"That password did not work for this workspace. Use the password for the job named above."}));
+  return res.status(401).send(template({csrf:csrf(req),login:true,loginRole:role,error:"That password did not work for this workspace. Use the password for the job named above."}));
  }
  authFailures=0;req.session={role,issued:Date.now(),csrf:crypto.randomBytes(32).toString("hex")};return res.redirect(303,"/");
 });

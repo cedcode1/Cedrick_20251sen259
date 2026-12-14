@@ -16,6 +16,9 @@ test('sign-in makes each job and its password field explicit',()=>{
  assert.match(html,/name="role" value="supervisor"/);
  assert.match(html,/Staff records password/);
  assert.match(html,/Duty supervisor password/);
+ assert.match(html,/role="tablist"/);
+ assert.match(html,/aria-controls="supervisor-login"/);
+ assert.match(html,/aria-controls="admin-login"/);
  assert.doesNotMatch(html,/<select name="role">/);
 });
 function fixture(status='PROPOSED',coverage='PROPOSED') {

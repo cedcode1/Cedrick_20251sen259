@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ABANYERONDO · Duty workspace</title><link rel="stylesheet" href="/assets/authority.css"><script src="/assets/authority.js" defer></script></head>
-<body data-section="{{section}}" data-retry="{{retry}}">
+<body data-section="{{section}}" data-retry="{{retry}}" data-login-role="{{loginRole}}">
 <a class="skip" href="#main">Skip to content</a>
 <header class="topbar"><a class="brand" href="/">ABANYERONDO<span>Duty workspace</span></a>{{#if loggedIn}}<div class="account"><span>{{#if isAdmin}}Staff records administrator{{else}}Duty supervisor{{/if}}</span><form action="/logout" method="post">{{> token}}<button class="quiet">Sign out</button></form></div>{{/if}}</header>
 <p class="practice">Practice system · Uses fictional staff and contact details.</p>
@@ -11,9 +11,10 @@
 {{#if error}}<div class="message error" role="alert"><strong>We could not finish that action.</strong><p>{{error}}</p></div>{{/if}}
 {{#if notice}}<div class="message notice" role="status">{{notice}}</div>{{/if}}
 {{#if login}}
-<section class="login-choice"><p class="eyebrow">Welcome</p><h1>What work are you doing today?</h1><p>Choose your job below, then enter its website password.</p>
-<div class="login-grid"><div class="login-card"><h2>Confirm staff on duty</h2><p>For duty supervisors. Approve the suggested officer and record arrival or departure.</p><form action="/login" method="post">{{> token}}<input type="hidden" name="role" value="supervisor"><label>Duty supervisor password<input type="password" name="password" required autocomplete="current-password"></label><button>Open supervisor workspace</button></form></div>
-<div class="login-card"><h2>Manage staff and locations</h2><p>For staff records administrators. Add a signed staff file and set up duty locations.</p><form action="/login" method="post">{{> token}}<input type="hidden" name="role" value="admin"><label>Staff records password<input type="password" name="password" required autocomplete="current-password"></label><button>Open staff workspace</button></form></div></div></section>
+<section class="login-choice"><p class="eyebrow">Welcome</p><h1>What work are you doing today?</h1><p>Choose your job, then enter its website password.</p>
+<div class="login-switch" role="tablist" aria-label="Choose your job"><button type="button" id="supervisor-tab" role="tab" aria-controls="supervisor-login" aria-selected="true" data-login-tab="supervisor">Confirm staff on duty</button><button type="button" id="admin-tab" role="tab" aria-controls="admin-login" aria-selected="false" data-login-tab="admin">Manage staff and locations</button></div>
+<div class="login-viewport"><div class="login-track"><div class="login-card" id="supervisor-login" role="tabpanel" aria-labelledby="supervisor-tab"><h2>Confirm staff on duty</h2><p>For duty supervisors. Approve the suggested officer and record arrival or departure.</p><form action="/login" method="post">{{> token}}<input type="hidden" name="role" value="supervisor"><label>Duty supervisor password<input type="password" name="password" required autocomplete="current-password"></label><button>Open supervisor workspace</button></form></div>
+<div class="login-card" id="admin-login" role="tabpanel" aria-labelledby="admin-tab"><h2>Manage staff and locations</h2><p>For staff records administrators. Add a signed staff file and set up duty locations.</p><form action="/login" method="post">{{> token}}<input type="hidden" name="role" value="admin"><label>Staff records password<input type="password" name="password" required autocomplete="current-password"></label><button>Open staff workspace</button></form></div></div></div></section>
 {{else}}
 {{#unless unavailable}}
 <section id="overview" class="page-section" aria-labelledby="overview-title"><div class="page-heading"><p class="eyebrow">Your workspace</p><h1 id="overview-title">What needs attention?</h1><p>Start with a task below. All times use Kigali time (UTC+02:00).</p></div>

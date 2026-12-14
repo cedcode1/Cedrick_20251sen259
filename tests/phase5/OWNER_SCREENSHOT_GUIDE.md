@@ -26,7 +26,7 @@ In the second:
 npm run authority
 ```
 
-The sign-in page has separate cards for **Manage staff and locations** and **Confirm staff on duty**. Use `ABANY_AUTH_ADMIN_PASSWORD` for the first card and `ABANY_AUTH_SUP_PASSWORD` for the second. Their values are in the ignored local file `innovation\citizen-web\.env.authority`; these are website passwords, distinct from the Oracle passwords. Do not paste them into chat or screenshots.
+The sign-in page lets you slide between **Manage staff and locations** and **Confirm staff on duty**; it shows one password form at a time. Use `ABANY_AUTH_ADMIN_PASSWORD` for the first card and `ABANY_AUTH_SUP_PASSWORD` for the second. Their values are in the ignored local file `innovation\citizen-web\.env.authority`; these are website passwords, distinct from the Oracle passwords. Do not paste them into chat or screenshots.
 
 ## Prepare the synthetic scenario once
 
@@ -80,7 +80,7 @@ For `phase5_web_13_recovery_proof.png`, use a third CMD in `innovation\citizen-w
 
 | Filename | Steps | Expected evidence |
 |---|---|---|
-| `phase5_authority_01_signin.png` | Sign out, then open `http://127.0.0.1:3001/` before login. | Local authority workspace title, two clearly named sign-in cards, no session. |
+| `phase5_authority_01_signin.png` | Sign out, then open `http://127.0.0.1:3001/` before login. | Local authority workspace title, the role switch and one selected sign-in form, no session. |
 | `phase5_authority_02_document_preview.png` | As administrator, select `screenshots\phase5_owner_roster_active.signed.json`, click **Preview staff list**. | Valid signed synthetic source, 2 new staff, 0 updated/missing; preview says no changes saved and no staff file or officers are persisted. |
 | `phase5_authority_03_document_history.png` | Select the same file again and click **Save file**. Open **Received staff files** under **Staff files**. | Current document ID and two synthetic officers appear in history; no assignment or public contact is created automatically. |
 | `phase5_authority_04_target_plan.png` | Use **Plan duty** to create a period and find an officer for the named location. Open **Confirm duty** to see the proposed officer. | The planned location and one officer **Waiting for approval** are visible; the other eligible synthetic officer remains available. |

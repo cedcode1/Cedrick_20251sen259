@@ -1,3 +1,4 @@
+PASS Phone sign-in slides to one active job card, with hidden job removed from keyboard focus and no horizontal scroll
 PASS Desktop login and task navigation render without JavaScript errors or page overflow at 1365px
 PASS Actual cascading province → district → sector → cell → village controls select Gihanga by readable names
 PASS Rejected duty time shows a plain-language error and preserves calendar entries for correction
