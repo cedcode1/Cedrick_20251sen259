@@ -1,7 +1,7 @@
 # Phase V — Codex local Oracle execution and completion handoff
 
 **Student:** IRAKOZE PEACE CEDRICK (20251SEN259), Monday Group I. **Project:** ABANYERONDO.  
-**Branch:** `phase5-operational-hardening`. **Status:** live Oracle and HTTP acceptance verified on 13 December 2026; manual owner screenshots pending. See [runtime evidence and actual outcomes](../tests/phase5/README.md).
+**Branch:** `phase5-operational-hardening`. **Status:** C01–C09 controlled technical acceptance PASS on 14 December 2026, including actual nonempty HTTP/Oracle worker outage and restart. Implementation frozen for owner screenshots. See [runtime evidence and actual outcomes](../tests/phase5/README.md) and the [correction record](../tests/phase5/CONTROLLED_CORRECTIONS.md).
 
 Read [completion contract](PHASE5_COMPLETION_CONTRACT.md), [lecturer design answers](README.md), [scope](../docs/requirements/project_scope.md), and the Phase V test index. The original November 16 design governs, not an invented real-world policy. This is the single integrated acceptance run: no new feature forks, no unnecessary rewrite, and no false PASS.
 

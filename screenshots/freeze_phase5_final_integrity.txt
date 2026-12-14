@@ -1,0 +1,78 @@
+
+USER                                                                                                                                                                      
+--------------------------------------------------------------------------------------------------------------------------------                                          
+SYS_CONTEXT('USERENV','CON_NAME')                                                                                                                                         
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SYSTIMESTAMP                                                                                                                                                              
+---------------------------------------------------------------------------                                                                                               
+CEDRICK_ADMIN                                                                                                                                                             
+MON_20251SEN259_CEDRICK_AB_DB                                                                                                                                             
+14-DEC-26 05.03.08.093000 PM +02:00                                                                                                                                       
+                                                                                                                                                                          
+
+provinces expected=5 actual=5                                                                                                                                             
+districts expected=30 actual=30                                                                                                                                           
+sectors expected=416 actual=416                                                                                                                                           
+cells expected=2142 actual=2142                                                                                                                                           
+villages expected=14816 actual=14816                                                                                                                                      
+fixture officers expected=0 actual=0                                                                                                                                      
+fixture assignments expected=0 actual=0                                                                                                                                   
+fixture targets expected=0 actual=0                                                                                                                                       
+fixture documents expected=0 actual=0                                                                                                                                     
+fixture inbox expected=0 actual=0                                                                                                                                         
+fixture sources expected=0 actual=0                                                                                                                                       
+fixture posts expected=0 actual=0                                                                                                                                         
+fixture shifts expected=0 actual=0                                                                                                                                        
+fixture public channels expected=0 actual=0                                                                                                                               
+current-run workflow audit fixtures expected=0 actual=0                                                                                                                   
+protected original saved preferences expected=2 actual=2                                                                                                                  
+protected original lookup audit expected=18 actual=18                                                                                                                     
+compilation errors expected=0 actual=0                                                                                                                                    
+invalid objects expected=0 actual=0                                                                                                                                       
+private package grants to citizen expected=0 actual=0                                                                                                                     
+PASS: Final integrity, original records, application permissions and scoped cleanup                                                                                       
+
+PL/SQL procedure successfully completed.
+
+
+GRANTEE                                                                                                                                                                   
+--------------------------------------------------------------------------------------------------------------------------------                                          
+TABLE_NAME                                                                                                                       PRIVILEGE                                
+-------------------------------------------------------------------------------------------------------------------------------- ---------------------------------------- 
+ABANY_AUTH_ADMIN                                                                                                                                                          
+PKG_P5_WORKFLOW                                                                                                                  EXECUTE                                  
+                                                                                                                                                                          
+ABANY_AUTH_SUP                                                                                                                                                            
+PKG_P5_WORKFLOW                                                                                                                  EXECUTE                                  
+                                                                                                                                                                          
+ABANY_WEB                                                                                                                                                                 
+CELL                                                                                                                             SELECT                                   
+                                                                                                                                                                          
+
+GRANTEE                                                                                                                                                                   
+--------------------------------------------------------------------------------------------------------------------------------                                          
+TABLE_NAME                                                                                                                       PRIVILEGE                                
+-------------------------------------------------------------------------------------------------------------------------------- ---------------------------------------- 
+ABANY_WEB                                                                                                                                                                 
+DISTRICT                                                                                                                         SELECT                                   
+                                                                                                                                                                          
+ABANY_WEB                                                                                                                                                                 
+PKG_ABANY_PUBLIC                                                                                                                 EXECUTE                                  
+                                                                                                                                                                          
+ABANY_WEB                                                                                                                                                                 
+PROVINCE                                                                                                                         SELECT                                   
+                                                                                                                                                                          
+
+GRANTEE                                                                                                                                                                   
+--------------------------------------------------------------------------------------------------------------------------------                                          
+TABLE_NAME                                                                                                                       PRIVILEGE                                
+-------------------------------------------------------------------------------------------------------------------------------- ---------------------------------------- 
+ABANY_WEB                                                                                                                                                                 
+SECTOR                                                                                                                           SELECT                                   
+                                                                                                                                                                          
+ABANY_WEB                                                                                                                                                                 
+VILLAGE                                                                                                                          SELECT                                   
+                                                                                                                                                                          
+
+8 rows selected.
+

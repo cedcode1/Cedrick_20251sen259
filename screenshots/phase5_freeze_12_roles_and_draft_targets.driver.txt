@@ -1,0 +1,30 @@
+
+CONNECTED_USER
+--------------------------------------------------------------------------------------------------------------------------------
+PDB_NAME
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+OBSERVED_AT
+---------------------------------------------------------------------------
+CEDRICK_ADMIN
+MON_20251SEN259_CEDRICK_AB_DB
+14-DEC-26 05.01.54.161000 PM +02:00
+
+
+PASS: Recovery admin can propose both targeted duties
+PASS: Admin denied on valid proposal with -20860
+PASS: Admin denied on valid public contact with -20860
+PASS: Supervisor denied source disable with -20860
+PASS: Failed target removal preserves its complete proposal
+PASS: Draft target removed
+PASS: Target removal atomically cancels the unconfirmed proposal with the supplied reason
+PASS: Proposal cancellation has actor, transition and reason in audit history
+PASS: Worker does not recreate the removed target or its proposal
+PASS: Empty draft target can be removed
+PASS: Admin denied on valid attendance with -20860
+PASS: Approved target is protected
+PASS: Sibling target retains its original proposal and can be independently verified
+PASS: Active assignment remains protected
+PASS: All role and target fixtures rolled back
+
+PL/SQL procedure successfully completed.
+

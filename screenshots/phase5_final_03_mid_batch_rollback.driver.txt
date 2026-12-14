@@ -1,0 +1,22 @@
+
+DB_USER
+--------------------------------------------------------------------------------------------------------------------------------
+PDB
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+CEDRICK_ADMIN
+MON_20251SEN259_CEDRICK_AB_DB
+
+
+PASS: Baseline enrollment committed to current uncommitted transaction
+PASS: Mid-batch event collision raised controlled error -20811
+PASS: No partially enrolled officers from failed batch
+PASS: No partial event from failed batch
+PASS: Pre-existing source officer survived package SAVEPOINT rollback
+PASS: Caller ROLLBACK removed all synthetic fixtures
+ALL PHASE V ATOMICITY TESTS PASSED.
+
+PL/SQL procedure successfully completed.
+
+
+Rollback complete.
+

@@ -24,6 +24,7 @@ END;
 -- Reviewed additive upgrade: DDL commits; use a backup and no open transactions.
 @plsql/upgrade/15_roster_schema.sql
 @plsql/upgrade/16_workflow_schema.sql
+@plsql/upgrade/19_pending_event_backfill.sql
 @database/ddl/08_operational_views.sql
 @database/ddl/09_operational_api.sql
 @database/ddl/11_public_citizen_api.sql

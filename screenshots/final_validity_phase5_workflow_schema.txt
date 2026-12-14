@@ -1,0 +1,65 @@
+
+USER                                                                                                                                                                                          
+--------------------------------------------------------------------------------------------------------------------------------                                                              
+SYS_CONTEXT('USERENV','CON_NAME')                                                                                                                                                             
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SYSTIMESTAMP                                                                                                                                                                                  
+---------------------------------------------------------------------------                                                                                                                   
+CEDRICK_ADMIN                                                                                                                                                                                 
+MON_20251SEN259_CEDRICK_AB_DB                                                                                                                                                                 
+14-DEC-26 11.11.18.602000 AM +02:00                                                                                                                                                           
+                                                                                                                                                                                              
+
+
+OBJECT_NAME                                                                                                                      OBJECT_TYPE             STATUS                               
+-------------------------------------------------------------------------------------------------------------------------------- ----------------------- -------                              
+P5_FEED_EVENT                                                                                                                    TABLE                   VALID                                
+P5_OPER_LOCK                                                                                                                     TABLE                   VALID                                
+P5_PLAN_TARGET                                                                                                                   TABLE                   VALID                                
+P5_SEARCH_RESULT                                                                                                                 TABLE                   VALID                                
+P5_WORKFLOW_AUDIT                                                                                                                TABLE                   VALID                                
+PERSONNEL_ROSTER_DOCUMENT                                                                                                        TABLE                   VALID                                
+PKG_P5_WORKFLOW                                                                                                                  PACKAGE                 VALID                                
+PKG_P5_WORKFLOW                                                                                                                  PACKAGE BODY            VALID                                
+
+8 rows selected.
+
+
+no rows selected
+
+
+GRANTEE                                                                                                                                                                                       
+--------------------------------------------------------------------------------------------------------------------------------                                                              
+TABLE_NAME                                                                                                                       PRIVILEGE                                                    
+-------------------------------------------------------------------------------------------------------------------------------- ----------------------------------------                     
+ABANY_AUTH_ADMIN                                                                                                                                                                              
+PKG_P5_WORKFLOW                                                                                                                  EXECUTE                                                      
+                                                                                                                                                                                              
+ABANY_AUTH_SUP                                                                                                                                                                                
+PKG_P5_WORKFLOW                                                                                                                  EXECUTE                                                      
+                                                                                                                                                                                              
+ABANY_WEB                                                                                                                                                                                     
+CELL                                                                                                                             SELECT                                                       
+                                                                                                                                                                                              
+ABANY_WEB                                                                                                                                                                                     
+DISTRICT                                                                                                                         SELECT                                                       
+                                                                                                                                                                                              
+ABANY_WEB                                                                                                                                                                                     
+PKG_ABANY_PUBLIC                                                                                                                 EXECUTE                                                      
+                                                                                                                                                                                              
+ABANY_WEB                                                                                                                                                                                     
+PROVINCE                                                                                                                         SELECT                                                       
+                                                                                                                                                                                              
+ABANY_WEB                                                                                                                                                                                     
+SECTOR                                                                                                                           SELECT                                                       
+                                                                                                                                                                                              
+ABANY_WEB                                                                                                                                                                                     
+VILLAGE                                                                                                                          SELECT                                                       
+                                                                                                                                                                                              
+
+8 rows selected.
+
+PASS: workflow objects, compilation, existing geography and configured object grants                                                                                                          
+
+PL/SQL procedure successfully completed.
+

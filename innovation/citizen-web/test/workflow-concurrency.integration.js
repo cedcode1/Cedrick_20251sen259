@@ -9,7 +9,7 @@ const path=require("node:path");
 const fs=require("node:fs");
 const db=require("oracledb");
 db.outFormat=db.OUT_FORMAT_OBJECT;
-const evidence=path.resolve(__dirname,"../../../screenshots/phase5_concurrency_output.txt");
+const evidence=process.env.ABANY_TEST_OUTPUT||path.resolve(__dirname,"../../../screenshots/phase5_concurrency_output.txt");
 const log=[];
 function pass(s){log.push("PASS: "+s);}
 function outNumber(){return {dir:db.BIND_OUT,type:db.NUMBER};}
@@ -67,6 +67,14 @@ async function main(){
   assert.equal(live,1);
   assert.equal(await count(owner,"SELECT COUNT(*) N FROM vw_verified_duty_contacts WHERE post_id=:p",{p:postId}),0);
   pass("Two concurrent reconciliations created exactly one live proposal; it remains hidden before approval and arrival");
+  await Promise.all([
+   call(sup,"BEGIN cedrick_admin.pkg_p5_workflow.configure(:actor,'TARGET_REMOVE',:shift,:post,:result,:reason); END;",{
+    actor:'P5_WORKFLOW_SUPERVISOR',shift:String(shiftId),post:String(postId),result:outNumber(),reason:'Synthetic concurrent draft correction'}),
+   runReconcile(adminB,'P5_WORKFLOW_ADMIN')
+  ]);
+  assert.equal(await count(owner,'SELECT COUNT(*) N FROM p5_plan_target WHERE shift_id=:h AND post_id=:p',{h:shiftId,p:postId}),0);
+  assert.equal(await count(owner,"SELECT COUNT(*) N FROM duty_assignment WHERE shift_id=:h AND post_id=:p AND assignment_status IN ('PROPOSED','APPROVED','ACTIVE')",{h:shiftId,p:postId}),0);
+  pass('Concurrent draft removal and recovery preserve cancellation and never recreate the removed target');
   started=true;
  }catch(err){failed=err;log.push("FAILED during "+stage+": "+(err.code||"")+" "+err.message);}
  finally{

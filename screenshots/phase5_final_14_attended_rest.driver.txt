@@ -1,0 +1,25 @@
+
+USER
+--------------------------------------------------------------------------------
+SYS_CONTEXT('USERENV','CON_NAME')
+--------------------------------------------------------------------------------
+SYSTIMESTAMP
+---------------------------------------------------------------------------
+CEDRICK_ADMIN
+MON_20251SEN259_CEDRICK_AB_DB
+14-DEC-26 11.16.41.781000 AM +02:00
+
+
+PASS: Cancellation after confirmed attendance actual code=-20513
+PASS: Cancellation before attendance actual code=0
+PASS: Normal completed work rest actual code=-20513
+PASS: Emergency release short rest actual code=-20513
+PASS: Absent officer has no worked interval actual code=0
+PASS: Authoritative cancellation retains work actual code=-20513
+PASS: Exact rest boundary after release actual code=0
+PASS: Uncertain departure reserves scheduled end actual code=-20513
+PASS: Open planned duty overlaps actual code=-20513
+PASS: All rest fixtures and policy changes rolled back
+
+PL/SQL procedure successfully completed.
+

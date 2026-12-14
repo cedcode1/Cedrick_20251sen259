@@ -119,9 +119,10 @@ app.post("/action",requireAuth,async(req,res)=>{
  const role=req.session.role; let action,result={},preview=false,automatic=true;
  try{
   action=scalar(req,"action",40);
+  if((dutyActions.has(action)||action==='CONTACT_APPROVE')&&role!=="supervisor")return res.status(403).send("Supervisor decision required.");
   if(adminConfig.has(action)||commonConfig.has(action)){
    if(adminConfig.has(action)&&role!=="admin")return res.status(403).send("Administrator action required.");
-   result=await mutate(role,"BEGIN "+workflow+".configure(:actor,:action,:a,:b,:result); END;",{action,a:scalar(req,"a"),b:optional(req,"b"),result:outNum()});
+   result=await mutate(role,"BEGIN "+workflow+".configure(:actor,:action,:a,:b,:result,:reason); END;",{action,a:scalar(req,"a"),b:optional(req,"b"),result:outNum(),reason:optional(req,"reason")});
   }else if(action==="SHIFT"){
    result=await mutate(role,"BEGIN "+workflow+".create_shift(:actor,:a,:b,:result); END;",{a:scalar(req,"a",40),b:scalar(req,"b",40),result:outNum()});
    automatic=false;

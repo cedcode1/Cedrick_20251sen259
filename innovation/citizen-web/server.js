@@ -129,7 +129,11 @@ app.get("/location-options", async (req, res) => {
         `SELECT ${def.key} AS ID, ${def.label} AS NAME FROM cedrick_admin.${def.table} WHERE ${def.parent}=:parent ORDER BY ${def.label}`,
         { parent }
       );
-      return result.rows;
+      const names = new Map();
+      if (def.table === 'village') {
+        for (const row of result.rows) names.set(row.NAME, (names.get(row.NAME) || 0) + 1);
+      }
+      return result.rows.map(row => ({ ...row, DISPLAY_NAME: names.get(row.NAME) > 1 ? `${row.NAME} (${row.ID})` : row.NAME }));
     });
     res.json(rows);
   } catch (err) {
@@ -183,26 +187,32 @@ app.post("/search", async (req, res) => {
       let cur;
       try {
         const r = await conn.execute(
-          "BEGIN cedrick_admin.pkg_abany_public.search_demo_duty(:level,:place,:client,:contacts,:total,:fallback); END;",
+          "BEGIN cedrick_admin.pkg_abany_public.search_demo_duty(:level,:place,:client,:contacts,:total,:fallback,:checkedAt); END;",
           { level: def.table.toUpperCase(), place: selectedKey, client: s.clientKey,
             contacts: { dir: oracledb.BIND_OUT, type: oracledb.CURSOR },
             total: { dir: oracledb.BIND_OUT, type: oracledb.NUMBER },
-            fallback: { dir: oracledb.BIND_OUT, type: oracledb.STRING, maxSize: 1 } }
+            fallback: { dir: oracledb.BIND_OUT, type: oracledb.STRING, maxSize: 1 },
+            checkedAt: { dir: oracledb.BIND_OUT, type: oracledb.STRING, maxSize: 40 } }
         );
         cur = r.outBinds.contacts;
         // The extra row detects truncation from the same cursor as the visible results.
         const rows = await cur.getRows(101);
         await cur.close(); cur = null;
+        const observedAt = Date.parse(r.outBinds.checkedAt);
+        if (!Number.isFinite(observedAt) || rows.some(row => !Number.isFinite(Date.parse(row.VALID_UNTIL_UTC)) || Date.parse(row.VALID_UNTIL_UTC) <= observedAt)) {
+          throw new Error('Invalid or expired Oracle validity metadata');
+        }
+        const validForMs = Math.min(60000, ...rows.map(row => Date.parse(row.VALID_UNTIL_UTC) - observedAt));
         await conn.commit();  // persist audit row only after successful fetch
         const contacts = rows.slice(0, 100).map(x => ({
-          post: x.POST_LABEL, label: x.CONTACT_LABEL,
+          post: x.POST_LABEL, label: x.CONTACT_LABEL, validUntil: x.VALID_UNTIL_UTC,
           value: x.CONTACT_VALUE, channel: x.CHANNEL_TYPE,
           demoAliases: x.DEMO_OFFICER_ALIASES || null,
           shiftEnd: x.EARLIEST_SHIFT_END ? new Date(x.EARLIEST_SHIFT_END).toLocaleString('en-RW', { timeZone: 'Africa/Kigali' }) : '',
           verified: x.LAST_VERIFIED_AT ? new Date(x.LAST_VERIFIED_AT).toLocaleString("en-RW", { timeZone: "Africa/Kigali" }) : ""
         }));
         return { data: {
-          ...data, searchDone: true, contacts, resultCount: contacts.length,
+          ...data, searchDone: true, contacts, resultCount: contacts.length, validForMs,
           truncated: rows.length > contacts.length, fallback: contacts.length === 0,
           selectedName, selectedLevel: def.table, selectedKey, checkedAt: new Date().toLocaleString('en-RW', { timeZone: 'Africa/Kigali' })
         }, status: 200 };

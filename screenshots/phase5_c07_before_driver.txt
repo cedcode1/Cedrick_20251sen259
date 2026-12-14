@@ -1,0 +1,26 @@
+
+CONNECTED_USER
+--------------------------------------------------------------------------------
+PDB_NAME
+--------------------------------------------------------------------------------
+OBSERVED_AT
+---------------------------------------------------------------------------
+CEDRICK_ADMIN
+MON_20251SEN259_CEDRICK_AB_DB
+14-DEC-26 11.00.05.009000 AM +02:00
+
+
+DECLARE
+*
+ERROR at line 1:
+ORA-20901: FAIL: New NULL alias expected -20807, observed -1400
+ORA-06512: at line 43
+ORA-06512: at line 13
+ORA-01400: cannot insert NULL into
+("CEDRICK_ADMIN"."OFFICER_REFERENCE"."PUBLIC_ALIAS")
+ORA-06512: at "CEDRICK_ADMIN.PKG_P5_PERSONNEL_INTAKE", line 159
+ORA-06512: at "CEDRICK_ADMIN.PKG_P5_PERSONNEL_INTAKE", line 124
+ORA-06512: at line 9
+ORA-06512: at line 31
+
+

@@ -1,0 +1,6 @@
+PASS: citizen DB account can execute only public facade.
+PASS: management package and operational tables are NOT directly granted to
+citizen DB account.
+
+PL/SQL procedure successfully completed.
+

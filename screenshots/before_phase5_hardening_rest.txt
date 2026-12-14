@@ -1,0 +1,22 @@
+
+USER                                                                            
+--------------------------------------------------------------------------------
+SYS_CONTEXT('USERENV','CON_NAME')                                               
+--------------------------------------------------------------------------------
+SYSTIMESTAMP                                                                    
+---------------------------------------------------------------------------     
+CEDRICK_ADMIN                                                                   
+MON_20251SEN259_CEDRICK_AB_DB                                                   
+14-DEC-26 11.07.02.212000 AM +02:00                                             
+                                                                                
+
+DECLARE
+*
+ERROR at line 1:
+ORA-20901: FAIL Cancellation after confirmed attendance expected blocked=Y 
+actual=0 
+ORA-06512: at line 47 
+ORA-06512: at line 23 
+ORA-06512: at line 36 
+
+

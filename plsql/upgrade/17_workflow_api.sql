@@ -5,7 +5,7 @@
 SET SERVEROUTPUT ON
 WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 CREATE OR REPLACE PACKAGE pkg_p5_workflow AUTHID DEFINER AS
- PROCEDURE configure(p_actor IN VARCHAR2,p_action IN VARCHAR2,p_a IN VARCHAR2,p_b IN VARCHAR2,p_result OUT NUMBER);
+ PROCEDURE configure(p_actor IN VARCHAR2,p_action IN VARCHAR2,p_a IN VARCHAR2,p_b IN VARCHAR2,p_result OUT NUMBER,p_reason IN VARCHAR2 DEFAULT NULL);
  PROCEDURE create_shift(p_actor IN VARCHAR2,p_start IN VARCHAR2,p_end IN VARCHAR2,p_result OUT NUMBER);
  PROCEDURE duty_action(p_actor IN VARCHAR2,p_action IN VARCHAR2,p_assignment IN NUMBER,p_value IN VARCHAR2,p_reason IN VARCHAR2,p_result OUT NUMBER);
  PROCEDURE import_roster(p_actor IN VARCHAR2,p_payload IN CLOB,p_allow_missing IN CHAR,p_preview IN CHAR,
@@ -21,7 +21,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_workflow AS
  PROCEDURE lock_ops IS v_id NUMBER; BEGIN
   SELECT mutex_id INTO v_id FROM p5_oper_lock WHERE mutex_id=1 FOR UPDATE;
  END;
- FUNCTION actor(p_login VARCHAR2,p_admin CHAR DEFAULT 'N') RETURN NUMBER IS v_id NUMBER; v_session VARCHAR2(128); BEGIN
+ FUNCTION actor(p_login VARCHAR2,p_admin CHAR DEFAULT 'N',p_supervisor CHAR DEFAULT 'N') RETURN NUMBER IS v_id NUMBER; v_session VARCHAR2(128); BEGIN
   v_session:=SYS_CONTEXT('USERENV','SESSION_USER');
   IF v_session='ABANY_AUTH_SUP' AND p_admin='Y' THEN RAISE_APPLICATION_ERROR(-20860,'Administrator session required.'); END IF;
   IF v_session<>'CEDRICK_ADMIN' AND NOT (v_session='ABANY_AUTH_ADMIN' AND p_login='P5_WORKFLOW_ADMIN')
@@ -30,7 +30,8 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_workflow AS
   END IF;
   SELECT user_id INTO v_id FROM authority_user
    WHERE login_name=p_login AND SUBSTR(login_name,1,12)='P5_WORKFLOW_' AND active_flag='Y'
-    AND (user_role='ADMIN' OR (p_admin='N' AND user_role='SUPERVISOR'));
+    AND (user_role='ADMIN' OR (p_admin='N' AND user_role='SUPERVISOR'))
+    AND (p_supervisor='N' OR user_role='SUPERVISOR');
   RETURN v_id;
  EXCEPTION WHEN NO_DATA_FOUND THEN RAISE_APPLICATION_ERROR(-20860,'Active academic authority account required.');
  END;
@@ -72,12 +73,12 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_workflow AS
   IF v_text IS NULL OR TRIM(v_text)<>v_text THEN RAISE_APPLICATION_ERROR(-20864,'Nonempty trimmed field required: '||p_key); END IF;
   RETURN v_text;
  END;
- PROCEDURE configure(p_actor IN VARCHAR2,p_action IN VARCHAR2,p_a IN VARCHAR2,p_b IN VARCHAR2,p_result OUT NUMBER) IS
+ PROCEDURE configure(p_actor IN VARCHAR2,p_action IN VARCHAR2,p_a IN VARCHAR2,p_b IN VARCHAR2,p_result OUT NUMBER,p_reason IN VARCHAR2 DEFAULT NULL) IS
   v_actor NUMBER; v_id NUMBER; v_shift_id NUMBER; v_n NUMBER; v_state VARCHAR2(15); v_expiry TIMESTAMP WITH TIME ZONE;
  BEGIN
   SAVEPOINT workflow_config;
   lock_ops;
-  v_actor:=actor(p_actor,CASE WHEN p_action IN ('SOURCE','SOURCE_DISABLE','SOURCE_ENABLE','REST_MINUTES','POST','POST_DISABLE','POST_ENABLE','COVERAGE','COVERAGE_REMOVE','CONTACT') THEN 'Y' ELSE 'N' END);
+  v_actor:=actor(p_actor,CASE WHEN p_action IN ('SOURCE','SOURCE_DISABLE','SOURCE_ENABLE','REST_MINUTES','POST','POST_DISABLE','POST_ENABLE','COVERAGE','COVERAGE_REMOVE','CONTACT') THEN 'Y' ELSE 'N' END,CASE WHEN p_action='CONTACT_APPROVE' THEN 'Y' ELSE 'N' END);
   p_result:=NULL;
   CASE p_action
    WHEN 'SOURCE' THEN
@@ -138,8 +139,13 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_workflow AS
     v_id:=num(p_b); v_shift_id:=num(p_a); require_post(v_id);
     SELECT shift_status INTO v_state FROM duty_shift WHERE shift_id=v_shift_id AND shift_end>SYSTIMESTAMP FOR UPDATE;
     IF v_state<>'DRAFT' THEN RAISE_APPLICATION_ERROR(-20861,'Only draft targets can be removed.'); END IF;
-    SELECT COUNT(*) INTO v_n FROM duty_assignment WHERE shift_id=v_shift_id AND post_id=v_id AND assignment_status IN ('PROPOSED','APPROVED','ACTIVE');
-    IF v_n>0 THEN RAISE_APPLICATION_ERROR(-20861,'Cancel or override the proposal before removing its target.'); END IF;
+    SELECT COUNT(*) INTO v_n FROM duty_assignment WHERE shift_id=v_shift_id AND post_id=v_id AND assignment_status IN ('APPROVED','ACTIVE');
+    IF v_n>0 THEN RAISE_APPLICATION_ERROR(-20861,'Confirmed duty protects this target.'); END IF;
+    IF p_reason IS NULL OR LENGTH(TRIM(p_reason))<5 THEN RAISE_APPLICATION_ERROR(-20861,'Target removal requires a meaningful reason.'); END IF;
+    FOR a IN (SELECT assignment_id FROM duty_assignment WHERE shift_id=v_shift_id AND post_id=v_id AND assignment_status='PROPOSED' FOR UPDATE) LOOP
+     UPDATE duty_assignment SET assignment_status='CANCELLED',released_at=SYSTIMESTAMP,change_reason=TRIM(p_reason) WHERE assignment_id=a.assignment_id;
+     INSERT INTO duty_change_log(assignment_id,changed_by,old_status,new_status,change_reason) VALUES(a.assignment_id,v_actor,'PROPOSED','CANCELLED',TRIM(p_reason));
+    END LOOP;
     DELETE FROM p5_plan_target WHERE shift_id=v_shift_id AND post_id=v_id;
     IF SQL%ROWCOUNT<>1 THEN RAISE_APPLICATION_ERROR(-20861,'Target not found.'); END IF;
    WHEN 'CONTACT' THEN
@@ -162,7 +168,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_workflow AS
     UPDATE public_duty_contact SET approved_flag='N',approved_by=v_actor,approved_at=SYSTIMESTAMP WHERE contact_id=v_id;
    ELSE RAISE_APPLICATION_ERROR(-20861,'Unknown configuration action.');
   END CASE;
-  log_action(p_actor,p_action,COALESCE(TO_CHAR(p_result),p_a),'Academic workflow configuration');
+  log_action(p_actor,p_action,COALESCE(TO_CHAR(p_result),p_a),CASE WHEN p_action='TARGET_REMOVE' THEN 'Post='||p_b||'; '||TRIM(p_reason) ELSE 'Academic workflow configuration' END);
  EXCEPTION WHEN OTHERS THEN ROLLBACK TO workflow_config; RAISE;
  END;
  PROCEDURE create_shift(p_actor IN VARCHAR2,p_start IN VARCHAR2,p_end IN VARCHAR2,p_result OUT NUMBER) IS
@@ -177,7 +183,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_workflow AS
  PROCEDURE duty_action(p_actor IN VARCHAR2,p_action IN VARCHAR2,p_assignment IN NUMBER,p_value IN VARCHAR2,p_reason IN VARCHAR2,p_result OUT NUMBER) IS
   v_actor NUMBER; v_post NUMBER; v_shift NUMBER; v_state VARCHAR2(20); v_count NUMBER; v_old NUMBER; v_new NUMBER;
  BEGIN
-  SAVEPOINT workflow_action; lock_ops; v_actor:=actor(p_actor); p_result:=NULL;
+  SAVEPOINT workflow_action; lock_ops; v_actor:=actor(p_actor,'N','Y'); p_result:=NULL;
   SELECT a.post_id,a.shift_id,a.assignment_status,a.officer_id INTO v_post,v_shift,v_state,v_old
    FROM duty_assignment a JOIN p5_plan_target t ON t.shift_id=a.shift_id AND t.post_id=a.post_id
    JOIN officer_reference o ON o.officer_id=a.officer_id WHERE a.assignment_id=p_assignment

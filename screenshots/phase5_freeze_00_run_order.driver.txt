@@ -1,0 +1,266 @@
+
+CONNECTED_USER
+--------------------------------------------------------------------------------------------------------------------------------
+PDB_NAME
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+CHECKED_AT
+--------------------------
+CEDRICK_ADMIN
+MON_20251SEN259_CEDRICK_AB_DB
+2026-12-14 17:01:46 +02:00
+
+
+
+PL/SQL procedure successfully completed.
+
+
+PL/SQL procedure successfully completed.
+
+
+PL/SQL procedure successfully completed.
+
+Pending-event cutoff backfill reconciled 0 officer rows.
+
+PL/SQL procedure successfully completed.
+
+
+View created.
+
+
+View created.
+
+
+View created.
+
+Operational views compiled. VERIFY USER_ERRORS/USER_OBJECTS before trusting results.
+
+Package created.
+
+No errors.
+
+Package body created.
+
+No errors.
+
+OBJECT_NAME															 OBJECT_TYPE		 STATUS
+-------------------------------------------------------------------------------------------------------------------------------- ----------------------- -------
+PKG_ABANYERONDO 														 PACKAGE		 VALID
+PKG_ABANYERONDO 														 PACKAGE BODY		 VALID
+VW_VERIFIED_DUTY_CONTACTS													 VIEW			 VALID
+
+
+PL/SQL procedure successfully completed.
+
+
+Package created.
+
+No errors.
+
+Package body created.
+
+No errors.
+
+OBJECT_NAME															 OBJECT_TYPE		 STATUS
+-------------------------------------------------------------------------------------------------------------------------------- ----------------------- -------
+PKG_ABANY_PUBLIC														 PACKAGE		 VALID
+PKG_ABANY_PUBLIC														 PACKAGE BODY		 VALID
+
+
+Package created.
+
+No errors.
+
+Package body created.
+
+No errors.
+
+OBJECT_NAME															 OBJECT_TYPE		 STATUS
+-------------------------------------------------------------------------------------------------------------------------------- ----------------------- -------
+PKG_P5_PERSONNEL_INTAKE 													 PACKAGE		 VALID
+PKG_P5_PERSONNEL_INTAKE 													 PACKAGE BODY		 VALID
+
+
+Function created.
+
+No errors.
+
+Function created.
+
+No errors.
+
+Function created.
+
+No errors.
+
+Function created.
+
+No errors.
+
+Procedure created.
+
+No errors.
+
+Procedure created.
+
+No errors.
+
+Procedure created.
+
+No errors.
+
+Procedure created.
+
+No errors.
+
+Trigger created.
+
+No errors.
+
+Package created.
+
+No errors.
+
+Package body created.
+
+No errors.
+
+PL/SQL procedure successfully completed.
+
+
+Package created.
+
+No errors.
+
+Package body created.
+
+No errors.
+
+PL/SQL procedure successfully completed.
+
+
+DB_USER
+--------------------------------------------------------------------------------------------------------------------------------
+PDB
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+OBSERVED_AT
+--------------------------
+CEDRICK_ADMIN
+MON_20251SEN259_CEDRICK_AB_DB
+2026-12-14 17:01:51 +02:00
+
+
+
+OBJECT_NAME															 OBJECT_TYPE		 STATUS
+-------------------------------------------------------------------------------------------------------------------------------- ----------------------- -------
+FN_P5_OFFICER_ELIGIBLE														 FUNCTION		 VALID
+FN_P5_POST_COVERS														 FUNCTION		 VALID
+FN_P5_SHIFT_MINUTES_LEFT													 FUNCTION		 VALID
+FN_P5_VILLAGE_CONTACT_COUNT													 FUNCTION		 VALID
+PKG_ABANYERONDO 														 PACKAGE		 VALID
+PKG_ABANYERONDO 														 PACKAGE BODY		 VALID
+PKG_ABANY_PUBLIC														 PACKAGE		 VALID
+PKG_ABANY_PUBLIC														 PACKAGE BODY		 VALID
+PKG_P5_PERSONNEL_INTAKE 													 PACKAGE		 VALID
+PKG_P5_PERSONNEL_INTAKE 													 PACKAGE BODY		 VALID
+PR_P5_CONFIRM_ATTENDANCE													 PROCEDURE		 VALID
+PR_P5_ENROLL_ONE														 PROCEDURE		 VALID
+PR_P5_PREPARE_PLAN														 PROCEDURE		 VALID
+PR_P5_RELEASE_DUTY														 PROCEDURE		 VALID
+TRG_P5_EVENT_SOURCE_GUARD													 TRIGGER		 VALID
+VW_VERIFIED_DUTY_CONTACTS													 VIEW			 VALID
+
+16 rows selected.
+
+
+no rows selected
+
+PASS: all 11 Phase V Oracle objects compiled VALID.
+
+PL/SQL procedure successfully completed.
+
+
+OBJECT_NAME															 OBJECT_TYPE		 STATUS
+-------------------------------------------------------------------------------------------------------------------------------- ----------------------- -------
+PERSONNEL_ROSTER_DOCUMENT													 TABLE			 VALID
+PKG_ABANYERONDO 														 PACKAGE		 VALID
+PKG_ABANYERONDO 														 PACKAGE BODY		 VALID
+PKG_ABANY_PUBLIC														 PACKAGE		 VALID
+PKG_ABANY_PUBLIC														 PACKAGE BODY		 VALID
+PKG_P5_ROSTER															 PACKAGE		 VALID
+PKG_P5_ROSTER															 PACKAGE BODY		 VALID
+VW_VERIFIED_DUTY_CONTACTS													 VIEW			 VALID
+
+8 rows selected.
+
+
+no rows selected
+
+
+PL/SQL procedure successfully completed.
+
+
+USER
+--------------------------------------------------------------------------------------------------------------------------------
+SYS_CONTEXT('USERENV','CON_NAME')
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+SYSTIMESTAMP
+---------------------------------------------------------------------------
+CEDRICK_ADMIN
+MON_20251SEN259_CEDRICK_AB_DB
+14-DEC-26 05.01.51.546000 PM +02:00
+
+
+
+OBJECT_NAME															 OBJECT_TYPE		 STATUS
+-------------------------------------------------------------------------------------------------------------------------------- ----------------------- -------
+P5_FEED_EVENT															 TABLE			 VALID
+P5_OPER_LOCK															 TABLE			 VALID
+P5_PLAN_TARGET															 TABLE			 VALID
+P5_SEARCH_RESULT														 TABLE			 VALID
+P5_WORKFLOW_AUDIT														 TABLE			 VALID
+PERSONNEL_ROSTER_DOCUMENT													 TABLE			 VALID
+PKG_P5_WORKFLOW 														 PACKAGE		 VALID
+PKG_P5_WORKFLOW 														 PACKAGE BODY		 VALID
+
+8 rows selected.
+
+
+no rows selected
+
+
+GRANTEE
+--------------------------------------------------------------------------------------------------------------------------------
+TABLE_NAME															 PRIVILEGE
+-------------------------------------------------------------------------------------------------------------------------------- ----------------------------------------
+ABANY_AUTH_ADMIN
+PKG_P5_WORKFLOW 														 EXECUTE
+
+ABANY_AUTH_SUP
+PKG_P5_WORKFLOW 														 EXECUTE
+
+ABANY_WEB
+CELL																 SELECT
+
+ABANY_WEB
+DISTRICT															 SELECT
+
+ABANY_WEB
+PKG_ABANY_PUBLIC														 EXECUTE
+
+ABANY_WEB
+PROVINCE															 SELECT
+
+ABANY_WEB
+SECTOR																 SELECT
+
+ABANY_WEB
+VILLAGE 															 SELECT
+
+
+8 rows selected.
+
+PASS: workflow objects, compilation, existing geography and configured object grants
+
+PL/SQL procedure successfully completed.
+
+Phase V scripts attempted: inspect USER_ERRORS and only proceed when VALID.

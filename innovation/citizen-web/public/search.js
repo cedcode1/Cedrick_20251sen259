@@ -27,7 +27,7 @@ if (form) {
       for (const item of locations) {
         const option = document.createElement("option");
         option.value = item.ID;
-        option.textContent = item.NAME;
+        option.textContent = item.DISPLAY_NAME || item.NAME;
         target.append(option);
       }
       target.disabled = locations.length === 0;
@@ -59,17 +59,26 @@ if (form) {
 // Never let an unattended page indefinitely claim a duty contact is current.
 const results = document.querySelector?.(".results");
 if (results && typeof results.querySelectorAll === "function" && typeof setTimeout === "function") {
-  const expires = Date.now() + 60000;
-  function expireResults() {
-    if (Date.now() < expires || results.dataset.expired) return;
+  const lifetime = Number(results.dataset.validForMs);
+  // Navigation time conservatively includes response transit and parsing, independent of wall-clock offset.
+  const navigationMs = typeof performance !== 'undefined' ? performance.now() : 0;
+  const remaining = Number.isFinite(lifetime) ? Math.max(0, Math.min(60000, lifetime) - navigationMs) : 0;
+  const expires = Date.now() + remaining;
+  const monotonicExpires = navigationMs + remaining;
+  function expireResults(event) {
+    const elapsed = typeof performance !== 'undefined' && performance.now() >= monotonicExpires;
+    if (!(event?.persisted || elapsed || Date.now() >= expires) || results.dataset.expired) return;
     results.dataset.expired = "true";
     results.querySelectorAll(".contact").forEach(el => el.remove());
+    const count = results.querySelector?.('[data-result-count]');
+    if (count) count.textContent = 'Results need verification.';
     const message = document.createElement("p");
     message.setAttribute("role", "status");
     message.textContent = "These results have expired. Refresh verified results before relying on them. In an emergency call 112.";
     results.append(message);
   }
-  setTimeout(expireResults, 60000);
+  setTimeout(expireResults, remaining);
+  expireResults();
   document.addEventListener("visibilitychange", expireResults);
   window.addEventListener("pageshow", expireResults);
 }

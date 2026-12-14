@@ -121,6 +121,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_personnel_intake AS
       v_ref:=TRIM(p_rows(i).external_ref);
       v_event:=TRIM(p_rows(i).external_event_id);
       IF v_ref IS NULL OR v_event IS NULL OR
+         REGEXP_REPLACE(p_rows(i).public_alias,'[[:space:]]','') IS NULL OR
          LENGTH(TRIM(p_rows(i).public_alias))<3 OR
          p_rows(i).village_id IS NULL OR p_rows(i).effective_at IS NULL THEN
         RAISE_APPLICATION_ERROR(-20807,'Source reference, event, alias, village, and timestamp are required.');

@@ -1,0 +1,11 @@
+PASS 2026-12-14T09:14:09.546Z Actual owner identity {"U":"CEDRICK_ADMIN","PDB":"MON_20251SEN259_CEDRICK_AB_DB","T":"2026-12-14T09:14:09.522Z"}
+PASS 2026-12-14T09:14:24.450Z Signed roster preview through authority HTTP persisted no officers
+PASS 2026-12-14T09:14:24.766Z Signed roster committed through authority HTTP
+PASS 2026-12-14T09:14:26.177Z Proposed officer hidden from anonymous citizen HTTP
+PASS 2026-12-14T09:14:26.196Z Integration admin denied supervisor decisions through HTTP and valid direct Oracle call
+PASS 2026-12-14T09:14:26.572Z Supervisor approval alone remains hidden
+PASS 2026-12-14T09:14:27.230Z Independent supervisor attendance publishes only the verified synthetic contact
+PASS 2026-12-14T09:14:27.717Z Worker process stopped and future event does not hide the current duty prematurely
+PASS 2026-12-14T09:14:44.461Z At effective boundary citizen hides duty while actual event remains PENDING and authority process is stopped
+FAIL  Cannot read properties of undefined (reading 'STATUS')
+PASS 2026-12-14T09:14:48.299Z Only tagged synthetic HTTP fixtures and test citizen history removed

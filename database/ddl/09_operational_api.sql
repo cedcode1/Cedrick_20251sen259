@@ -48,7 +48,8 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
  BEGIN
    SELECT COUNT(*) INTO v_count FROM authority_user
    WHERE user_id=p_user_id AND active_flag='Y'
-     AND user_role IN ('SUPERVISOR','ADMIN');
+     AND user_role IN ('SUPERVISOR','ADMIN')
+      AND NOT (user_role='ADMIN' AND (login_name LIKE 'P5_WORKFLOW_%' OR SYS_CONTEXT('USERENV','SESSION_USER')='ABANY_AUTH_ADMIN'));
    IF v_count<>1 THEN
      RAISE_APPLICATION_ERROR(-20501,'Active authorized supervisor required.');
    END IF;
@@ -141,13 +142,20 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
    IF v_status='CANCELLED' OR v_end<=SYSTIMESTAMP THEN
      RAISE_APPLICATION_ERROR(-20512,'Shift cancelled or already ended.');
    END IF;
+   -- Open plans reserve their interval. Confirmed work survives every terminal status.
+   -- Missing or inconsistent departure evidence conservatively reserves the scheduled end.
    SELECT COUNT(*) INTO v_count FROM duty_assignment a JOIN duty_shift sh
     ON sh.shift_id=a.shift_id
-    WHERE a.officer_id=p_officer_id
-      AND a.assignment_status IN ('PROPOSED','APPROVED','ACTIVE','RELEASED','COMPLETED')
-      AND sh.shift_status<>'CANCELLED'
+    LEFT JOIN duty_attendance att ON att.assignment_id=a.assignment_id AND att.attendance_status='PRESENT'
+    WHERE a.officer_id=p_officer_id AND (
+     (a.assignment_status IN ('PROPOSED','APPROVED','ACTIVE') AND sh.shift_status<>'CANCELLED'
       AND sh.shift_start<v_end+NUMTODSINTERVAL(v_rest,'MINUTE')
-      AND sh.shift_end>v_start-NUMTODSINTERVAL(v_rest,'MINUTE');
+      AND sh.shift_end>v_start-NUMTODSINTERVAL(v_rest,'MINUTE'))
+     OR (att.assignment_id IS NOT NULL
+      AND COALESCE(a.activated_at,att.confirmed_at)<v_end+NUMTODSINTERVAL(v_rest,'MINUTE')
+      AND CASE WHEN a.released_at>=COALESCE(a.activated_at,att.confirmed_at)
+          THEN LEAST(a.released_at,sh.shift_end) ELSE sh.shift_end END
+          >v_start-NUMTODSINTERVAL(v_rest,'MINUTE')));
    IF v_count>0 THEN
      RAISE_APPLICATION_ERROR(-20513,'Overlapping assignment: officer already scheduled.');
    END IF;
@@ -427,10 +435,10 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
 
    -- One statement-consistent snapshot for results, count and audit; session-private.
    DELETE FROM p5_search_result;
-   INSERT INTO p5_search_result(post_id,post_label,contact_id,contact_label,contact_value,channel_type,last_verified_at,demo_officer_aliases,earliest_shift_end)
+   INSERT INTO p5_search_result(post_id,post_label,contact_id,contact_label,contact_value,channel_type,last_verified_at,demo_officer_aliases,earliest_shift_end,known_valid_until)
      SELECT post_id,MAX(post_label),contact_id,MAX(display_label),MAX(contact_value),MAX(channel_type),MAX(last_verified_at),
             LISTAGG(DISTINCT demo_public_alias, ', ' ON OVERFLOW TRUNCATE '...' WITHOUT COUNT) WITHIN GROUP (ORDER BY demo_public_alias),
-            MIN(shift_end)
+            MIN(shift_end),MIN(known_valid_until)
      FROM vw_verified_duty_contacts
      WHERE (v_level='VILLAGE' AND coverage_village_id=p_search_key)
         OR (v_level='CELL' AND cell_id=p_search_key)
@@ -441,7 +449,11 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
    p_fallback:=CASE WHEN p_result_count=0 THEN 'Y' ELSE 'N' END;
    INSERT INTO contact_lookup_audit(client_key,search_level,search_key,result_count,fallback_used)
    VALUES(p_client_key,v_level,p_search_key,p_result_count,p_fallback);
-   IF p_demo_aliases='Y' THEN
+   IF p_demo_aliases='V' THEN
+     OPEN p_results FOR SELECT post_id,post_label,contact_id,contact_label,contact_value,channel_type,last_verified_at,demo_officer_aliases,earliest_shift_end,
+      TO_CHAR(SYS_EXTRACT_UTC(known_valid_until),'YYYY-MM-DD"T"HH24:MI:SS.FF3"Z"') AS valid_until_utc
+      FROM p5_search_result ORDER BY post_label,contact_label;
+   ELSIF p_demo_aliases='Y' THEN
      OPEN p_results FOR SELECT post_id,post_label,contact_id,contact_label,contact_value,channel_type,last_verified_at,demo_officer_aliases,earliest_shift_end
       FROM p5_search_result ORDER BY post_label,contact_label;
    ELSE

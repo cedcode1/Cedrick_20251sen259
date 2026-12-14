@@ -19,6 +19,8 @@ DECLARE n NUMBER; v_constraint VARCHAR2(128); BEGIN
  IF n=0 THEN EXECUTE IMMEDIATE 'ALTER TABLE p5_oper_lock ADD (min_rest_minutes NUMBER(4) DEFAULT 0 CONSTRAINT nn_p5_rest NOT NULL CONSTRAINT ck_p5_rest CHECK(min_rest_minutes BETWEEN 0 AND 1440))'; END IF;
  SELECT COUNT(*) INTO n FROM user_tables WHERE table_name='P5_SEARCH_RESULT';
  IF n=0 THEN EXECUTE IMMEDIATE 'CREATE GLOBAL TEMPORARY TABLE p5_search_result (post_id NUMBER(12), post_label VARCHAR2(150 CHAR), contact_id NUMBER(12), contact_label VARCHAR2(150 CHAR), contact_value VARCHAR2(100 CHAR), channel_type VARCHAR2(20 CHAR), last_verified_at TIMESTAMP WITH TIME ZONE, demo_officer_aliases VARCHAR2(4000 BYTE), earliest_shift_end TIMESTAMP WITH TIME ZONE) ON COMMIT DELETE ROWS'; END IF;
+ SELECT COUNT(*) INTO n FROM user_tab_columns WHERE table_name='P5_SEARCH_RESULT' AND column_name='KNOWN_VALID_UNTIL';
+ IF n=0 THEN EXECUTE IMMEDIATE 'ALTER TABLE p5_search_result ADD (known_valid_until TIMESTAMP WITH TIME ZONE)'; END IF;
  EXECUTE IMMEDIATE 'MERGE INTO p5_oper_lock t USING (SELECT 1 mutex_id FROM dual) s ON (t.mutex_id=s.mutex_id) WHEN NOT MATCHED THEN INSERT(mutex_id) VALUES(s.mutex_id)';
  COMMIT;
  SELECT COUNT(*) INTO n FROM user_tables WHERE table_name='PERSONNEL_ROSTER_DOCUMENT';

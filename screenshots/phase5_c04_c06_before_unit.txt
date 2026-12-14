@@ -1,0 +1,93 @@
+✔ saved-home search resolves its village from the same anonymous client and never saves (392.3299ms)
+✔ alternate search preserves home and sends personalized results with no-store (9.9292ms)
+✖ Oracle observation time and earliest contact deadline bound the whole displayed snapshot (11.4042ms)
+✖ missing or expired Oracle validity metadata never publishes a contact (6.6531ms)
+✖ same-cell village options preserve IDs and add authoritative identifiers to duplicate labels (14.2881ms)
+✔ an empty cursor gets zero results and a fallback even if the reported count was positive (9.1046ms)
+✔ Oracle failure reports unavailable without asserting a valid zero-result lookup (7.2913ms)
+✔ restricts startup identity and accepts only scalar parameters and supported location levels (11.5136ms)
+✔ a late location response cannot overwrite a newer choice (4.0178ms)
+✔ invalid new search removes the previous contact result and fallback (2.8231ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 7
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 972.01
+
+✖ failing tests:
+
+test at test\search.test.js:92:1
+✖ Oracle observation time and earliest contact deadline bound the whole displayed snapshot (11.4042ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 3000
+  
+      at TestContext.<anonymous> (C:\Users\Cedcode\AppData\Local\Temp\Abanyerondo-phase5-operational-hardening\innovation\citizen-web\test\search.test.js:100:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 3000,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\search.test.js:104:1
+✖ missing or expired Oracle validity metadata never publishes a contact (6.6531ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  200 !== 503
+  
+      at TestContext.<anonymous> (C:\Users\Cedcode\AppData\Local\Temp\Abanyerondo-phase5-operational-hardening\innovation\citizen-web\test\search.test.js:108:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 200,
+    expected: 503,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at test\search.test.js:114:1
+✖ same-cell village options preserve IDs and add authoritative identifiers to duplicate labels (14.2881ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      [
+        'village-101',
+        'Shared name',
+  +     undefined
+  -     'Shared name (village-101)'
+      ],
+      [
+        'village-102',
+        'Shared name',
+  +     undefined
+  -     'Shared name (village-102)'
+      ],
+      [
+        'village-103',
+        'Unique name',
+  +     undefined
+  -     'Unique name'
+      ]
+    ]
+  
+      at TestContext.<anonymous> (C:\Users\Cedcode\AppData\Local\Temp\Abanyerondo-phase5-operational-hardening\innovation\citizen-web\test\search.test.js:121:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'village-101', 'Shared name', undefined ], [ 'village-102', 'Shared name', undefined ], [ 'village-103', 'Unique name', undefined ] ],
+    expected: [ [ 'village-101', 'Shared name', 'Shared name (village-101)' ], [ 'village-102', 'Shared name', 'Shared name (village-102)' ], [ 'village-103', 'Unique name', 'Unique name' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

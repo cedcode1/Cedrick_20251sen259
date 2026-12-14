@@ -1,0 +1,8 @@
+PASS: prohibited action rejected ORA-00942
+PASS: prohibited action rejected ORA-20860
+PASS: prohibited action rejected ORA-20860
+PASS: prohibited action rejected ORA-20860
+PASS: prohibited action rejected ORA-00942
+PASS: prohibited action rejected ORA-06550
+PASS: prohibited action rejected ORA-00942
+Actual Oracle authority and citizen role regression passed.

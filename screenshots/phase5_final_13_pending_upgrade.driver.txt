@@ -1,0 +1,42 @@
+
+USER
+--------------------------------------------------------------------------------
+SYS_CONTEXT('USERENV','CON_NAME')
+--------------------------------------------------------------------------------
+SYSTIMESTAMP
+---------------------------------------------------------------------------
+CEDRICK_ADMIN
+MON_20251SEN259_CEDRICK_AB_DB
+14-DEC-26 11.16.40.517000 AM +02:00
+
+
+
+Savepoint created.
+
+
+PL/SQL procedure successfully completed.
+
+Pending-event cutoff backfill reconciled 2 officer rows.
+
+PL/SQL procedure successfully completed.
+
+Pending-event cutoff backfill reconciled 2 officer rows.
+
+PL/SQL procedure successfully completed.
+
+PASS: Populated upgrade, earliest of multiple pending events, due hide, future
+eligibility and repeated backfill
+
+PL/SQL procedure successfully completed.
+
+Pending-event cutoff backfill reconciled 2 officer rows.
+
+PL/SQL procedure successfully completed.
+
+PASS: Supersession leaves the next applicable pending cutoff
+
+PL/SQL procedure successfully completed.
+
+
+Rollback complete.
+

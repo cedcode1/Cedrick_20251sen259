@@ -1,0 +1,22 @@
+✔ signed envelope preserves original exact document (2.6059ms)
+✔ tampered payload, swapped kind, source mismatch and unknown source fail closed (1.1393ms)
+✔ reject unsafe source, short signing key, noncanonical envelope and oversized payload (5.2743ms)
+✔ saved-home search resolves its village from the same anonymous client and never saves (50.5445ms)
+✔ alternate search preserves home and sends personalized results with no-store (7.8223ms)
+✔ Oracle observation time and earliest contact deadline bound the whole displayed snapshot (6.4128ms)
+✔ missing or expired Oracle validity metadata never publishes a contact (14.0151ms)
+✔ same-cell village options preserve IDs and add authoritative identifiers to duplicate labels (8.079ms)
+✔ an empty cursor gets zero results and a fallback even if the reported count was positive (4.6039ms)
+✔ Oracle failure reports unavailable without asserting a valid zero-result lookup (13.2071ms)
+✔ restricts startup identity and accepts only scalar parameters and supported location levels (13.442ms)
+✔ a late location response cannot overwrite a newer choice (4.1994ms)
+✔ invalid new search removes the previous contact result and fallback (4.9971ms)
+✔ browser expires earlier Oracle deadlines on timer and tab restoration despite wall-clock differences (4.3596ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1012.9549

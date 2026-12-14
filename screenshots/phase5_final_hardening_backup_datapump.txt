@@ -1,0 +1,61 @@
+Starting "SYS"."P5_FINAL_20261213_191846":  
+Processing object type SCHEMA_EXPORT/TABLE/TABLE_DATA
+Processing object type SCHEMA_EXPORT/PACKAGE/PACKAGE_BODY
+Processing object type SCHEMA_EXPORT/TABLE/INDEX/STATISTICS/INDEX_STATISTICS
+Processing object type SCHEMA_EXPORT/TABLE/INDEX/STATISTICS/FUNCTIONAL_INDEX/INDEX_STATISTICS
+Processing object type SCHEMA_EXPORT/TABLE/STATISTICS/TABLE_STATISTICS
+Processing object type SCHEMA_EXPORT/STATISTICS/MARKER
+Processing object type SCHEMA_EXPORT/USER
+Processing object type SCHEMA_EXPORT/SYSTEM_GRANT
+Processing object type SCHEMA_EXPORT/ROLE_GRANT
+Processing object type SCHEMA_EXPORT/DEFAULT_ROLE
+Processing object type SCHEMA_EXPORT/TABLESPACE_QUOTA
+Processing object type SCHEMA_EXPORT/PRE_SCHEMA/PROCACT_SCHEMA
+Processing object type SCHEMA_EXPORT/SEQUENCE/SEQUENCE
+Processing object type SCHEMA_EXPORT/TABLE/TABLE
+Processing object type SCHEMA_EXPORT/TABLE/GRANT/OWNER_GRANT/OBJECT_GRANT
+Processing object type SCHEMA_EXPORT/PACKAGE/PACKAGE_SPEC
+Processing object type SCHEMA_EXPORT/PACKAGE/GRANT/OWNER_GRANT/OBJECT_GRANT
+Processing object type SCHEMA_EXPORT/FUNCTION/FUNCTION
+Processing object type SCHEMA_EXPORT/PROCEDURE/PROCEDURE
+Processing object type SCHEMA_EXPORT/PACKAGE/COMPILE_PACKAGE/PACKAGE_SPEC/ALTER_PACKAGE_SPEC
+Processing object type SCHEMA_EXPORT/FUNCTION/ALTER_FUNCTION
+Processing object type SCHEMA_EXPORT/PROCEDURE/ALTER_PROCEDURE
+Processing object type SCHEMA_EXPORT/VIEW/VIEW
+Processing object type SCHEMA_EXPORT/TABLE/INDEX/INDEX
+Processing object type SCHEMA_EXPORT/TABLE/INDEX/FUNCTIONAL_INDEX/INDEX
+Processing object type SCHEMA_EXPORT/TABLE/CONSTRAINT/CONSTRAINT
+Processing object type SCHEMA_EXPORT/TABLE/CONSTRAINT/REF_CONSTRAINT
+Processing object type SCHEMA_EXPORT/TABLE/TRIGGER
+. . exported "CEDRICK_ADMIN"."STG_RAW_UNIT"              3.825 MB   17409 rows
+. . exported "CEDRICK_ADMIN"."VILLAGE"                   1.444 MB   14816 rows
+. . exported "CEDRICK_ADMIN"."CELL"                      287.0 KB    2142 rows
+. . exported "CEDRICK_ADMIN"."SECTOR"                    49.03 KB     416 rows
+. . exported "CEDRICK_ADMIN"."STG_RAW_SOURCE"            11.81 KB       5 rows
+. . exported "CEDRICK_ADMIN"."SOURCE_SNAPSHOT"           11.78 KB       5 rows
+. . exported "CEDRICK_ADMIN"."VILLAGE_REVIEW"            9.914 KB      14 rows
+. . exported "CEDRICK_ADMIN"."CONTACT_LOOKUP_AUDIT"      9.898 KB      18 rows
+. . exported "CEDRICK_ADMIN"."DISTRICT"                  8.117 KB      30 rows
+. . exported "CEDRICK_ADMIN"."AUTHORITY_USER"            6.484 KB       2 rows
+. . exported "CEDRICK_ADMIN"."PROVINCE"                  6.210 KB       5 rows
+. . exported "CEDRICK_ADMIN"."CITIZEN_LOCATION_PREF"     6.109 KB       2 rows
+. . exported "CEDRICK_ADMIN"."P5_OPER_LOCK"              5.601 KB       1 rows
+. . exported "CEDRICK_ADMIN"."DUTY_ASSIGNMENT"               0 KB       0 rows
+. . exported "CEDRICK_ADMIN"."DUTY_ATTENDANCE"               0 KB       0 rows
+. . exported "CEDRICK_ADMIN"."DUTY_CHANGE_LOG"               0 KB       0 rows
+. . exported "CEDRICK_ADMIN"."DUTY_SHIFT"                    0 KB       0 rows
+. . exported "CEDRICK_ADMIN"."OFFICER_REFERENCE"             0 KB       0 rows
+. . exported "CEDRICK_ADMIN"."P5_FEED_EVENT"                 0 KB       0 rows
+. . exported "CEDRICK_ADMIN"."P5_PLAN_TARGET"                0 KB       0 rows
+. . exported "CEDRICK_ADMIN"."P5_WORKFLOW_AUDIT"             0 KB       0 rows
+. . exported "CEDRICK_ADMIN"."PATROL_POST"                   0 KB       0 rows
+. . exported "CEDRICK_ADMIN"."PERSONNEL_EVENT"               0 KB       0 rows
+. . exported "CEDRICK_ADMIN"."PERSONNEL_ROSTER_DOCUMENT"      0 KB       0 rows
+. . exported "CEDRICK_ADMIN"."PERSONNEL_SOURCE"              0 KB       0 rows
+. . exported "CEDRICK_ADMIN"."POST_COVERAGE"                 0 KB       0 rows
+. . exported "CEDRICK_ADMIN"."PUBLIC_DUTY_CONTACT"           0 KB       0 rows
+Master table "SYS"."P5_FINAL_20261213_191846" successfully loaded/unloaded
+******************************************************************************
+Dump file set for SYS.P5_FINAL_20261213_191846 is:
+  C:\ORACLE\ADMIN\ORCL\DPDUMP\C7EF67BCB9614D6C9BB7581BB9C5D139\ABANY_P5_FINAL_20261213_191846.DMP
+Job "SYS"."P5_FINAL_20261213_191846" successfully completed at Sun Dec 13 19:22:04 2026 elapsed 0 00:03:07

@@ -5,7 +5,7 @@
 **Course:** INSY 8311 - Database Development with PL/SQL  
 **Instructor:** Eric Maniraguha  
 **Academic year:** 2026/2027, Semester I  
-**Phase status:** Phase III verified; Phase IV Oracle implementation and local HTTP integration verified; remaining citizen-side browser evidence is pending.
+**Phase status:** Phase V controlled technical acceptance PASS on 14 December 2026; code frozen for owner screenshots. See the Phase V evidence index below.
 **Web stack:** Node.js, Express, Handlebars; Oracle Database + PL/SQL.
 
 ## Problem
@@ -104,9 +104,9 @@ The database is not complete unless citizens can locate *verified on-duty* appro
 
 **Public authorization boundary:** The citizen Express app accesses `PKG_ABANY_PUBLIC` only through a restricted `ABANY_WEB` database user; the internal supervisor/event methods in `PKG_ABANYERONDO` are not granted to the web account. [Facade SQL](database/ddl/11_public_citizen_api.sql) · [permission test](database/tests/12_public_role_test.sql).
 
-## Phase V – PL/SQL Development (source prepared; Oracle testing pending)
+## Phase V – PL/SQL Development and controlled acceptance
 
-**Current status: prepared in GitHub; no new Phase V live Oracle compile/test or owner GUI screenshot has been verified yet.** This phase builds directly on the successfully verified Phase IV schema and citizen-search logic, without recreating the PDB or changing original Rwanda geographic data.
+**Technical acceptance PASS on 14 December 2026. Controlled corrections C01–C09 are verified and code is frozen for owner screenshots.** The [correction matrix](tests/phase5/CONTROLLED_CORRECTIONS.md) records the baseline `593ae7e`, defect reproductions, passing Oracle and JavaScript regressions, connected HTTP recovery and final cleanup. Owner screenshots remain `MANUAL_OWNER_PENDING`. This phase builds on the verified Phase IV schema and citizen-search logic.
 
 - [Phase V design answers, all eight questions, exact run order](plsql/README.md)
 - [Simulated external officer intake package with private validation, cursor, BULK COLLECT and FORALL](plsql/packages/01_pkg_p5_personnel_intake.sql)
@@ -119,7 +119,7 @@ The database is not complete unless citizens can locate *verified on-duty* appro
 **Authority → citizen acceptance remains mandatory:** simulated personnel import does not itself make an officer discoverable. Only an eligible officer on an approved, current, supervisor-checked-in assignment with an approved public post contact appears through `VW_VERIFIED_DUTY_CONTACTS`. `ABANY_WEB` must never execute personnel-import or supervisor packages. Real personnel source integration remains a separate future authenticated adapter.
 
 ### Phase V operational review extension
-See [versioned synthetic roster replacement, duty recovery, authority CLI and citizen refresh](plsql/OPERATIONAL_HARDENING.md). This review branch changes the schema additively (one table and one flag), and requires local Oracle verification before merge. No real external personnel authentication or live verification is claimed.
+See [versioned synthetic roster replacement and duty recovery](plsql/OPERATIONAL_HARDENING.md) and the [current completion contract](plsql/PHASE5_COMPLETION_CONTRACT.md) for the additive workflow extension. Historical Oracle and HTTP results are indexed in [the evidence record](tests/phase5/README.md).
 
 ### Unified Phase V academic workflow (review branch)
-The original design is now mapped to a single synthetic authority lifecycle with a signed external feed simulator, document ledger and event inbox, explicit shift targets, recovery worker, role-separated local authority website, and the restricted citizen website. See [completion contract](plsql/PHASE5_COMPLETION_CONTRACT.md) and [Codex verification handoff](plsql/PHASE5_AGENT_HANDOFF.md). These changes are source-level only until the local Oracle and HTTP acceptance runs pass. Historical Phase IV evidence is preserved.
+The original design is mapped to a synthetic authority lifecycle with a signed external feed simulator, document ledger and event inbox, explicit shift targets, recovery worker, local authority website and restricted citizen website. The actual HTTP run verified suspension at its effective boundary with the worker stopped, nonempty recovery on restart and independently confirmed replacement. See [completion contract](plsql/PHASE5_COMPLETION_CONTRACT.md), [execution evidence](tests/phase5/README.md) and the [consolidated owner screenshot guide](tests/phase5/OWNER_SCREENSHOT_GUIDE.md). Historical Phase IV evidence is preserved.

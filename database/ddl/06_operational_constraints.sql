@@ -81,4 +81,4 @@ INSERT INTO p5_oper_lock(mutex_id) VALUES(1);
 COMMIT;
 
 -- Session-private public result snapshot, read before caller commits.
-CREATE GLOBAL TEMPORARY TABLE p5_search_result (post_id NUMBER(12), post_label VARCHAR2(150 CHAR), contact_id NUMBER(12), contact_label VARCHAR2(150 CHAR), contact_value VARCHAR2(100 CHAR), channel_type VARCHAR2(20 CHAR), last_verified_at TIMESTAMP WITH TIME ZONE, demo_officer_aliases VARCHAR2(4000 BYTE), earliest_shift_end TIMESTAMP WITH TIME ZONE) ON COMMIT DELETE ROWS;
+CREATE GLOBAL TEMPORARY TABLE p5_search_result (post_id NUMBER(12), post_label VARCHAR2(150 CHAR), contact_id NUMBER(12), contact_label VARCHAR2(150 CHAR), contact_value VARCHAR2(100 CHAR), channel_type VARCHAR2(20 CHAR), last_verified_at TIMESTAMP WITH TIME ZONE, demo_officer_aliases VARCHAR2(4000 BYTE), earliest_shift_end TIMESTAMP WITH TIME ZONE, known_valid_until TIMESTAMP WITH TIME ZONE) ON COMMIT DELETE ROWS;

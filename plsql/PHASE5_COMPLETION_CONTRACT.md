@@ -18,6 +18,16 @@ Source baseline: the agreed 16 November 2026 operational design, Phase I busines
 
 ## Architectural invariants
 
+The C01–C09 controlled corrections passed live acceptance on 14 December 2026. The implementation is frozen for owner screenshots. The [correction record](../tests/phase5/CONTROLLED_CORRECTIONS.md) traces each reproduced defect to its implementation, test and actual result. All uncaptured manual images remain `MANUAL_OWNER_PENDING`.
+
+| Workflow capability | Integration administrator | Duty supervisor | Automatic recovery |
+|---|---|---|---|
+| Signed personnel ingestion, source/post/coverage configuration and rest setting | Allowed | Rejected | Existing admin identity processes due events |
+| Duty approval, attendance, emergency release, manual override and public contact approval | Rejected | Allowed | Creates proposals only |
+| Existing shift/target setup, contact revoke/expiry and reconciliation | Existing permissions retained | Existing permissions retained | Reconciles configured targets |
+
+Trusted schema-owner maintenance and original academic test capabilities remain available. Application DB users have no direct grants to the lower-level management routines. Draft-target removal cancels only unconfirmed proposals, requires a reason and records the transition atomically. Confirmed attendance continues to contribute to rest after terminal duty states, with a conservative scheduled end when departure is unknown.
+
 - External simulator is the only source of personnel status/location decisions. Admin submits signed snapshots/events; never decides actual employment. Missing rows are operational holds, not dismissal. Exact signed bytes are verified with HMAC-SHA256 using a source-specific private key. Keys are not stored in the repository. This is a **synthetic local protocol**, not integration with an actual authority.
 - Current snapshot and events share one effective-time watermark. Future events remain pending until effective; superseded events cannot rewrite the current state. Conflicting event ID leaves original untouched and records a conflict. Unknown valid events are quarantined. Freshness never renewed by exact replay. A stale source restoration cancels affected old assignments rather than silently republishing old attendance.
 - Planned scope is durable in P5_PLAN_TARGET, even if no eligible officer exists. Worker reconciles only configured workflow targets and synthetic officers, not every real geographic location. Operator chooses shift intervals and coverage; no invented real shift timetable. Rest minutes configurable 0–1440 for the demo; 0 means overlap-only, not an official rest policy. Candidate balancing is count of allocated shifts, not verified working hours. Proposals cannot approve themselves. The transaction mutex serializes supported authority mutation paths; direct owner SQL is trusted maintenance and must not run concurrently.
@@ -28,6 +38,8 @@ Source baseline: the agreed 16 November 2026 operational design, Phase I busines
 ## Schema extension (additive, not a replacement)
 
 The original 20 permanent application tables and 2 staging tables remain. Five durable extension tables: PERSONNEL_ROSTER_DOCUMENT (source, document version, payload, effective/import times), P5_FEED_EVENT (source/event key, effective/occurred/received times, pending/applied/stale/quarantined state), P5_PLAN_TARGET (shift/post scope and actor), P5_OPER_LOCK (single mutex and demo rest setting), P5_WORKFLOW_AUDIT (actor/action/object/reason/time). OFFICER_REFERENCE gains ROSTER_PRESENT_FLAG. P5_SEARCH_RESULT is a session-private global temporary table, not a permanent data store. Original Phase IV ERD and evidence remain historical; this is the extension data dictionary.
+
+OFFICER_REFERENCE.PENDING_EFFECTIVE_AT is reconciled from the existing pending inbox by the repeatable upgrade before dependent compilation. C04 adds only KNOWN_VALID_UNTIL to the session-private search result and a public facade overload. Existing six-argument cursor consumers retain their original columns. The new overload returns Oracle observation time and the earliest shift, contact, source-freshness, officer-freshness or pending-event deadline. The website caps the resulting display lifetime at the existing 60 seconds and expires it on tab restoration. Duplicate village labels include their original ID only where disambiguation is needed.
 
 ```mermaid
 flowchart TD

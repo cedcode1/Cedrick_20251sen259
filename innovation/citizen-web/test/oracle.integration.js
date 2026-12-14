@@ -20,7 +20,7 @@ if (rosterMode && manualDemo) throw Error("Roster HTTP mode is automated; use th
 const input = manualDemo ? readline.createInterface({ input: process.stdin, output: process.stdout }) : null;
 const demoAbort = new AbortController();
 if (manualDemo) process.on("SIGINT", () => demoAbort.abort());
-const output = path.resolve(__dirname, rosterMode ? '../../../screenshots/phase5_roster_http_output.txt' : manualDemo
+const output = process.env.ABANY_TEST_OUTPUT || path.resolve(__dirname, rosterMode ? '../../../screenshots/phase5_roster_http_output.txt' : manualDemo
  ? "../../../screenshots/phase4_manual_demo_output.txt"
  : process.env.ABANY_TEST_EVIDENCE === "phase5"
   ? "../../../screenshots/phase5_citizen_http_integration_output.txt"

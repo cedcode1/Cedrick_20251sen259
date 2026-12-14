@@ -8,6 +8,8 @@
 
 ## Lecturer's eight design questions — answered before execution
 
+The final C01–C09 controlled acceptance passed on 14 December 2026. The [correction record](../tests/phase5/CONTROLLED_CORRECTIONS.md) maps each change and regression to actual evidence. Independent supervisor decisions, populated pending-event backfill, retained worked intervals, exact browser expiry, atomic draft-target correction, duplicate village identifiers and blank-alias validation are verified. The existing four procedures, four functions, bulk package, trigger and analytical demonstrations continue passing. Implementation is frozen for the [owner screenshot checklist](../tests/phase5/OWNER_SCREENSHOT_GUIDE.md), whose uncaptured items remain MANUAL_OWNER_PENDING.
+
 ### 1. What business problem does every procedure/function solve, and why in Oracle?
 
 | Phase V object | Role / call site | Why the rule belongs in the database |

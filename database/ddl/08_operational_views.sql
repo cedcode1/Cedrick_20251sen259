@@ -21,6 +21,10 @@ SELECT cov.village_id AS coverage_village_id,
        officer.public_alias AS duty_public_alias,
        attend.confirmed_at AS last_verified_at,
        sh.shift_end,
+       LEAST(sh.shift_end,COALESCE(contact.valid_until,sh.shift_end),
+         src.last_success_at+NUMTODSINTERVAL(src.max_age_minutes,'MINUTE'),
+         officer.last_synced_at+NUMTODSINTERVAL(src.max_age_minutes,'MINUTE'),
+         COALESCE(officer.pending_effective_at,sh.shift_end)) AS known_valid_until,
        CASE WHEN SUBSTR(officer.source_code,1,10)='P5_ROSTER_' AND officer.public_alias LIKE 'SYNTHETIC %'
             THEN officer.public_alias END AS demo_public_alias
 FROM post_coverage cov

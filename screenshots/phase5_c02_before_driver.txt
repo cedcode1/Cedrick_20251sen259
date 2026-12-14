@@ -1,0 +1,25 @@
+
+USER
+--------------------------------------------------------------------------------
+SYS_CONTEXT('USERENV','CON_NAME')
+--------------------------------------------------------------------------------
+SYSTIMESTAMP
+---------------------------------------------------------------------------
+CEDRICK_ADMIN
+MON_20251SEN259_CEDRICK_AB_DB
+14-DEC-26 11.08.23.577000 AM +02:00
+
+
+
+Savepoint created.
+
+
+PL/SQL procedure successfully completed.
+
+DECLARE
+*
+ERROR at line 1:
+ORA-20901: FAIL: Populated predecessor cutoffs missing or wrong
+ORA-06512: at line 6
+
+

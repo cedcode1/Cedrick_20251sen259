@@ -1,0 +1,24 @@
+
+CONNECTED_USER
+--------------------------------------------------------------------------------
+PDB_NAME
+--------------------------------------------------------------------------------
+OBSERVED_AT
+---------------------------------------------------------------------------
+CEDRICK_ADMIN
+MON_20251SEN259_CEDRICK_AB_DB
+14-DEC-26 11.16.42.644000 AM +02:00
+
+
+PASS: New NULL alias returned -20807
+PASS: New empty alias returned -20807
+PASS: New space-only alias returned -20807
+PASS: New tab and newline alias returned -20807
+PASS: Existing reference with NULL alias returned -20807
+PASS: Existing reference with whitespace alias returned -20807
+PASS: Existing minimum alias length returned -20807
+PASS: Valid normalization, replay and mixed-batch atomic rejection
+PASS: Valid existing row unchanged by all rejected inputs
+
+PL/SQL procedure successfully completed.
+

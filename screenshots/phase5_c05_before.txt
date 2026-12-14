@@ -1,0 +1,23 @@
+
+CONNECTED_USER                                                                                                                                                                                
+--------------------------------------------------------------------------------------------------------------------------------                                                              
+PDB_NAME                                                                                                                                                                                      
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+OBSERVED_AT                                                                                                                                                                                   
+---------------------------------------------------------------------------                                                                                                                   
+CEDRICK_ADMIN                                                                                                                                                                                 
+MON_20251SEN259_CEDRICK_AB_DB                                                                                                                                                                 
+14-DEC-26 11.02.30.427000 AM +02:00                                                                                                                                                           
+                                                                                                                                                                                              
+
+PASS: Recovery admin can propose both targeted duties                                                                                                                                         
+DECLARE
+*
+ERROR at line 1:
+ORA-20861: Cancel or override the proposal before removing its target. 
+ORA-06512: at line 85 
+ORA-06512: at "CEDRICK_ADMIN.PKG_P5_WORKFLOW", line 147 
+ORA-06512: at "CEDRICK_ADMIN.PKG_P5_WORKFLOW", line 123 
+ORA-06512: at line 49 
+
+
