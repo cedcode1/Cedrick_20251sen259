@@ -8,8 +8,14 @@ The practice-data label is always visible. The UI does not claim a contact is pu
 
 Verification after the change:
 
-- `npm test`: 20 passing tests, including date validation, role-specific controls, escaped text, and visibility wording.
+- `npm test`: 20 passing tests before the follow-up, with a seventh authority presentation test added afterward, including date validation, role-specific controls, escaped text, and visibility wording.
 - `node test/workflow-http.integration.js` against the owner's Oracle PDB: signed preview/save, calendar duty creation, real geography, proposal, supervisor approval, attendance, citizen publication, stopped-worker expiry, restart/replacement, release, fallback and fixture cleanup passed. See `screenshots/phase5_authority_usability_http.txt`.
 - Isolated headless layout check: desktop 1365 px and phone 375 px fit without page overflow or JavaScript errors; real five-level Gihanga selection worked; a rejected date preserved the form values. See `screenshots/phase5_authority_usability_layout.txt`. This check used its own temporary browser profile and did not create owner evidence images.
 
 The original C01–C09 SQL and HTTP evidence remains historical. Owner browser screenshots remain pending and must be captured from the revised page using [OWNER_SCREENSHOT_GUIDE.md](OWNER_SCREENSHOT_GUIDE.md). The branch must not be merged before owner review. This is an academic practice workflow; feedback from actual nontechnical users would be needed to validate the final wording and navigation in use.
+
+## Follow-up after owner review
+
+The owner reported that the first revision still felt too complicated and that previous login details failed. Both configured roles were verified to sign in against the running server. The old role dropdown defaulted to supervisor, which could make the administrator password look wrong. Sign-in now uses two named job cards, with distinct local website passwords reset to memorable passphrases. The administrator's routine path is now: add one signed staff file, add one named location/village, then the supervisor approves its created practice contact. A saved staff file registers its configured signed source automatically. A new location creates its initial village coverage and practice contact in one Oracle transaction; rollback leaves none of those records if any step fails. Provider controls and extra village coverage remain available for occasional changes. The main navigation now uses role-specific plain labels, and worker details are under System status. The Oracle acceptance flow was rerun after these changes with preview rollback, source setup, compound post setup and public visibility checks.
+
+Final follow-up checks: both new local website passwords returned HTTP 303 on sign-in and an HTTP 200 Oracle-backed dashboard; the new sign-in layout and all six task views fit desktop and 375 px phone widths; the authority presentation tests pass 7/7 and the full suite passed 20/20 before the extra login test. The revised connected run is `screenshots/phase5_authority_usability_simplified_http.txt`.

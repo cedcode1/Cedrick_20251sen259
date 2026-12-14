@@ -82,7 +82,6 @@ async function main(){
   assert.equal(new Set(matches.map(row=>row.DISPLAY_NAME)).size,matches.length);
   for(const row of matches)assert(row.DISPLAY_NAME.includes(row.ID));
   pass('Actual repeated same-cell village labels expose distinct original identifiers');
-  await admin.action({action:'SOURCE',a:source});
   const databaseNow=async()=>Date.parse((await one("SELECT TO_CHAR(SYS_EXTRACT_UTC(SYSTIMESTAMP),'YYYY-MM-DD\"T\"HH24:MI:SS.FF3\"Z\"') T FROM dual")).T);
   const roster=async(id,officers)=>({source_code:source,document_id:id,effective_at:iso(await databaseNow()-1000),officers});
   const officers=['A','B'].map(external_ref=>({external_ref,public_alias:'SYNTHETIC '+run+' '+external_ref,village_id:'village-11010102',status:'ACTIVE'}));
@@ -96,10 +95,14 @@ async function main(){
   };
   const document=await roster('initial',officers);
   await send(document,{preview:'Y'});
-  assert.equal((await one('SELECT COUNT(*) N FROM officer_reference WHERE source_code=:s',{s:source})).N,0);pass('Signed roster preview through authority HTTP persisted no officers');
-  await send(document);assert.equal((await one('SELECT COUNT(*) N FROM officer_reference WHERE source_code=:s',{s:source})).N,2);pass('Signed roster committed through authority HTTP');
-  await admin.action({action:'POST',a:run,b:'village-11010102'});post=(await one('SELECT post_id ID FROM patrol_post WHERE post_label=:label',{label:postLabel})).ID;
-  await admin.action({action:'COVERAGE',a:post,b:'village-11010102'});await admin.action({action:'CONTACT',a:post,b:run});contact=(await one('SELECT contact_id ID FROM public_duty_contact WHERE post_id=:p',{p:post})).ID;
+  assert.equal((await one('SELECT COUNT(*) N FROM officer_reference WHERE source_code=:s',{s:source})).N,0);
+  assert.equal((await one('SELECT COUNT(*) N FROM personnel_source WHERE source_code=:s',{s:source})).N,0);
+  pass('Signed roster preview persisted neither staff nor automatic provider setup');
+  await send(document);assert.equal((await one('SELECT COUNT(*) N FROM officer_reference WHERE source_code=:s',{s:source})).N,2);pass('Signed roster committed and provider connected in one action');
+  await admin.action({action:'POST',a:run,b:'village-11010102',setup:'Y'});post=(await one('SELECT post_id ID FROM patrol_post WHERE post_label=:label',{label:postLabel})).ID;
+  assert.equal((await one('SELECT COUNT(*) N FROM post_coverage WHERE post_id=:p',{p:post})).N,1);
+  contact=(await one('SELECT contact_id ID FROM public_duty_contact WHERE post_id=:p',{p:post})).ID;
+  pass('One location form created its coverage and practice contact atomically');
   const beforeInvalid=(await one('SELECT COUNT(*) N FROM duty_shift')).N;
   const invalidDate=await supervisor.action({action:'SHIFT',start:'2026-02-30T20:00',end:'2026-12-31T06:00'},400);
   assert.match(invalidDate.html,/Choose a valid date and time/);assert.equal((await one('SELECT COUNT(*) N FROM duty_shift')).N,beforeInvalid);

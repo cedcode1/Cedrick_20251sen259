@@ -69,6 +69,34 @@ async function mutate(role,sql,binds,preview=false){
  });
 }
 const workflow="cedrick_admin.pkg_p5_workflow";
+async function createReadyPost(role,name,village){
+ return connect(role,async(conn,actor)=>{
+  try{
+   const post=await conn.execute("BEGIN "+workflow+".configure(:actor,'POST',:name,:village,:result); END;",{actor,name,village,result:outNum()});
+   const id=String(post.outBinds.result);
+   await conn.execute("BEGIN "+workflow+".configure(:actor,'COVERAGE',:id,:village,:result); END;",{actor,id,village,result:outNum()});
+   await conn.execute("BEGIN "+workflow+".configure(:actor,'CONTACT',:id,:name,:result); END;",{actor,id,name,result:outNum()});
+   await conn.commit();return post.outBinds;
+  }catch(err){await conn.rollback();throw err;}
+ });
+}
+async function importRoster(role,envelope,allowMissing,preview){
+ return connect(role,async(conn,actor)=>{
+  try{
+   const sourceQuery=await conn.execute("BEGIN "+workflow+".list_data(:actor,'SOURCES',:rows); END;",{actor,rows:{dir:db.BIND_OUT,type:db.CURSOR}});
+   const cursor=sourceQuery.outBinds.rows;let sources;
+   try{sources=await cursor.getRows(500);}finally{await cursor.close();}
+   if(!sources.some(source=>source.SOURCE_CODE===envelope.source)){
+    await conn.execute("BEGIN "+workflow+".configure(:actor,'SOURCE',:source,NULL,:result); END;",{actor,source:envelope.source,result:outNum()});
+   }
+   const imported=await conn.execute("BEGIN "+workflow+".import_roster(:actor,:payload,:allow_missing,:preview,:created,:updated,:absent,:replay); END;",{
+    actor,payload:{val:envelope.document,type:db.CLOB},allow_missing:allowMissing?'Y':'N',preview:preview?'Y':'N',
+    created:outNum(),updated:outNum(),absent:outNum(),replay:outStr(1)});
+   if(preview)await conn.rollback();else await conn.commit();
+   return imported.outBinds;
+  }catch(err){await conn.rollback();throw err;}
+ });
+}
 async function tick(){
  if(workerBusy)return {pending:true};
  workerBusy=true;
@@ -125,7 +153,7 @@ app.post("/login",(req,res)=>{
  const role=req.body.role;
  if(typeof role!=="string"||!Object.hasOwn(roles,role)||!secretEqual(req.body.password,roles[role].password)){
   if(++authFailures>=5){blockedUntil=Date.now()+60000;authFailures=0;}
-  return res.status(401).send(template({csrf:csrf(req),login:true,error:"The password does not match the selected role. Check both and try again."}));
+  return res.status(401).send(template({csrf:csrf(req),login:true,error:"That password did not work for this workspace. Use the password for the job named above."}));
  }
  authFailures=0;req.session={role,issued:Date.now(),csrf:crypto.randomBytes(32).toString("hex")};return res.redirect(303,"/");
 });
@@ -137,7 +165,10 @@ app.post("/action",requireAuth,async(req,res)=>{
   const sections={FEED:'staff',SOURCE:'settings',SOURCE_DISABLE:'settings',SOURCE_ENABLE:'settings',REST_MINUTES:'settings',POST:'settings',POST_DISABLE:'settings',POST_ENABLE:'settings',COVERAGE:'settings',COVERAGE_REMOVE:'settings',CONTACT:'contacts',CONTACT_APPROVE:'contacts',CONTACT_REVOKE:'contacts',CONTACT_EXPIRY:'contacts',SHIFT:'planning',TARGET:'planning',TARGET_REMOVE:'planning',SHIFT_CANCEL:'planning',RECONCILE:'overview',APPROVE:'attendance',ARRIVAL:'attendance',RELEASE:'attendance',OVERRIDE:'attendance'};
   req.session.section=sections[action]||'overview';
   if((dutyActions.has(action)||action==='CONTACT_APPROVE')&&role!=="supervisor")return res.status(403).send("Supervisor decision required.");
-  if(adminConfig.has(action)||commonConfig.has(action)){
+  if(action==='POST'&&req.body.setup==='Y'){
+   if(role!=='admin')return res.status(403).send('Administrator action required.');
+   result=await createReadyPost(role,scalar(req,'a',130),scalar(req,'b',100));
+  }else if(adminConfig.has(action)||commonConfig.has(action)){
    if(adminConfig.has(action)&&role!=="admin")return res.status(403).send("Administrator action required.");
    result=await mutate(role,"BEGIN "+workflow+".configure(:actor,:action,:a,:b,:result,:reason); END;",{action,a:scalar(req,"a"),b:action==='CONTACT_EXPIRY'&&req.body.expires!==undefined?localTimestamp(req.body.expires):optional(req,"b"),result:outNum(),reason:optional(req,"reason")});
   }else if(action==="SHIFT"){
@@ -153,8 +184,7 @@ app.post("/action",requireAuth,async(req,res)=>{
    const envelope=verifyEnvelope(JSON.parse(scalar(req,"envelope",1500000)),keys);
    preview=req.body.preview==="Y";
    if(envelope.kind==="ROSTER"){
-    result=await mutate(role,"BEGIN "+workflow+".import_roster(:actor,:payload,:allow_missing,:preview,:created,:updated,:absent,:replay); END;",{
-     payload:{val:envelope.document,type:db.CLOB},allow_missing:req.body.allow_missing==="Y"?"Y":"N",preview:preview?"Y":"N",created:outNum(),updated:outNum(),absent:outNum(),replay:outStr(1)},preview);
+    result=await importRoster(role,envelope,req.body.allow_missing==="Y",preview);
    }else{
     if(preview)throw Error("Preview is for snapshots; event submission has a durable inbox.");
     result=await mutate(role,"BEGIN "+workflow+".submit_event(:actor,:payload,:state); END;",{payload:{val:envelope.document,type:db.CLOB},state:outStr(20)});
@@ -162,7 +192,9 @@ app.post("/action",requireAuth,async(req,res)=>{
   }else throw Error("Unknown authority action.");
   // Important: commit source/release/absence first, then attempt independent recovery.
   let recovery=automatic&&!preview?await tick():null;
-  req.session.notice=successMessage(action,result,preview,recovery);
+  req.session.notice=action==='POST'&&req.body.setup==='Y'
+   ?'Duty location ready. Its village is covered and a practice contact is waiting for supervisor approval.'
+   :successMessage(action,result,preview,recovery);
   return res.redirect(303,"/");
  }catch(err){console.error("Authority action:",action,err.code||err.message);return dashboard(req,res,null,errorText(err),400);}
 });

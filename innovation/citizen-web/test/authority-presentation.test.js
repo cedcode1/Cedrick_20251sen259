@@ -10,6 +10,14 @@ handlebars.registerPartial('token','<input type="hidden" name="csrf" value="{{@r
 handlebars.registerPartial('villagePicker',fs.readFileSync(path.join(tools,'authority-assets/village-picker.hbs'),'utf8'));
 const template=handlebars.compile(fs.readFileSync(path.join(tools,'authority.hbs'),'utf8'));
 const reports=entries=>Object.entries(entries).map(([kind,records])=>({kind,records}));
+test('sign-in makes each job and its password field explicit',()=>{
+ const html=template({login:true,csrf:'test-token'});
+ assert.match(html,/name="role" value="admin"/);
+ assert.match(html,/name="role" value="supervisor"/);
+ assert.match(html,/Staff records password/);
+ assert.match(html,/Duty supervisor password/);
+ assert.doesNotMatch(html,/<select name="role">/);
+});
 function fixture(status='PROPOSED',coverage='PROPOSED') {
  return reports({POLICY:[{MIN_REST_MINUTES:30}],POSTS:[{POST_ID:7,POST_LABEL:'SYNTHETIC WORKFLOW Gihanga post',HOME_VILLAGE_ID:'village-a',ENABLED_FLAG:'Y'}],
   SHIFTS:[{SHIFT_ID:9,SHIFT_START:'2026-12-14T18:00:00Z',SHIFT_END:'2026-12-15T04:00:00Z',SHIFT_STATUS:'DRAFT'}],
