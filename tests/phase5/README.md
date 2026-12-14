@@ -1,6 +1,6 @@
 # Phase V Oracle and runtime execution record
 
-**Controlled acceptance PASS, 14 December 2026. Code is frozen for owner screenshots.** The baseline results below remain historical. The current C01–C09 corrections, reproduction evidence and acceptance results are in [CONTROLLED_CORRECTIONS.md](CONTROLLED_CORRECTIONS.md). Every uncaptured manual screenshot remains `MANUAL_OWNER_PENDING`; follow the single [owner guide](OWNER_SCREENSHOT_GUIDE.md) after technical acceptance.
+**Controlled acceptance PASS, 14 December 2026.** The owner then requested a simpler authority website. Its revised interface and separate verification are in [AUTHORITY_USABILITY.md](AUTHORITY_USABILITY.md); this UI revision is complete for owner review. The 16 supplied SQL images are accepted. Authority/citizen browser screenshots remain `MANUAL_OWNER_PENDING`. The baseline results below remain historical. The current C01–C09 corrections, reproduction evidence and acceptance results are in [CONTROLLED_CORRECTIONS.md](CONTROLLED_CORRECTIONS.md). Every uncaptured manual screenshot remains `MANUAL_OWNER_PENDING`; follow the single [owner guide](OWNER_SCREENSHOT_GUIDE.md) after technical acceptance.
 
 | Current verification | Actual evidence in `screenshots/` |
 |---|---|

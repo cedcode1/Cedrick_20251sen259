@@ -1,0 +1,9 @@
+<fieldset class="village-picker"><legend>Choose a village</legend>
+ <div class="field-grid">
+  <label>Province<select data-level="province" name="province" required><option value="">Choose province</option>{{#each @root.provinces}}<option value="{{ID}}">{{NAME}}</option>{{/each}}</select></label>
+  <label>District<select data-level="district" name="district" required disabled><option value="">Choose province first</option></select></label>
+  <label>Sector<select data-level="sector" name="sector" required disabled><option value="">Choose district first</option></select></label>
+  <label>Cell<select data-level="cell" name="cell" required disabled><option value="">Choose sector first</option></select></label>
+  <label>Village<select data-level="village" name="b" required disabled><option value="">Choose cell first</option></select></label>
+ </div><p class="field-status" role="status" aria-live="polite">Choose each location in order.</p><button class="quiet location-retry" type="button" hidden>Try loading locations again</button>
+</fieldset>

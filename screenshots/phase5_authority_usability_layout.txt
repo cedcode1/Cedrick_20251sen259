@@ -1,0 +1,4 @@
+PASS Desktop login and task navigation render without JavaScript errors or page overflow at 1365px
+PASS Actual cascading province → district → sector → cell → village controls select Gihanga by readable names
+PASS Rejected duty time shows a plain-language error and preserves calendar entries for correction
+PASS All six workspace sections fit 375px phone width; no runtime JavaScript exceptions

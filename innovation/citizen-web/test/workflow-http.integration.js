@@ -16,7 +16,7 @@ const root = path.resolve(__dirname,'..');
 const run = 'HTTP_'+Date.now().toString(36).toUpperCase();
 const source = 'P5_ROSTER_'+run;
 const postLabel = 'SYNTHETIC WORKFLOW '+run;
-const evidence = path.resolve(root,'../../screenshots/phase5_final_integrated_http.txt');
+const evidence = path.resolve(root,process.env.ABANY_TEST_OUTPUT||'../../screenshots/phase5_final_integrated_http.txt');
 const logs = [];
 const pass = message => { const line='PASS '+new Date().toISOString()+' '+message; logs.push(line); console.log(line); };
 const sleep = ms => new Promise(resolve=>setTimeout(resolve,ms));
@@ -62,6 +62,18 @@ async function main(){
   startAudit=(await one('SELECT NVL(MAX(audit_id),0) N FROM p5_workflow_audit')).N;
   citizen=start('server.js',{PORT:'3400'});authority=start('tools/authority-server.js',authorityEnv);
   await ready(publicBrowser);await ready(admin);await admin.login('admin');await supervisor.login('supervisor');
+  const unauthenticated=new Browser(3401);
+  assert.equal((await unauthenticated.request('/places?level=district&parent=province-1')).status,303);
+  assert.equal((await supervisor.request('/places?level=district&parent=province-1')).status,403);
+  assert.equal((await admin.request('/places?level=__proto__&parent=test')).status,400);
+  const places=await admin.request('/places?level=province&parent=test');assert.equal(places.status,400);
+  const chain=await one("SELECT d.province_id P,d.district_id D,s.sector_id S,c.cell_id C FROM village v JOIN cell c ON c.cell_id=v.cell_id JOIN sector s ON s.sector_id=c.sector_id JOIN district d ON d.district_id=s.district_id WHERE v.village_id='village-11010102'");
+  for(const [level,parent] of [['district',chain.P],['sector',chain.D],['cell',chain.S],['village',chain.C]]){
+   const result=await admin.request('/places?level='+level+'&parent='+parent);assert.equal(result.status,200);assert(JSON.parse(result.html).length>0);
+  }
+  const initialAdmin=await admin.request('/');assert.match(initialAdmin.html,/Staff records administrator/);assert.match(initialAdmin.html,/data-level="province"/);
+  assert.doesNotMatch(initialAdmin.html,/>Assignment ID|>Shift ID|>Contact ID|<textarea/);
+  pass('Simplified authority UI: real geography choices, role gates and no manual record-ID or JSON input');
   const duplicate=await one('SELECT cell_id C,village_name N FROM village GROUP BY cell_id,village_name HAVING COUNT(*)>1 FETCH FIRST 1 ROW ONLY');
   const options=await publicBrowser.request('/location-options?level=village&parent='+encodeURIComponent(duplicate.C));
   assert.equal(options.status,200);
@@ -88,11 +100,19 @@ async function main(){
   await send(document);assert.equal((await one('SELECT COUNT(*) N FROM officer_reference WHERE source_code=:s',{s:source})).N,2);pass('Signed roster committed through authority HTTP');
   await admin.action({action:'POST',a:run,b:'village-11010102'});post=(await one('SELECT post_id ID FROM patrol_post WHERE post_label=:label',{label:postLabel})).ID;
   await admin.action({action:'COVERAGE',a:post,b:'village-11010102'});await admin.action({action:'CONTACT',a:post,b:run});contact=(await one('SELECT contact_id ID FROM public_duty_contact WHERE post_id=:p',{p:post})).ID;
-  const now=await databaseNow();await supervisor.action({action:'SHIFT',a:iso(now-60000),b:iso(now+3600000)});
+  const beforeInvalid=(await one('SELECT COUNT(*) N FROM duty_shift')).N;
+  const invalidDate=await supervisor.action({action:'SHIFT',start:'2026-02-30T20:00',end:'2026-12-31T06:00'},400);
+  assert.match(invalidDate.html,/Choose a valid date and time/);assert.equal((await one('SELECT COUNT(*) N FROM duty_shift')).N,beforeInvalid);
+  const now=await databaseNow();
+  const local=date=>new Date(date+2*60*60*1000).toISOString().slice(0,19);
+  await supervisor.action({action:'SHIFT',start:local(now-60000),end:local(now+3600000)});
   shift=(await one("SELECT TO_NUMBER(object_ref) ID FROM p5_workflow_audit WHERE audit_id>:id AND action_kind='CREATE_SHIFT' ORDER BY audit_id DESC FETCH FIRST 1 ROW ONLY",{id:startAudit})).ID;
   await supervisor.action({action:'TARGET',a:shift,b:post});
   const assignment=async()=>one("SELECT a.assignment_id ID,a.assignment_status STATUS,o.external_officer_ref REF FROM duty_assignment a JOIN officer_reference o ON o.officer_id=a.officer_id WHERE a.shift_id=:h AND a.post_id=:p AND a.assignment_status IN ('PROPOSED','APPROVED','ACTIVE')",{h:shift,p:post});
   first=await assignment();assert.equal(first.STATUS,'PROPOSED');
+  const planningPage=await supervisor.request('/');assert.match(planningPage.html,/Approve duty/);assert.match(planningPage.html,/Waiting for approval/);assert.match(planningPage.html,new RegExp(run));
+  const privateAdmin=await admin.request('/');assert.doesNotMatch(privateAdmin.html,/>Approve duty</);
+  pass('Calendar duty entry saved through real Oracle; named proposal cards show supervisor-only approval');
   const search=async(expected,alias)=>{const r=await publicBrowser.request('/search',{search_level:'VILLAGE',search_key:'village-11010102',action:'search'});assert.equal(r.status,200);assert.match(r.html,new RegExp(expected+' verified contacts'));if(alias)assert(r.html.includes(alias));if(!expected)assert(r.html.includes('112'));return r;};
   await search(0);pass('Proposed officer hidden from anonymous citizen HTTP');
   for(const action of ['APPROVE','ARRIVAL','RELEASE','OVERRIDE'])await admin.action({action,a:first.ID,b:'Y',reason:'Synthetic denied action'},403);
@@ -100,7 +120,9 @@ async function main(){
    await assert.rejects(adminDb.execute("BEGIN cedrick_admin.pkg_p5_workflow.duty_action('P5_WORKFLOW_ADMIN',:action,:id,'Y','Synthetic denial',:r); END;",{action,id:first.ID,r:outNumber()}),error=>error.errorNum===20860);
   }
   pass('Integration admin denied supervisor decisions through HTTP and valid direct Oracle call');
-  await supervisor.action({action:'APPROVE',a:first.ID});await search(0);pass('Supervisor approval alone remains hidden');
+  await supervisor.action({action:'APPROVE',a:first.ID});await search(0);
+  const attendancePage=await supervisor.request('/');assert.match(attendancePage.html,/>Mark present</);assert.match(attendancePage.html,/>Mark absent</);assert.doesNotMatch(attendancePage.html,/>Approve duty</);
+  pass('Supervisor approval alone remains hidden; authority card now asks for attendance');
   await supervisor.action({action:'CONTACT_APPROVE',a:contact});await supervisor.action({action:'ARRIVAL',a:first.ID,b:'Y'});await search(1,'SYNTHETIC '+run+' '+first.REF);pass('Independent supervisor attendance publishes only the verified synthetic contact');
   const eventNow=await databaseNow(), effective=eventNow+15000;
   await send({source_code:source,event_id:'suspend_A',external_ref:first.REF,event_kind:'SUSPENDED',effective_at:iso(effective),occurred_at:iso(eventNow)});

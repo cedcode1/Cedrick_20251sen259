@@ -1,6 +1,6 @@
 # Phase V owner screenshot guide
 
-All screenshots below remain `MANUAL_OWNER_PENDING`. Begin capture only after the controlled correction record declares technical acceptance PASS and the code is frozen. Save PNG files in the branch checkout’s `screenshots` folder:
+The 16 supplied SQL images have been reviewed and accepted. Authority/citizen browser images remain `MANUAL_OWNER_PENDING`. The owner requested a simpler authority interface after C01–C09 acceptance; the updated controls and verification are documented in [AUTHORITY_USABILITY.md](AUTHORITY_USABILITY.md). Save PNG files in the branch checkout’s `screenshots` folder:
 
 `C:\Users\Cedcode\AppData\Local\Temp\Abanyerondo-phase5-operational-hardening\screenshots`
 
@@ -26,7 +26,7 @@ In the second:
 npm run authority
 ```
 
-Use `ABANY_AUTH_ADMIN_PASSWORD` for the Integration administrator role and `ABANY_AUTH_SUP_PASSWORD` for Duty supervisor. Their values are in the ignored local file `innovation\citizen-web\.env.authority`; these are website passwords, distinct from the Oracle passwords. Do not paste them into chat or screenshots.
+Use `ABANY_AUTH_ADMIN_PASSWORD` for the Staff records administrator role and `ABANY_AUTH_SUP_PASSWORD` for Duty supervisor. Their values are in the ignored local file `innovation\citizen-web\.env.authority`; these are website passwords, distinct from the Oracle passwords. Do not paste them into chat or screenshots.
 
 ## Prepare the synthetic scenario once
 
@@ -52,46 +52,45 @@ Capture the SQL evidence first. Open CMD in the repository root, run `sqlplus /n
 
 For `phase5_web_13_recovery_proof.png`, use a third CMD in `innovation\citizen-web` and run `node test\workflow-http.integration.js`. Capture its actual PDB identity and PASS lines for the stopped worker, effective boundary, processed suspension and independently verified replacement. This command starts the existing websites on its own ports 3400/3401 and cleans its own records. Run it before preparing the manual browser fixture below, while no operational fixtures exist and the normal authority process is stopped. Each screenshot may show a readable section of the output with the session identity visible. The manual browser states below show the two user interfaces.
 
-1. Sign in at the authority site as Integration administrator.
-2. In **2 · Source, post and approved channel configuration**, choose **Register source**, set A to `P5_ROSTER_LOCAL`, and apply.
-3. Choose **Create synthetic post**, set A to `Phase5 owner demo post` and B to `village-11010102`, then apply. The real location chain is Umujyi wa Kigali → Nyarugenge → Gitega → Akabahizi → Gihanga.
-4. Choose **Add coverage**, set A to the returned post ID and B to `village-11010102`, then apply.
-5. Choose **Create synthetic contact**, set A to that post ID and B to `SYNTHETIC non-callable duty channel`, then apply. Record the returned contact ID.
-6. In **4 · Supervisor decisions and attendance**, sign in separately as Duty supervisor and choose **Approve duty channel** with A equal to the contact ID. The channel value is the fixed `NOT-A-REAL-NUMBER` test string.
-7. In a Command Prompt window with the same `innovation\citizen-web` working directory, create a fresh signed two-officer file. This does not change Oracle data:
+1. Sign in at the authority site as **Staff records administrator**. Open **Settings** → **Staff provider**, choose **Local practice staff records**, and click **Connect staff provider**. If already connected, use the existing provider.
+2. In **Settings** → **Duty locations** → **Add a duty location**, enter `Phase5 owner demo post`. Choose Umujyi wa Kigali → Nyarugenge → Gitega → Akabahizi → Gihanga using the dropdowns, then click **Add duty location**.
+3. Open **Add or remove a covered village**, select `Phase5 owner demo post` by name, choose the same location chain, and click **Add covered village**. Do not type database IDs.
+4. Open **Duty contacts** → **Add a practice contact**, choose the duty location, enter `Practice duty channel`, and click **Create practice contact**. The practice contact uses the fixed `NOT-A-REAL-NUMBER` value.
+5. In a separate browser profile or private window, sign in as **Duty supervisor**. Open **Duty contacts**, find the named contact, and click **Approve contact**. Two tabs in the same browser profile share one login; use separate profiles/private mode when comparing roles.
+6. From CMD in `innovation\citizen-web`, generate a fresh signed two-officer practice file:
 
    ```cmd
    node tools\create-owner-demo-roster.js
    ```
 
-   The output is `screenshots\phase5_owner_roster_active.signed.json`. The key stays in `.env.authority`; the tool never prints or writes it. It creates two synthetic aliases in the selected village with a current timestamp. Use `node tools\create-owner-demo-roster.js all-suspended` for image 09 and `node tools\create-owner-demo-roster.js one-active` for image 10; each writes a separate signed file with that state in its name.
-
-8. Immediately before image 11, create fresh signed event examples by running `node tools\create-owner-demo-events.js`. It writes future, conflicting-replay, and stale-event envelopes in `screenshots`. Submit the future event and capture its pending state before the displayed effective time, replay the exact same file, then submit the conflict and stale files. The conflicting payload is rejected with a conflict notice and Audit entry while the original event row is retained. No signing key is printed or written.
-
-9. For a shift start five minutes ago and end 45 minutes from now, run these separately in CMD and enter each printed timestamp in the shift form:
+   It writes `screenshots\phase5_owner_roster_active.signed.json` without changing Oracle data or exposing the signing key. Later, generate `all-suspended` for image 09 and `one-active` for image 10:
 
    ```cmd
-   powershell -NoProfile -Command "(Get-Date).AddMinutes(-5).ToString('yyyy-MM-ddTHH:mm:sszzz')"
-   powershell -NoProfile -Command "(Get-Date).AddMinutes(45).ToString('yyyy-MM-ddTHH:mm:sszzz')"
+   node tools\create-owner-demo-roster.js all-suspended
+   node tools\create-owner-demo-roster.js one-active
    ```
 
-   The generated values use the computer’s local UTC offset. Do not use an old timestamp example.
+   Generate each file immediately before its own capture, so its timestamp is current. Do not generate and upload old timestamps out of order.
+
+7. Use **Staff records** → **Upload a staff file** to select each signed file. Click **Preview staff list** for a rollback preview or **Save file** to commit. A file containing individual staff changes uses **Save file**. The missing-staff confirmation is required before replacing a list that omits staff.
+8. In **Plan duties**, choose a start about five minutes before now and an end about 45 minutes after now using the calendar controls. All entered times are **Kigali time (UTC+02:00)**. No CMD timestamp conversion is needed. Create the period, then choose that period and `Phase5 owner demo post` in step 2 and click **Find an officer for this location**. Add every planned location before approving any duty in that period.
+9. Immediately before image 11, run `node tools\create-owner-demo-events.js`. It writes fresh signed future, conflict and stale-event files in `screenshots`. Upload the future file and capture before its effective time; replay that same file, then upload the conflict and stale files. Use **Individual staff changes** and **Workspace change history** under **Staff records** to review the real result.
 
 ## Capture the 12 required images
 
 | Filename | Steps | Expected evidence |
 |---|---|---|
-| `phase5_authority_01_signin.png` | Open `http://127.0.0.1:3001/` before login. | Local authority workspace title, role selector, sign-in form, no session. |
-| `phase5_authority_02_document_preview.png` | As administrator, select `screenshots\phase5_owner_roster_active.signed.json`, check **Snapshot preview only**, submit. | Valid signed synthetic source, 2 created, 0 updated/absent; preview reports rollback and no document history or officers are saved. |
-| `phase5_authority_03_document_history.png` | Submit the same signed file with preview unchecked; refresh the dashboard. | Current document ID and two synthetic officers appear in history; no assignment or public contact is created automatically. |
-| `phase5_authority_04_target_plan.png` | Create the shift using the timestamps above. Add **Add explicit post target** with A=shift ID and B=post ID. Click **Reassess coverage**. | One explicit target and one `PROPOSED` assignment are visible; the other eligible synthetic officer remains available. |
-| `phase5_authority_05_approval_hidden.png` | As supervisor, choose **Approve proposal** with A=assignment ID; do not record arrival. Open the citizen site and search the full Gihanga location chain. | Authority shows `APPROVED` with no attendance; citizen result stays at 0 verified contacts and shows official 112 fallback. |
-| `phase5_authority_06_verified.png` | As supervisor, record **Presence (B=Y)** for that assignment and approve the channel. Search Gihanga again on the citizen site. | Citizen page shows exactly the synthetic alias and `NOT-A-REAL-NUMBER`; no personal or callable number. |
-| `phase5_authority_07_exception.png` | As supervisor, choose **Release** for that assignment with reason `Synthetic demo release`. Search Gihanga again. | Old duty is released and no longer public; citizen site shows 0 verified contacts and 112 fallback. |
-| `phase5_authority_08_recovery.png` | Refresh the authority dashboard after the recovery worker runs (within 30 seconds). Do not approve/record arrival for the replacement yet. | Existing target has a replacement `PROPOSED`; the dashboard shows a recent successful worker timestamp; citizen contact remains hidden. |
-| `phase5_authority_09_uncovered.png` | Generate `all-suspended`, submit `screenshots\phase5_owner_roster_all-suspended.signed.json`, then click **Reassess coverage**. Search Gihanga. | Target is explicitly `UNCOVERED`, not falsely assigned; citizen sees no verified contact and 112 fallback. |
-| `phase5_authority_10_document_update.png` | Generate `one-active`, submit `screenshots\phase5_owner_roster_one-active.signed.json`, review the missing-person impact and check its confirmation before applying the snapshot. | New document version and roster-present/eligibility state are visible; omission is an operational hold, not invented dismissal or public availability. |
-| `phase5_authority_11_events.png` | Use the envelopes from `create-owner-demo-events.js`: submit the future event and capture before its effective time, replay it, then submit the conflicting same-ID payload and stale event. Show the notice, Events and Audit reports. | Future event is pending until effective; exact replay is idempotent; conflict is recorded in Audit with the original event retained; stale event does not overwrite newer state. |
+| `phase5_authority_01_signin.png` | Sign out, then open `http://127.0.0.1:3001/` before login. | Local authority workspace title, role selector, sign-in form, no session. |
+| `phase5_authority_02_document_preview.png` | As administrator, select `screenshots\phase5_owner_roster_active.signed.json`, click **Preview staff list**. | Valid signed synthetic source, 2 new staff, 0 updated/missing; preview says no changes saved and no staff file or officers are persisted. |
+| `phase5_authority_03_document_history.png` | Select the same file again and click **Save file**. Open **Received staff files** under **Staff records**. | Current document ID and two synthetic officers appear in history; no assignment or public contact is created automatically. |
+| `phase5_authority_04_target_plan.png` | Use **Plan duties** to create a period and find an officer for the named location. Open **Attendance** to see the proposed officer. | The planned location and one officer **Waiting for approval** are visible; the other eligible synthetic officer remains available. |
+| `phase5_authority_05_approval_hidden.png` | As supervisor, open **Attendance** and click **Approve duty** on the named officer card; do not mark them present. Open the citizen site and search the full Gihanga location chain. | Authority shows **Attendance needed**; citizen result stays at 0 verified contacts and shows official 112 fallback. |
+| `phase5_authority_06_verified.png` | As supervisor, click **Mark present** on the named officer card and approve the contact under **Duty contacts**. Search Gihanga again on the citizen site. | Citizen page shows exactly the synthetic alias and `NOT-A-REAL-NUMBER`; no personal or callable number. |
+| `phase5_authority_07_exception.png` | As supervisor, expand **Record a departure** on the officer card, enter `Synthetic demo release` and click **Confirm departure**. Search Gihanga again. | Old duty is released and no longer public; citizen site shows 0 verified contacts and 112 fallback. |
+| `phase5_authority_08_recovery.png` | Refresh the authority dashboard after the recovery worker runs (within 30 seconds). Do not approve/record arrival for the replacement yet. | Existing target has a replacement **Waiting for approval**; the Overview shows a recent **Last checked** timestamp; citizen contact remains hidden. |
+| `phase5_authority_09_uncovered.png` | Generate `all-suspended`, submit `screenshots\phase5_owner_roster_all-suspended.signed.json`, then click **Check available staff now** under Overview. Search Gihanga. | Plan duties shows **No officer available**, not falsely assigned; citizen sees no verified contact and 112 fallback. |
+| `phase5_authority_10_document_update.png` | Generate `one-active`, select the new file, check the missing-staff confirmation, and submit `screenshots\phase5_owner_roster_one-active.signed.json`, then open **Received staff files** and **Staff list**. | New document version and roster-present/eligibility state are visible; omission is an operational hold, not invented dismissal or public availability. |
+| `phase5_authority_11_events.png` | Use the envelopes from `create-owner-demo-events.js`: submit the future event and capture before its effective time, replay it, then submit the conflicting same-ID payload and stale event. Show the notice, **Individual staff changes** and **Workspace change history**. | Future event is **Scheduled for later** until effective; exact replay is idempotent; conflict is recorded in change history with the original event retained; stale event does not overwrite newer state. |
 | `phase5_authority_12_privileges.png` | In CMD run `sqlplus /nolog`, then connect as `CEDRICK_ADMIN` to `//localhost:1521/MON_20251SEN259_CEDRICK_AB_DB`. At the password prompt enter the private PDB password. Run the SQL below. | Correct owner and PDB, all Phase V objects `VALID`, zero compile errors, ABANY_WEB only has geography SELECT plus `PKG_ABANY_PUBLIC` EXECUTE, and each authority DB user has only session/workflow-package access. |
 
 For screenshot 12, run:
