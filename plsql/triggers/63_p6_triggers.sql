@@ -1,0 +1,191 @@
+-- Student: IRAKOZE PEACE CEDRICK | ID: 20251SEN259 | Group: Monday Group I
+-- Project: ABANYERONDO: Community Security Availability and Emergency Assistance System
+-- Statement triggers record zero-row and bulk statements once per operation; no audit-table trigger recursion.
+WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
+CREATE OR REPLACE TRIGGER trg_p6_source_snapshot BEFORE INSERT OR UPDATE OR DELETE ON source_snapshot
+DECLARE v_id NUMBER; v_op VARCHAR2(6); BEGIN
+ IF INSERTING THEN v_op:='INSERT'; ELSIF UPDATING THEN v_op:='UPDATE'; ELSE v_op:='DELETE'; END IF;
+ pkg_p6_guard.check_statement('SOURCE_SNAPSHOT',v_op,v_id);
+END;
+/
+SHOW ERRORS
+CREATE OR REPLACE TRIGGER trg_p6_province BEFORE INSERT OR UPDATE OR DELETE ON province
+DECLARE v_id NUMBER; v_op VARCHAR2(6); BEGIN
+ IF INSERTING THEN v_op:='INSERT'; ELSIF UPDATING THEN v_op:='UPDATE'; ELSE v_op:='DELETE'; END IF;
+ pkg_p6_guard.check_statement('PROVINCE',v_op,v_id);
+END;
+/
+SHOW ERRORS
+CREATE OR REPLACE TRIGGER trg_p6_district BEFORE INSERT OR UPDATE OR DELETE ON district
+DECLARE v_id NUMBER; v_op VARCHAR2(6); BEGIN
+ IF INSERTING THEN v_op:='INSERT'; ELSIF UPDATING THEN v_op:='UPDATE'; ELSE v_op:='DELETE'; END IF;
+ pkg_p6_guard.check_statement('DISTRICT',v_op,v_id);
+END;
+/
+SHOW ERRORS
+CREATE OR REPLACE TRIGGER trg_p6_sector BEFORE INSERT OR UPDATE OR DELETE ON sector
+DECLARE v_id NUMBER; v_op VARCHAR2(6); BEGIN
+ IF INSERTING THEN v_op:='INSERT'; ELSIF UPDATING THEN v_op:='UPDATE'; ELSE v_op:='DELETE'; END IF;
+ pkg_p6_guard.check_statement('SECTOR',v_op,v_id);
+END;
+/
+SHOW ERRORS
+CREATE OR REPLACE TRIGGER trg_p6_cell BEFORE INSERT OR UPDATE OR DELETE ON cell
+DECLARE v_id NUMBER; v_op VARCHAR2(6); BEGIN
+ IF INSERTING THEN v_op:='INSERT'; ELSIF UPDATING THEN v_op:='UPDATE'; ELSE v_op:='DELETE'; END IF;
+ pkg_p6_guard.check_statement('CELL',v_op,v_id);
+END;
+/
+SHOW ERRORS
+CREATE OR REPLACE TRIGGER trg_p6_village BEFORE INSERT OR UPDATE OR DELETE ON village
+DECLARE v_id NUMBER; v_op VARCHAR2(6); BEGIN
+ IF INSERTING THEN v_op:='INSERT'; ELSIF UPDATING THEN v_op:='UPDATE'; ELSE v_op:='DELETE'; END IF;
+ pkg_p6_guard.check_statement('VILLAGE',v_op,v_id);
+END;
+/
+SHOW ERRORS
+CREATE OR REPLACE TRIGGER trg_p6_village_review BEFORE INSERT OR UPDATE OR DELETE ON village_review
+DECLARE v_id NUMBER; v_op VARCHAR2(6); BEGIN
+ IF INSERTING THEN v_op:='INSERT'; ELSIF UPDATING THEN v_op:='UPDATE'; ELSE v_op:='DELETE'; END IF;
+ pkg_p6_guard.check_statement('VILLAGE_REVIEW',v_op,v_id);
+END;
+/
+SHOW ERRORS
+CREATE OR REPLACE TRIGGER trg_p6_personnel_source BEFORE INSERT OR UPDATE OR DELETE ON personnel_source
+DECLARE v_id NUMBER; v_op VARCHAR2(6); BEGIN
+ IF INSERTING THEN v_op:='INSERT'; ELSIF UPDATING THEN v_op:='UPDATE'; ELSE v_op:='DELETE'; END IF;
+ pkg_p6_guard.check_statement('PERSONNEL_SOURCE',v_op,v_id);
+END;
+/
+SHOW ERRORS
+CREATE OR REPLACE TRIGGER trg_p6_authority_user BEFORE INSERT OR UPDATE OR DELETE ON authority_user
+DECLARE v_id NUMBER; v_op VARCHAR2(6); BEGIN
+ IF INSERTING THEN v_op:='INSERT'; ELSIF UPDATING THEN v_op:='UPDATE'; ELSE v_op:='DELETE'; END IF;
+ pkg_p6_guard.check_statement('AUTHORITY_USER',v_op,v_id);
+END;
+/
+SHOW ERRORS
+CREATE OR REPLACE TRIGGER trg_p6_officer_reference BEFORE INSERT OR UPDATE OR DELETE ON officer_reference
+DECLARE v_id NUMBER; v_op VARCHAR2(6); BEGIN
+ IF INSERTING THEN v_op:='INSERT'; ELSIF UPDATING THEN v_op:='UPDATE'; ELSE v_op:='DELETE'; END IF;
+ pkg_p6_guard.check_statement('OFFICER_REFERENCE',v_op,v_id);
+END;
+/
+SHOW ERRORS
+CREATE OR REPLACE TRIGGER trg_p6_personnel_event BEFORE INSERT OR UPDATE OR DELETE ON personnel_event
+DECLARE v_id NUMBER; v_op VARCHAR2(6); BEGIN
+ IF INSERTING THEN v_op:='INSERT'; ELSIF UPDATING THEN v_op:='UPDATE'; ELSE v_op:='DELETE'; END IF;
+ pkg_p6_guard.check_statement('PERSONNEL_EVENT',v_op,v_id);
+END;
+/
+SHOW ERRORS
+CREATE OR REPLACE TRIGGER trg_p6_patrol_post FOR INSERT OR UPDATE OR DELETE ON patrol_post
+ COMPOUND TRIGGER
+ v_id NUMBER; v_op VARCHAR2(6); v_rows NUMBER:=0;
+ BEFORE STATEMENT IS BEGIN
+  IF INSERTING THEN v_op:='INSERT'; ELSIF UPDATING THEN v_op:='UPDATE'; ELSE v_op:='DELETE'; END IF;
+  pkg_p6_guard.check_statement('PATROL_POST',v_op,v_id);
+ END BEFORE STATEMENT;
+ AFTER EACH ROW IS BEGIN v_rows:=v_rows+1; END AFTER EACH ROW;
+ AFTER STATEMENT IS BEGIN pkg_p6_guard.finish_statement(v_id,v_rows); END AFTER STATEMENT;
+END trg_p6_patrol_post;
+/
+SHOW ERRORS
+CREATE OR REPLACE TRIGGER trg_p6_post_coverage BEFORE INSERT OR UPDATE OR DELETE ON post_coverage
+DECLARE v_id NUMBER; v_op VARCHAR2(6); BEGIN
+ IF INSERTING THEN v_op:='INSERT'; ELSIF UPDATING THEN v_op:='UPDATE'; ELSE v_op:='DELETE'; END IF;
+ pkg_p6_guard.check_statement('POST_COVERAGE',v_op,v_id);
+END;
+/
+SHOW ERRORS
+CREATE OR REPLACE TRIGGER trg_p6_duty_shift BEFORE INSERT OR UPDATE OR DELETE ON duty_shift
+DECLARE v_id NUMBER; v_op VARCHAR2(6); BEGIN
+ IF INSERTING THEN v_op:='INSERT'; ELSIF UPDATING THEN v_op:='UPDATE'; ELSE v_op:='DELETE'; END IF;
+ pkg_p6_guard.check_statement('DUTY_SHIFT',v_op,v_id);
+END;
+/
+SHOW ERRORS
+CREATE OR REPLACE TRIGGER trg_p6_duty_assignment BEFORE INSERT OR UPDATE OR DELETE ON duty_assignment
+DECLARE v_id NUMBER; v_op VARCHAR2(6); BEGIN
+ IF INSERTING THEN v_op:='INSERT'; ELSIF UPDATING THEN v_op:='UPDATE'; ELSE v_op:='DELETE'; END IF;
+ pkg_p6_guard.check_statement('DUTY_ASSIGNMENT',v_op,v_id);
+END;
+/
+SHOW ERRORS
+CREATE OR REPLACE TRIGGER trg_p6_duty_attendance BEFORE INSERT OR UPDATE OR DELETE ON duty_attendance
+DECLARE v_id NUMBER; v_op VARCHAR2(6); BEGIN
+ IF INSERTING THEN v_op:='INSERT'; ELSIF UPDATING THEN v_op:='UPDATE'; ELSE v_op:='DELETE'; END IF;
+ pkg_p6_guard.check_statement('DUTY_ATTENDANCE',v_op,v_id);
+END;
+/
+SHOW ERRORS
+CREATE OR REPLACE TRIGGER trg_p6_duty_change_log BEFORE INSERT OR UPDATE OR DELETE ON duty_change_log
+DECLARE v_id NUMBER; v_op VARCHAR2(6); BEGIN
+ IF INSERTING THEN v_op:='INSERT'; ELSIF UPDATING THEN v_op:='UPDATE'; ELSE v_op:='DELETE'; END IF;
+ pkg_p6_guard.check_statement('DUTY_CHANGE_LOG',v_op,v_id);
+END;
+/
+SHOW ERRORS
+CREATE OR REPLACE TRIGGER trg_p6_public_duty_contact BEFORE INSERT OR UPDATE OR DELETE ON public_duty_contact
+DECLARE v_id NUMBER; v_op VARCHAR2(6); BEGIN
+ IF INSERTING THEN v_op:='INSERT'; ELSIF UPDATING THEN v_op:='UPDATE'; ELSE v_op:='DELETE'; END IF;
+ pkg_p6_guard.check_statement('PUBLIC_DUTY_CONTACT',v_op,v_id);
+END;
+/
+SHOW ERRORS
+CREATE OR REPLACE TRIGGER trg_p6_citizen_location_pref BEFORE INSERT OR UPDATE OR DELETE ON citizen_location_pref
+DECLARE v_id NUMBER; v_op VARCHAR2(6); BEGIN
+ IF INSERTING THEN v_op:='INSERT'; ELSIF UPDATING THEN v_op:='UPDATE'; ELSE v_op:='DELETE'; END IF;
+ pkg_p6_guard.check_statement('CITIZEN_LOCATION_PREF',v_op,v_id);
+END;
+/
+SHOW ERRORS
+CREATE OR REPLACE TRIGGER trg_p6_contact_lookup_audit BEFORE INSERT OR UPDATE OR DELETE ON contact_lookup_audit
+DECLARE v_id NUMBER; v_op VARCHAR2(6); BEGIN
+ IF INSERTING THEN v_op:='INSERT'; ELSIF UPDATING THEN v_op:='UPDATE'; ELSE v_op:='DELETE'; END IF;
+ pkg_p6_guard.check_statement('CONTACT_LOOKUP_AUDIT',v_op,v_id);
+END;
+/
+SHOW ERRORS
+CREATE OR REPLACE TRIGGER trg_p6_personnel_roster_document BEFORE INSERT OR UPDATE OR DELETE ON personnel_roster_document
+DECLARE v_id NUMBER; v_op VARCHAR2(6); BEGIN
+ IF INSERTING THEN v_op:='INSERT'; ELSIF UPDATING THEN v_op:='UPDATE'; ELSE v_op:='DELETE'; END IF;
+ pkg_p6_guard.check_statement('PERSONNEL_ROSTER_DOCUMENT',v_op,v_id);
+END;
+/
+SHOW ERRORS
+CREATE OR REPLACE TRIGGER trg_p6_p5_oper_lock BEFORE INSERT OR UPDATE OR DELETE ON p5_oper_lock
+DECLARE v_id NUMBER; v_op VARCHAR2(6); BEGIN
+ IF INSERTING THEN v_op:='INSERT'; ELSIF UPDATING THEN v_op:='UPDATE'; ELSE v_op:='DELETE'; END IF;
+ pkg_p6_guard.check_statement('P5_OPER_LOCK',v_op,v_id);
+END;
+/
+SHOW ERRORS
+CREATE OR REPLACE TRIGGER trg_p6_p5_plan_target BEFORE INSERT OR UPDATE OR DELETE ON p5_plan_target
+DECLARE v_id NUMBER; v_op VARCHAR2(6); BEGIN
+ IF INSERTING THEN v_op:='INSERT'; ELSIF UPDATING THEN v_op:='UPDATE'; ELSE v_op:='DELETE'; END IF;
+ pkg_p6_guard.check_statement('P5_PLAN_TARGET',v_op,v_id);
+END;
+/
+SHOW ERRORS
+CREATE OR REPLACE TRIGGER trg_p6_p5_feed_event BEFORE INSERT OR UPDATE OR DELETE ON p5_feed_event
+DECLARE v_id NUMBER; v_op VARCHAR2(6); BEGIN
+ IF INSERTING THEN v_op:='INSERT'; ELSIF UPDATING THEN v_op:='UPDATE'; ELSE v_op:='DELETE'; END IF;
+ pkg_p6_guard.check_statement('P5_FEED_EVENT',v_op,v_id);
+END;
+/
+SHOW ERRORS
+CREATE OR REPLACE TRIGGER trg_p6_p5_workflow_audit BEFORE INSERT OR UPDATE OR DELETE ON p5_workflow_audit
+DECLARE v_id NUMBER; v_op VARCHAR2(6); BEGIN
+ IF INSERTING THEN v_op:='INSERT'; ELSIF UPDATING THEN v_op:='UPDATE'; ELSE v_op:='DELETE'; END IF;
+ pkg_p6_guard.check_statement('P5_WORKFLOW_AUDIT',v_op,v_id);
+END;
+/
+SHOW ERRORS
+CREATE OR REPLACE TRIGGER trg_p6_holidays BEFORE INSERT OR UPDATE OR DELETE ON holidays
+DECLARE v_id NUMBER; v_op VARCHAR2(6); BEGIN
+ IF INSERTING THEN v_op:='INSERT'; ELSIF UPDATING THEN v_op:='UPDATE'; ELSE v_op:='DELETE'; END IF;
+ pkg_p6_guard.check_statement('HOLIDAYS',v_op,v_id);
+END;
+/
+SHOW ERRORS
