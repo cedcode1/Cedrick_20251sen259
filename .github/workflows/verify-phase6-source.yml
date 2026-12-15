@@ -1,0 +1,35 @@
+name: Phase VI source inventory (NOT Oracle runtime)
+on:
+  push:
+    paths:
+      - 'plsql/triggers/**'
+      - 'plsql/phase6_run_order.sql'
+      - 'tests/phase6/**'
+      - 'queries/phase6*.sql'
+      - 'trace/*.sql'
+      - '.github/workflows/verify-phase6-source.yml'
+  workflow_dispatch:
+jobs:
+  structure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify final deliverable sources and protected trigger inventory
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          files=[*Path('plsql/triggers').glob('6[0-6]_*.sql'),*Path('tests/phase6').glob('*.sql'),*Path('queries').glob('phase6*.sql'),*Path('trace').glob('*.sql'),Path('plsql/phase6_run_order.sql')]
+          assert len(files)==18,len(files)
+          for file in files:
+              for token in ['IRAKOZE PEACE CEDRICK','20251SEN259','Monday Group I','ABANYERONDO']:
+                  assert token in file.read_text()[:400],(file,token)
+          triggers=Path('plsql/triggers/63_p6_triggers.sql').read_text().upper()
+          assert triggers.count('CREATE OR REPLACE TRIGGER TRG_P6_')==26
+          assert triggers.count('COMPOUND TRIGGER')==1
+          assert 'AFTER EACH ROW' in triggers and 'AFTER STATEMENT' in triggers
+          guard=Path('plsql/triggers/62_p6_policy.sql').read_text().upper()
+          for token in ['PRAGMA AUTONOMOUS_TRANSACTION','SESSION_USER','RAISE_APPLICATION_ERROR(-20760','TRUNC(V_DAY,\'IW\')','AFRICA/KIGALI']:
+              assert token in guard,token
+          assert Path('docs/phase6_report_draft.md').is_file()
+          print('Phase VI source inventory only. Oracle compilation, TKPROF and manual evidence remain separate.')
+          PY

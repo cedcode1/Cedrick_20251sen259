@@ -123,3 +123,7 @@ See [versioned synthetic roster replacement and duty recovery](plsql/OPERATIONAL
 
 ### Unified Phase V academic workflow (review branch)
 The original design is mapped to a synthetic authority lifecycle with a signed external feed simulator, document ledger and event inbox, explicit shift targets, recovery worker, local authority website and restricted citizen website. The actual HTTP run verified suspension at its effective boundary with the worker stopped, nonempty recovery on restart and independently confirmed replacement. See [completion contract](plsql/PHASE5_COMPLETION_CONTRACT.md), [execution evidence](tests/phase5/README.md) and the [consolidated owner screenshot guide](tests/phase5/OWNER_SCREENSHOT_GUIDE.md). Historical Phase IV evidence is preserved.
+
+
+## Phase VI — final advanced programming and auditing
+Source delivery branch: phase6-final-delivery. Phase VI adds HOLIDAYS, the employee calendar guard, simple/compound triggers and durable policy audit, with isolated employee date tests and SQL Trace/TKPROF scripts. It also supports a single national practice JSON upload via the existing authority form. See [local final acceptance](tests/phase6/README.md), [report draft](docs/phase6_report_draft.md), and [Codex handoff](plsql/PHASE6_FINAL_HANDOFF.md). Live Oracle Phase VI, measured traces and owner screenshots are pending; do not mistake source delivery for verified final submission.
