@@ -1,129 +1,110 @@
-# ABANYERONDO: Community Security Availability and Emergency Assistance System
+# ABANYERONDO — Community Security Availability and Emergency Assistance System
 
-**Student:** IRAKOZE PEACE CEDRICK  
-**Student ID:** 20251SEN259  
-**Course:** INSY 8311 - Database Development with PL/SQL  
-**Instructor:** Eric Maniraguha  
-**Academic year:** 2026/2027, Semester I  
-**Phase status:** Phase V controlled technical acceptance PASS on 14 December 2026; code frozen for owner screenshots. See the Phase V evidence index below.
-**Web stack:** Node.js, Express, Handlebars; Oracle Database + PL/SQL.
+**Student:** IRAKOZE PEACE CEDRICK • **ID:** 20251SEN259 • **Group:** Monday Group I  
+**Course:** INSY 8311 — Database Development with PL/SQL • **Instructor:** Eric Maniraguha  
+**University:** Adventist University of Central Africa • 2026–2027 Semester I  
+**Oracle:** 21c Enterprise Edition 21.3 • **PDB:** `MON_20251SEN259_CEDRICK_AB_DB` • **Owner:** `CEDRICK_ADMIN`  
+**Repository:** https://github.com/cedcode1/Cedrick_20251sen259
 
-## Problem
-Community members may not know which approved local security duty contact to reach during danger, particularly when they are outside their saved home area. A schedule alone is not proof of availability. Irondo is a community-led security arrangement supported through local structures (Rwanda National Police, 2025). We propose a directory of **verified, currently eligible, checked-in duty contacts** with a public search by saved or selected area; the app must never replace formal emergency services.
+## 1. Problem and objectives
+A citizen may not know which approved local security duty contact is actually available, especially away from home. A planned duty is not proof that an officer is present. The main objective is an Oracle-backed, location-aware directory of verified duty contacts, supporting authority planning and independent attendance confirmation.
 
-## Proposed solution
-An Oracle/PL/SQL platform receives simulated upstream personnel events (hire, transfer, suspension, dismissal) and synchronizes eligibility and assignments without itself recruiting, dismissing, paying or transferring personnel. Authorized shift confirmation establishes operational availability. A Node.js/Express backend calls Oracle PL/SQL for approved duty contacts and Handlebars renders citizen-facing location search pages. A citizen can search another location without overwriting a saved home area. A home location stays saved when searching another area. All personnel/contact and event test fixtures are **synthetic**.
+Specific objectives:
+- Load and normalize real Rwandan administrative geography with source lineage.
+- Receive simulated authoritative personnel snapshots and changes; preserve ordering, audit history and eligibility.
+- Propose duty assignments without overlap, allow authorized supervisor decisions, and hide invalid or unconfirmed contacts.
+- Provide anonymous location search, explicit home saving, and official emergency fallback.
+- Demonstrate PL/SQL business logic, role separation, auditing and live Oracle interaction.
 
-## Objectives
-1. Load and normalize real Rwanda geographic records and maintain source lineage.
-2. Validate, deduplicate, version and audit externally supplied personnel events.
-3. Enforce duty eligibility and contact visibility based on assignment, check-in, freshness and status.
-4. Enable citizen saved-location and alternative-location search via a live Oracle-connected UI.
+Academic prototype only: no real officer names or telephone numbers, no government integration or live dispatch. In an emergency, use official services (112).
 
-## Real dataset and limitations
-- **Actual packaged dataset:** https://github.com/open-admin-data/rwanda-administrative-divisions - Open Admin Data Rwanda country repository, CC BY 4.0 as indicated in its source files; 451 validated rows = 5 province-level, 30 district, 416 sector records. The exact source files are `data/all-province.json`, `data/all-district.json`, `data/all-sector.json`. See `data/README.md` for provenance and reproducible SQL loading.
-- World Bank Rwanda boundaries/villages (https://datacatalog.worldbank.org/search/dataset/0041453/rwanda-admin-boundaries-and-villages) are contextual source only; **not downloaded** into this submission. It is historical (2012). The NISR 2022 geographic service requires further license review.
-- Geographic `geo.lat`/`geo.lon` values may be approximate or contain errors; **not suitable for live dispatch routing** without validation.
-- No actual Irondo officer, duty, phone, emergency call or compensation records were obtained. Such demonstration records will be expressly synthetic.
+## 2. Data source and quality
+The actual loaded dataset is the NISR-attributed July 2019 administrative hierarchy redistributed by [rwanda-admin](https://github.com/Derrick-MUGISHA/Rwanda-Province-District-Sector-Cell-Village---in-Rwanda), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Five unchanged UTF-8 JSON files in [data/raw/provinces](data/raw/provinces/) total 3,071,434 bytes and 17,409 administrative objects.
 
-## Planned normalized tables (Phase II draft)
-`SOURCE_IMPORT`, `PROVINCE`, `DISTRICT`, `SECTOR`, `OFFICER_REFERENCE`, `PERSONNEL_EVENT`, `OFFICER_ASSIGNMENT`, `DUTY_SHIFT`, `DUTY_CHECKIN`, `DUTY_CONTACT`, `CITIZEN_LOCATION_PREF`, `CONTACT_LOOKUP_AUDIT`, `SYNC_AUDIT`.
+| Level | Records |
+|---|---:|
+| Province | 5 |
+| District | 30 |
+| Sector | 416 |
+| Cell | 2,142 |
+| Village | 14,816 |
+| Total | 17,409 |
 
-## Planned PL/SQL
-`PKG_SYNC.apply_event` (idempotency, event ordering, status transitions), `PKG_AVAILABILITY.find_contacts` and `is_available`, audit triggers and restrictions that block duplicate effective events, expired duty status and unauthorized contact disclosure. Exceptions and cursors for validation and area-based reporting.
+[Dataset card](data/dataset_card.md) records zero duplicate IDs and missing parent links, seven repeated same-cell village-name groups (14 distinct records), 44 uppercase sector names and the uninterpreted source field `nep`. The older Phase 0 451-record dataset is retained separately; its IDs are not assumed compatible. Personnel and duty fixtures are synthetic; the national practice file contains 25,958 generated officers, at least 12 per cell, with every village represented. That file is not evidence of actual staff or public contact availability.
 
-## Innovation
-**Node.js + Express backend with Handlebars frontend**, using `node-oracledb` to invoke Oracle PL/SQL packages (planned integration). Demo: a simulated transfer or suspension changes the real query results without any UI hardcoded answers.
+## 3. Business process (Phase I)
+Modeling tool: draw.io. [Published swimlane diagram](https://drive.google.com/file/d/1bQXBnggCYtbMAes8nU0PRnqVOEpWF-CB/view?usp=sharing) • [repository PDF](docs/Business_process/Business_Process_Diagram.pdf) • [explanation](docs/Business_process/Business_Process_Explanation.pdf).
 
-## Repository layout
-`docs/research/`, `docs/proposal/`, `docs/presentation/`, `docs/requirements/`, `data/`, `database/`, `innovation/`, `submission/`.
+A citizen selects a location → Oracle checks eligibility, assignment, attendance, contact approval and freshness → returns verified contact(s), or 112 fallback. Supporting flow: external personnel records → authority creates duty plans → supervisor approves and confirms presence → verified visibility; release or authoritative status change invalidates the duty and permits a replacement proposal. A replacement is never automatically confirmed.
 
-## Important boundaries
-This is an academic proof of concept, **not an official Rwandan emergency hotline**. In a real emergency, use official emergency services (112 per https://www.gov.rw/emergency). No real officers' personal details are published.
+## 4. Database design (Phases II–IV)
+[Normalization UNF → 3NF](docs/design/normalization.md) • [original Phase II ERD](docs/design/phase2_logical_erd.png) • [Phase IV physical ERD](docs/design/erd.png) • [data dictionary](docs/design/data_dictionary.md) • [later extension dictionary](docs/design/phase5_phase6_extensions.md).
 
-## Submission status
-Group I topic registration is complete (number 22, row 25), automatic check OK, and lecturer status **Approved** as verified on 12 November 2026. Project repository: https://github.com/cedcode1/Cedrick_20251sen259. Lecturer email submission is not yet verified. See `submission/STATUS.md` for remaining steps.
+![Phase IV core ERD — later extensions documented separately](docs/design/erd.png)
 
-## References
-The complete APA research log and source URLs are in `docs/research/research_log.md`.
+The Phase IV core has 20 permanent tables and 26 original foreign keys. Geographic data stores IDs and parent keys rather than copying parent names. Operational groups cover personnel source and officer references, events, posts/coverage, shifts, assignments, attendance, approved contacts and citizen search audit. Phase V adds five durable extension tables and one transaction-local result table. Phase VI source adds two durable tables (HOLIDAYS and P6_DML_AUDIT); runtime confirmation is pending until the local evidence run. Two text staging tables are load infrastructure, not normalized business tables.
 
-## Phase II – Data Sourcing, Normalization and Logical Design
+## 5. How to run — use the correct path for your environment
+**Existing owner's PDB:** do not recreate it, change ARCHIVELOG, rerun one-time DDL, or erase existing records. Use a recoverable backup, verify user/PDB, and apply only the documented pending migration. All secrets are local and ignored.
 
-This phase uses five **unchanged raw JSON files** from the NISR-derived 2019 Rwanda administrative hierarchy (CC BY 4.0). The files contain **17,409** real administrative objects: 5 provinces, 30 districts, 416 sectors, 2,142 cells, and 14,816 villages. The six-table 3NF logical design is grounded in these source fields only; officer/duty records remain separate future application data.
+| Order | Phase | Authoritative commands / instructions |
+|---|---|---|
+| 1 | III — fresh authorized setup only | [database/setup/README.md](database/setup/README.md): 01_create_pdb, 02_create_user, 03_tablespaces, 04_archive_log (read-only check), 05_verify, 06_admin_connection. Execute as indicated, never blindly recreate. |
+| 2 | IV — fresh schema only | [database/PHASE4_README.md](database/PHASE4_README.md): prepare staging, create geography tables/constraints, create staging, SQL*Loader, clean, parent-first load, indexes/views, operational tables/constraints/indexes/views/API, public facade/grants, tests. |
+| 3 | V — additive upgrade | [plsql/README.md](plsql/README.md), `@plsql/00_run_order.sql`, provision authority accounts once using `plsql/upgrade/18_authority_accounts.sql`; [tests 01–17 and HTTP/concurrency order](tests/phase5/README.md). |
+| 4 | VI — pending local execution | [tests/phase6/README.md](tests/phase6/README.md): `@plsql/phase6_run_order.sql`, provision employee/test accounts once, native audit policy, real security tests, SQL Trace/TKPROF. |
+| 5 | VII — launch and defend | [innovation/README.md](innovation/README.md), [final defence runbook](docs/presentation/LIVE_DEFENCE.md). |
 
-- [Unmodified raw files and source notes](data/raw/README.md)
-- [Dataset card: provenance, license, counts and quality findings](data/dataset_card.md)
-- [UNF → 1NF → 2NF → 3NF examples and every field mapping](docs/design/normalization.md)
-- [Original logical ERD (PNG)](docs/design/phase2_logical_erd.png) · [original source (DOT)](docs/design/phase2_logical_erd.dot)
-- [Logical data dictionary (PK, FK, uniqueness and optionality)](docs/design/data_dictionary.md)
-- [Five-minute demonstration guide](docs/design/README.md)
+From the repository root, connect privately and verify identity:
+```sql
+SELECT USER, SYS_CONTEXT('USERENV','CON_NAME') AS pdb_name, SYSTIMESTAMP FROM dual;
+```
+For the local websites, use two terminals in `innovation/citizen-web`:
+```cmd
+npm ci
+npm run check
+npm test
+npm start
+```
+In the other terminal run `npm run authority`. Citizen: http://127.0.0.1:3000. Authority: http://127.0.0.1:3001. Existing ignored `.env` and `.env.authority` files must contain valid local credentials; see innovation setup below. Complete empty-baseline tests and controlled owner demonstrations before permanently loading national practice data.
 
-The dataset has seven repeated village-name groups within the same cell; **no raw file was modified or deduplicated**. Its 2019 source date is a limitation for current real-world operations.
+## 6. PL/SQL, triggers and security
+Phase V: four standalone procedures (enroll one, prepare plan, confirm attendance, release duty), four functions (officer eligibility, post coverage, village contact count, shift minutes left), `PKG_P5_PERSONNEL_INTAKE` (private validation, explicit cursor, BULK COLLECT, FORALL), and four window analyses (ROW_NUMBER, LAG, SUM OVER, DENSE_RANK). `PKG_P5_ROSTER` and `PKG_P5_WORKFLOW` implement versioned synthetic snapshots, events, shift targets and recovery; `PKG_ABANY_PUBLIC` exposes citizen-only actions. Stored operations use caller-controlled transactions; savepoints protect failures.
 
-## Phase III – Database (PDB) Creation
+Phase VI: [calendar/audit source](plsql/triggers/), [audit queries](queries/), [trace scripts](trace/), [report draft](docs/phase6_report_draft.md). Employee DML is denied on Monday–Friday or a stored holiday; the rule uses Kigali local date. Simple triggers record policy decisions; PATROL_POST has a compound trigger with statement-scoped affected-row count. Autonomous audit preserves denied attempts after rollback. ALLOWED indicates policy permission, not a successful parent transaction commit. Native audit is prepared for privilege failures before trigger entry.
 
-**Status: Phase III database setup, required evidence and GitHub submission verified on 8 December 2026.** Private local Oracle Enterprise Edition 21.3, CDB `ORCL`, PDB `mon_20251sen259_cedrick_ab_db`, administrator `cedrick_admin`, HTTPS port 5559. The owner confirmed the CEDRICK naming; `ab` keeps the PDB name within 30 characters.
+Access control: `ABANY_WEB` has public facade and geography access; authority admin/supervisor have distinct package-only roles. Ordinary employee and isolated test account have narrow draft-post permissions. The privileged authority roles and citizen service are not ordinary employee DML principals under the documented academic interpretation; confirm that interpretation for grading. Bound variables, identifier allowlists, CSRF, source HMAC verification and local-only authority access protect the interface. The exact pinned national synthetic fixture is separately validated; arbitrary unsigned external files remain rejected.
 
-Oracle confirmed READ WRITE mode, saved OPEN state, actual administrator login and PDB DBA role, all requested permanent/temporary file settings, defaults and unlimited quotas. With explicit owner approval, ARCHIVELOG was enabled and a real CDB restart confirmed automatic PDB reopening. Earlier project phases were preserved.
+## 7. Innovation (user interface)
+The original Phase 0 user-interface concept is implemented using Node.js, Express, Handlebars and node-oracledb. The local authority console imports staff, prepares duties and records supervisor decisions; the public citizen portal searches saved or selected geography. Oracle enforces business decisions. [Innovation setup and versions](innovation/README.md) • [existing genuine screenshot index](innovation/screenshots/README.md).
 
-- [Verified setup, script usage and configuration](database/setup/README.md)
-- [Requirement-by-requirement audit and limitations](database/setup/PHASE3_AUDIT.md)
-- [Genuine screenshots and query-output index](screenshots/README.md)
-- [Full Oracle verification output](screenshots/phase3_verification_output.txt)
-- [EM Express login evidence](screenshots/06_em_express.png)
+## 8. Data pipeline, challenges and future work
+[Owner pipeline drawing guide](docs/pipeline/README.md): source → quality/design → PDB → cleaning/loading → PL/SQL → security/audit → Oracle-connected websites → verified results. The final `docs/pipeline/data_pipeline.png` must be drawn and exported by the student and included on slide 9.
 
-**Lecturer PDF reviewed:** the naming, configuration and GUI requirements are supported by actual evidence, including the EM Express tablespaces page. The replacement archive screenshot includes PDB identity as page 2 requires. Publication to main was explicitly approved and verified: [evidence commit](https://github.com/cedcode1/Cedrick_20251sen259/commit/ede974ccb81689474cea345cf90bd76c99e6c864). All Phase III audit items PASS. The new read-only archive check includes both PDB identity and CDB archive mode. No password is stored in the prepared scripts or evidence.
+Documented challenges: 7 repeated village-name groups retained by distinct IDs; 2019 data age; different Phase 0/II identifiers; real approval versus actual attendance; stale source and future-effective changes; rollback-safe recovery; capped imports and one-file practice dataset. The committed Phase V evidence shows the corrections and connected outage/recovery test. Phase VI runtime, performance and national-scale verification still require local evidence at this documentation baseline.
 
-## Phase IV – Tables, Data Loading and Validation
+Future work (not part of the final implementation): current officially licensed geographic crosswalk, actual authorized upstream protocol, production identity and operational security, measured national performance and capacity, and approved real duty/freshness policies. Do not add these features to the academic release.
 
-**Status: live Oracle and local HTTP integration passed; remaining citizen-side browser evidence is pending.** This phase extends Rwanda location normalization into **20 permanent tables**: seven geography/provenance/review tables plus thirteen operational tables for external personnel, hybrid duties, attendance, approved duty contacts, and citizen location search. The original raw JSON is preserved without edits. The source contains 17,409 real location objects; seven same-cell repeated-name groups have distinct IDs and are flagged, not deleted.
+## 9. Status and evidence
+| Phase | Status at documentation baseline c5ec254 |
+|---|---|
+| 0–III | Existing research, proposal, modeling, design and real PDB setup preserved |
+| IV | Historical live Oracle/HTTP acceptance evidence |
+| V | 14 Dec 2026 controlled acceptance recorded; 16 SQL images accepted; latest UI browser captures pending |
+| VI | Source implemented, CI source and JS checks passed; local compilation/tests and TKPROF/report PDF pending |
+| VII | Documentation prepared; student pipeline drawing, final presentation, final screenshots, live defence and submission pending |
 
-- [Phase IV execution order and honest verification checklist](database/PHASE4_README.md)
-- [Oracle table/constraint/index/view DDL](database/ddl/)
-- [All-text SQL*Loader staging, cleaning and parent-first load](database/dml/)
-- [PK/FK/NN/UQ/CK, CASCADE/SET NULL/NO ACTION and validation tests](database/tests/)
-- [Join, GROUP BY, subquery and view examples](queries/phase4_queries.sql)
-- [Expanded physical data dictionary and FK decisions](docs/design/data_dictionary.md)
-- [Phase IV physical ERD](docs/design/erd.png) · [editable diagrams.net source](docs/design/erd.drawio)
-- [Owner's real screenshot checklist](screenshots/PHASE4_EVIDENCE_CHECKLIST.md)
+[Phase III evidence](screenshots/README.md) • [Phase IV evidence](screenshots/PHASE4_EVIDENCE_CHECKLIST.md) • [Phase V acceptance](tests/phase5/README.md) • [Phase VI acceptance](tests/phase6/README.md) • [Phase VII checklist](docs/presentation/PHASE7_CHECKLIST.md). Historical PASS results are not a substitute for re-execution after an upgrade. Update this table from actual local evidence before submission.
 
-### Critical citizen-facing coverage (Phase IV correction)
+## 10. References (APA style)
+National Institute of Statistics of Rwanda. (2019, July 3). *List of villages* [Dataset, as attributed by redistributor]. https://github.com/Derrick-MUGISHA/Rwanda-Province-District-Sector-Cell-Village---in-Rwanda
 
-The database is not complete unless citizens can locate *verified on-duty* approved contacts for selected village/cell/sector/district, while authorities separately handle automatic scheduling, manual emergency reassignment and attendance checks. The initial seven-table geography-only Phase IV draft did not meet that purpose; it has now been expanded with 13 operational tables and an Oracle citizen lookup package.
+Open Admin Data. (n.d.). *Rwanda administrative divisions* [Dataset]. GitHub. https://github.com/open-admin-data/rwanda-administrative-divisions
 
-- [Permanent citizen-first project rules](docs/requirements/project_scope.md#permanent-non-negotiable-citizen-first-end-to-end-coverage)
-- [Updated complete 20-table physical ERD](docs/design/erd.png) · [editable draw.io](docs/design/erd.drawio)
-- [All operational table definitions, checks, and indexes](database/ddl/)
-- [Verified-duty public contact view](database/ddl/08_operational_views.sql) and [hybrid scheduling / search API](database/ddl/09_operational_api.sql)
-- [Synthetic self-rollback citizen-search and authority acceptance tests](database/tests/11_citizen_flow_tests.sql)
-- [Complete Phase IV execution order and Oracle verification status](database/PHASE4_README.md)
+Rwanda National Police. (2025, May 27). *The guardians of their own community: Rwanda's community-led approach to public safety*. https://police.gov.rw/rw/amakuru/amakuru-ya-polisi/news-detail/news/the-guardians-of-their-own-community-rwandas-community-led-approach-to-public-safety/
 
-**Live PDB tests passed for Phase IV.** The Node.js/Express/Handlebars citizen app connected through restricted ABANY_WEB and passed actual HTTP/Oracle tests, including verified positive synthetic results, saved home, fallback and cleanup. Homepage, 112 fallback, proposed-hidden, positive synthetic-contact and post-cleanup zero-result screenshots exist; saved-home and post-fix mobile evidence remains owner pending. It does not hardcode available officers.
+Government of Rwanda. (n.d.). *Emergency numbers*. https://www.gov.rw/emergency
 
-- [Citizen web app: Node/Express/Handlebars + Oracle](innovation/citizen-web/) · [restricted web database user](database/ddl/10_web_app_role.sql) · [static web CI](.github/workflows/verify-citizen-web.yml)
+Oracle. (n.d.). *Coding PL/SQL subprograms and packages* (Oracle Database 19c). https://docs.oracle.com/en/database/oracle/oracle-database/19/adfns/coding-subprograms-and-packages.html
 
-**Public authorization boundary:** The citizen Express app accesses `PKG_ABANY_PUBLIC` only through a restricted `ABANY_WEB` database user; the internal supervisor/event methods in `PKG_ABANYERONDO` are not granted to the web account. [Facade SQL](database/ddl/11_public_citizen_api.sql) · [permission test](database/tests/12_public_role_test.sql).
-
-## Phase V – PL/SQL Development and controlled acceptance
-
-**Technical acceptance PASS on 14 December 2026. Controlled corrections C01–C09 are verified and code is frozen for owner screenshots.** The [correction matrix](tests/phase5/CONTROLLED_CORRECTIONS.md) records the baseline `593ae7e`, defect reproductions, passing Oracle and JavaScript regressions, connected HTTP recovery and final cleanup. Owner screenshots remain `MANUAL_OWNER_PENDING`. This phase builds on the verified Phase IV schema and citizen-search logic.
-
-- [Phase V design answers, all eight questions, exact run order](plsql/README.md)
-- [Simulated external officer intake package with private validation, cursor, BULK COLLECT and FORALL](plsql/packages/01_pkg_p5_personnel_intake.sql)
-- [Four project-specific functions](plsql/functions/) · [Four business procedures](plsql/procedures/)
-- [Additional personnel-event source integrity trigger](plsql/triggers/)
-- [Four business window-function analyses](plsql/analytics/)
-- [Normal/edge/invalid/rollback/caller-COMMIT/permission tests](tests/phase5/)
-- [Google Antigravity local Oracle handoff](plsql/PHASE5_AGENT_HANDOFF.md)
-
-**Authority → citizen acceptance remains mandatory:** simulated personnel import does not itself make an officer discoverable. Only an eligible officer on an approved, current, supervisor-checked-in assignment with an approved public post contact appears through `VW_VERIFIED_DUTY_CONTACTS`. `ABANY_WEB` must never execute personnel-import or supervisor packages. Real personnel source integration remains a separate future authenticated adapter.
-
-### Phase V operational review extension
-See [versioned synthetic roster replacement and duty recovery](plsql/OPERATIONAL_HARDENING.md) and the [current completion contract](plsql/PHASE5_COMPLETION_CONTRACT.md) for the additive workflow extension. Historical Oracle and HTTP results are indexed in [the evidence record](tests/phase5/README.md).
-
-### Unified Phase V academic workflow (review branch)
-The original design is mapped to a synthetic authority lifecycle with a signed external feed simulator, document ledger and event inbox, explicit shift targets, recovery worker, local authority website and restricted citizen website. The actual HTTP run verified suspension at its effective boundary with the worker stopped, nonempty recovery on restart and independently confirmed replacement. See [completion contract](plsql/PHASE5_COMPLETION_CONTRACT.md), [execution evidence](tests/phase5/README.md) and the [consolidated owner screenshot guide](tests/phase5/OWNER_SCREENSHOT_GUIDE.md). Historical Phase IV evidence is preserved.
-
-
-## Phase VI — final advanced programming and auditing
-Source delivery branch: phase6-final-delivery. Phase VI adds HOLIDAYS, the employee calendar guard, simple/compound triggers and durable policy audit, with isolated employee date tests and SQL Trace/TKPROF scripts. It also supports a single national practice JSON upload via the existing authority form. See [local final acceptance](tests/phase6/README.md), [report draft](docs/phase6_report_draft.md), and [Codex handoff](plsql/PHASE6_FINAL_HANDOFF.md). Live Oracle Phase VI, measured traces and owner screenshots are pending; do not mistake source delivery for verified final submission.
+See the [research log](docs/research/research_log.md) for source-review limitations and additional references; the two identified research abstracts are not represented as fully read papers. The Phase VI report records the legal/calendar source and actual measured trace evidence when available.
