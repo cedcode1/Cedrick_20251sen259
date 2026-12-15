@@ -1,0 +1,38 @@
+# IRAKOZE PEACE CEDRICK | 20251SEN259 | Monday Group I | ABANYERONDO
+name: Build Phase VII rehearsal with repository images
+on:
+  push:
+    branches: [phase7-documentation]
+    paths:
+      - 'docs/presentation/build_rehearsal.py'
+      - '.github/workflows/build-phase7-rehearsal.yml'
+      - 'docs/pipeline/data_pipeline.png'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  presentation:
+    if: github.ref == 'refs/heads/phase7-documentation'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install presentation libraries
+        run: pip install python-pptx==1.0.2 Pillow==11.3.0 PyMuPDF==1.26.4
+      - name: Build and validate embedded asset deck
+        run: python docs/presentation/build_rehearsal.py
+      - name: Save downloadable presentation
+        uses: actions/upload-artifact@v4
+        with:
+          name: ABANYERONDO-Phase7-rehearsal-with-evidence
+          path: docs/presentation/ABANYERONDO_Phase7_REHEARSAL_WITH_EVIDENCE.pptx
+      - name: Publish updated rehearsal only
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/presentation/ABANYERONDO_Phase7_REHEARSAL_WITH_EVIDENCE.pptx
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Embed original repository diagrams and evidence in Phase VII rehearsal"
+          git push origin HEAD:phase7-documentation
