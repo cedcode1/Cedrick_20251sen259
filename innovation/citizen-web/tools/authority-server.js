@@ -10,6 +10,7 @@ const cookieSession=require("cookie-session");
 const handlebars=require("handlebars");
 const db=require("oracledb");
 const {verifyEnvelope,keyOK,sourceOK}=require("./feed-envelope");
+const {FORMAT,importNationalBundle}=require("./national-roster");
 const {dashboardModel,dateLabel,localTimestamp,successMessage,errorText}=require('./authority-presenter');
 const {readPlaces,describeVillages}=require('./authority-locations');
 const app=express();
@@ -181,13 +182,19 @@ app.post("/action",requireAuth,async(req,res)=>{
    automatic=false;
   }else if(action==="FEED"){
    if(role!=="admin")return res.status(403).send("Administrator action required.");
-   const envelope=verifyEnvelope(JSON.parse(scalar(req,"envelope",7500000)),keys);
+   const raw=scalar(req,"envelope",7500000), parsed=JSON.parse(raw);
    preview=req.body.preview==="Y";
+   if(parsed?.format===FORMAT){
+    if(req.body.allow_missing==="Y")throw Error("National practice file cannot be used as a missing-staff replacement.");
+    result=await connect(role,(conn,actor)=>importNationalBundle(conn,actor,db,raw,preview));
+   }else {
+   const envelope=verifyEnvelope(parsed,keys);
    if(envelope.kind==="ROSTER"){
     result=await importRoster(role,envelope,req.body.allow_missing==="Y",preview);
    }else{
     if(preview)throw Error("Preview is for snapshots; event submission has a durable inbox.");
     result=await mutate(role,"BEGIN "+workflow+".submit_event(:actor,:payload,:state); END;",{payload:{val:envelope.document,type:db.CLOB},state:outStr(20)});
+   }
    }
   }else throw Error("Unknown authority action.");
   // Important: commit source/release/absence first, then attempt independent recovery.

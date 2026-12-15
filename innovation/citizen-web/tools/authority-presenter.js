@@ -110,6 +110,8 @@ function successMessage(action,result,preview,recovery) {
 }
 function errorText(err) {
  const message=String(err.message||'');
+ if(message.includes('National practice data already exists'))return 'The national practice roster is already loaded or a provider is in use. Nothing was changed.';
+ if(message.includes('National practice file'))return 'The national practice file could not be saved. Use the original national JSON, not a replacement list. Nothing was changed.';
  const known=[
   ['Choose a valid date and time.','Choose a valid date and time.'],
   ['Shift end must be later','Choose an end time after the start time and after the current time.'],

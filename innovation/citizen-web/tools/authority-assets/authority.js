@@ -47,10 +47,12 @@ if(file&&field){
   try{
    const contents=await f.text();if(version!==readVersion)return;
    const envelope=JSON.parse(contents);
-   if(!['ROSTER','EVENT'].includes(envelope.kind))throw Error('File type');
+   const national=envelope.format==='ABANYERONDO_SYNTHETIC_ROSTER_BUNDLE_V1';
+   if(!national&&!['ROSTER','EVENT'].includes(envelope.kind))throw Error('File type');
+   if(national){const missing=document.querySelector('#feed-form [name="allow_missing"]');if(missing)missing.checked=false;}
    field.value=contents;
    preview.disabled=envelope.kind==='EVENT';
-   status.textContent=f.name+(envelope.kind==='EVENT'?' · Staff change ready. Choose Save file.':' · Staff list ready. Preview its impact before saving.');
+   status.textContent=f.name+(national?' · National practice roster: 25,958 synthetic staff. Preview or Save file.':envelope.kind==='EVENT'?' · Staff change ready. Choose Save file.':' · Staff list ready. Preview its impact before saving.');
   }catch{if(version!==readVersion)return;field.value='';file.value='';status.textContent='This file could not be read. Choose the original signed staff file.';}
  });
 }
