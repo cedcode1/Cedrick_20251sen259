@@ -1,15 +1,6 @@
-PASS 2026-12-14T09:21:07.647Z Actual owner identity {"U":"CEDRICK_ADMIN","PDB":"MON_20251SEN259_CEDRICK_AB_DB","T":"2026-12-14T09:21:07.647Z"}
-PASS 2026-12-14T09:21:12.397Z Actual repeated same-cell village labels expose distinct original identifiers
-PASS 2026-12-14T09:21:12.643Z Signed roster preview through authority HTTP persisted no officers
-PASS 2026-12-14T09:21:12.922Z Signed roster committed through authority HTTP
-PASS 2026-12-14T09:21:14.760Z Proposed officer hidden from anonymous citizen HTTP
-PASS 2026-12-14T09:21:14.866Z Integration admin denied supervisor decisions through HTTP and valid direct Oracle call
-PASS 2026-12-14T09:21:15.177Z Supervisor approval alone remains hidden
-PASS 2026-12-14T09:21:15.707Z Independent supervisor attendance publishes only the verified synthetic contact
-PASS 2026-12-14T09:21:16.009Z Worker process stopped and future event does not hide the current duty prematurely
-PASS 2026-12-14T09:21:32.104Z At effective boundary citizen hides duty while actual event remains PENDING and authority process is stopped
-PASS 2026-12-14T09:21:36.855Z Nonempty startup worker applied pending suspension and proposed a hidden replacement {"ID":93,"STATUS":"PROPOSED","REF":"B"}
-PASS 2026-12-14T09:21:39.364Z Replacement appears only after new supervisor approval and presence
-PASS 2026-12-14T09:21:39.929Z Emergency release and no-candidate fallback verified through both websites
-ACTUAL AUDIT [{"ACTOR_LOGIN":"P5_WORKFLOW_ADMIN","ACTION_KIND":"SOURCE","OBJECT_REF":"P5_ROSTER_HTTP_MXN2BXQH","DETAIL":"Academic workflow configuration"},{"ACTOR_LOGIN":"P5_WORKFLOW_ADMIN","ACTION_KIND":"ROSTER_IMPORT","OBJECT_REF":null,"DETAIL":"Created=2; updated=0; absent=0; replay=N"},{"ACTOR_LOGIN":"P5_WORKFLOW_ADMIN","ACTION_KIND":"POST","OBJECT_REF":"64","DETAIL":"Academic workflow configuration"},{"ACTOR_LOGIN":"P5_WORKFLOW_ADMIN","ACTION_KIND":"COVERAGE","OBJECT_REF":"64","DETAIL":"Academic workflow configuration"},{"ACTOR_LOGIN":"P5_WORKFLOW_ADMIN","ACTION_KIND":"CONTACT","OBJECT_REF":"54","DETAIL":"Academic workflow configuration"},{"ACTOR_LOGIN":"P5_WORKFLOW_SUPERVISOR","ACTION_KIND":"CREATE_SHIFT","OBJECT_REF":"97","DETAIL":"Explicit operator-defined interval; no automatic publication"},{"ACTOR_LOGIN":"P5_WORKFLOW_SUPERVISOR","ACTION_KIND":"TARGET","OBJECT_REF":"97","DETAIL":"Academic workflow configuration"},{"ACTOR_LOGIN":"P5_WORKFLOW_ADMIN","ACTION_KIND":"AUTO_PROPOSE","OBJECT_REF":"92","DETAIL":"Reconciliation proposal; approval and arrival required"},{"ACTOR_LOGIN":"P5_WORKFLOW_SUPERVISOR","ACTION_KIND":"APPROVE","OBJECT_REF":"92","DETAIL":"Operator action; replacement: "},{"ACTOR_LOGIN":"P5_WORKFLOW_SUPERVISOR","ACTION_KIND":"CONTACT_APPROVE","OBJECT_REF":"54","DETAIL":"Academic workflow configuration"},{"ACTOR_LOGIN":"P5_WORKFLOW_SUPERVISOR","ACTION_KIND":"ARRIVAL","OBJECT_REF":"92","DETAIL":"Operator action; replacement: "},{"ACTOR_LOGIN":"P5_WORKFLOW_ADMIN","ACTION_KIND":"EVENT_RECEIVED","OBJECT_REF":"P5_ROSTER_HTTP_MXN2BXQH:suspend_A","DETAIL":"PENDING"},{"ACTOR_LOGIN":"P5_WORKFLOW_ADMIN","ACTION_KIND":"AUTO_PROPOSE","OBJECT_REF":"93","DETAIL":"Reconciliation proposal; approval and arrival required"},{"ACTOR_LOGIN":"P5_WORKFLOW_SUPERVISOR","ACTION_KIND":"APPROVE","OBJECT_REF":"93","DETAIL":"Operator action; replacement: "},{"ACTOR_LOGIN":"P5_WORKFLOW_SUPERVISOR","ACTION_KIND":"ARRIVAL","OBJECT_REF":"93","DETAIL":"Operator action; replacement: "},{"ACTOR_LOGIN":"P5_WORKFLOW_SUPERVISOR","ACTION_KIND":"RELEASE","OBJECT_REF":"93","DETAIL":"Synthetic emergency departure"}]
-PASS 2026-12-14T09:21:40.167Z Only tagged synthetic HTTP fixtures and test citizen history removed
+PASS 2026-12-15T09:34:38.411Z Actual owner identity {"U":"CEDRICK_ADMIN","PDB":"MON_20251SEN259_CEDRICK_AB_DB","T":"2026-12-15T09:34:38.402Z"}
+FAIL ERR_ASSERTION Integration requires the documented idle academic operational baseline
+
+25960 !== 0
+
+PASS 2026-12-15T09:34:38.643Z Only tagged synthetic HTTP fixtures and test citizen history removed
