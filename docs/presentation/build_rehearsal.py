@@ -101,10 +101,16 @@ with tempfile.TemporaryDirectory() as tmp:
     img(s,ROOT/'docs/design/erd.png',.66,2.17,12,4.16,'Original Phase IV full physical ERD from docs/design/erd.png, 20 core tables')
     caption(s,'Original Phase IV ERD: 20 core tables, 26 FKs; Phase V/VI extensions documented separately. Open source image to zoom.',.57,6.48,12.2)
     s=base(5,'Business process: citizen-first workflow')
-    box(s,.55,1.75,8.8,4.84)
-    img(s,business,.66,1.83,8.58,4.6,'Original Phase I Business_Process_Diagram.pdf rendered directly, exterior blank margins trimmed')
-    caption(s,'Original Phase I swimlane — draw.io source PDF in the repository.',.58,6.63,8.8,.25)
-    card(s,9.53,1.75,3.25,4.84,'Defend the gates','Eligibility → assignment → approval → confirmed presence → fresh approved channel.\n\nReplacement stays hidden until independently confirmed.',16)
+    # Portrait swimlane: show two enlarged, overlapping excerpts in the original reading order.
+    # The source PDF remains available for a complete zoomable view.
+    top=tmp/'business_top.png'; bottom=tmp/'business_bottom.png'
+    cropped(business,top,(0,0,1,.54)); cropped(business,bottom,(0,.46,1,1))
+    text(s,'Original Phase I swimlane  •  read left panel first, then right (overlap preserves the transition)',.58,1.53,12.15,.34,14,True,'teal')
+    for x,asset,label in ((.55,top,'1  |  Upper portion'),(6.76,bottom,'2  |  Lower portion')):
+        box(s,x,1.93,6.02,4.53)
+        text(s,label,x+.14,2.02,5.74,.28,12,True,'teal')
+        img(s,asset,x+.15,2.33,5.72,4.02,'Original Phase I swimlane — '+label+'; 8% overlap')
+    caption(s,'Eligibility → approval → confirmed presence → fresh approved channel. Original source PDF in docs/Business_process/.',.58,6.53,12.2,.31)
     s=base(6,'PL/SQL approach')
     card(s,.55,1.75,6,2.24,'Procedures and functions','Enroll one; prepare plan; confirm attendance; release duty. Eligibility, coverage, contact count and minutes left.',17)
     card(s,6.76,1.75,6.03,2.24,'Packages','PKG_P5_PERSONNEL_INTAKE: cursor, BULK COLLECT, FORALL. Roster/workflow packages enforce lifecycle.',17)
