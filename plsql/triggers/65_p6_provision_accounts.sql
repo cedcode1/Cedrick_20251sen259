@@ -18,5 +18,7 @@ UNDEFINE employee_password
 UNDEFINE test_password
 GRANT CREATE SESSION TO abany_employee, abany_p6_test;
 GRANT SELECT,INSERT,UPDATE,DELETE ON p6_employee_draft_posts TO abany_employee,abany_p6_test;
+-- Oracle sequence defaults can require SELECT on the sequence for a non-owner insert.
+GRANT SELECT ON seq_post TO abany_employee,abany_p6_test;
 GRANT EXECUTE ON pkg_p6_test_clock TO abany_p6_test;
 PROMPT Only test account can simulate date; lock it after evidence collection.

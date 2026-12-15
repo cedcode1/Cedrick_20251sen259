@@ -4,6 +4,7 @@ on:
     paths:
       - 'innovation/citizen-web/**'
       - 'database/ddl/**'
+      - 'demo-data/national-cell-roster/**'
       - 'database/tests/11_citizen_flow_tests.sql'
       - '.github/workflows/verify-citizen-web.yml'
   workflow_dispatch:
@@ -27,6 +28,9 @@ jobs:
           node --check innovation/citizen-web/tools/sign-feed.js
           node --check innovation/citizen-web/tools/authority-assets/authority.js
           node --check innovation/citizen-web/test/authority-roles.integration.js
+      - name: Install locked application dependencies
+        working-directory: innovation/citizen-web
+        run: npm ci
       - name: Test citizen search and location selection
         working-directory: innovation/citizen-web
         run: npm test

@@ -134,6 +134,7 @@ function errorText(err) {
  ];
  for(const [text,label] of known)if(message.includes(text))return label;
  if(err.errorNum===1)return 'This record already exists. Review the saved information before adding it again.';
+ if(err.errorNum===20760)return 'Employee changes are not permitted on weekdays or public holidays.';
  if(err.errorNum===20860||err.errorNum===20501)return 'Your role cannot perform this action. Ask the duty supervisor or staff records administrator.';
  if(err.errorNum===20502||err.errorNum===20504||err.errorNum===20865)return 'This officer cannot take this duty. Check their eligibility, location and other duties, then choose another officer.';
  if(err.errorNum===2291||err.errorNum===1403)return 'The selected record could not be found. Refresh this page and choose again.';
