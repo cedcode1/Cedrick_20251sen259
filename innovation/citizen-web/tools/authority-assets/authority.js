@@ -42,7 +42,7 @@ if(file&&field){
  file.addEventListener('change',async()=>{
   const version=++readVersion,f=file.files[0];field.value='';preview.disabled=false;
   if(!f){status.textContent='No file selected.';return;}
-  if(f.size>1500000){status.textContent='This file is too large. Choose a file smaller than 1.5 MB.';file.value='';return;}
+  if(f.size>7500000){status.textContent='This file is too large. Choose a file smaller than 7.5 MB.';file.value='';return;}
   status.textContent='Reading file…';
   try{
    const contents=await f.text();if(version!==readVersion)return;

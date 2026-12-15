@@ -4,16 +4,17 @@
 const crypto = require("node:crypto");
 const { TextDecoder } = require("node:util");
 const kinds = new Set(["ROSTER", "EVENT"]);
+const MAX_DOCUMENT_BYTES = 5_000_000;
 const sourceOK = source => typeof source === "string" && /^P5_ROSTER_[A-Z0-9_]{1,40}$/.test(source);
 const keyOK = key => typeof key === "string" && Buffer.byteLength(key, "utf8") >= 32;
 function mac(kind, source, payload, key) {
   return crypto.createHmac("sha256", key).update(kind + "\n" + source + "\n" + payload, "utf8").digest("hex");
 }
 function decode(payload) {
-  if (typeof payload !== "string" || payload.length > 1333340 || !/^[A-Za-z0-9+/]*={0,2}$/.test(payload))
+  if (typeof payload !== "string" || payload.length > 6_666_668 || !/^[A-Za-z0-9+/]*={0,2}$/.test(payload))
     throw Error("Invalid or oversized feed encoding.");
   const bytes = Buffer.from(payload, "base64");
-  if (!bytes.length || bytes.length > 1000000 || bytes.toString("base64") !== payload) throw Error("Invalid feed encoding.");
+  if (!bytes.length || bytes.length > MAX_DOCUMENT_BYTES || bytes.toString("base64") !== payload) throw Error("Invalid feed encoding.");
   const document = new TextDecoder("utf-8", {fatal:true, ignoreBOM:true}).decode(bytes);
   return {document, parsed:JSON.parse(document)};
 }

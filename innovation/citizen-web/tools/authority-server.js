@@ -41,7 +41,7 @@ app.use((req,res,next)=>{
   res.set({"Cache-Control":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer","Content-Security-Policy":"default-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; script-src 'self'; style-src 'self'"});
   next();
 });
-app.use(express.urlencoded({extended:false,limit:"2mb",parameterLimit:20}));
+app.use(express.urlencoded({extended:false,limit:"8mb",parameterLimit:20}));
 app.use(cookieSession({name:"abany_authority",keys:[env.ABANY_AUTH_SESSION_SECRET],sameSite:"strict",httpOnly:true,maxAge:2*60*60*1000}));
 app.use("/assets",express.static(path.join(__dirname,"authority-assets"),{index:false,maxAge:0}));
 function csrf(req){if(!req.session.csrf)req.session.csrf=crypto.randomBytes(32).toString("hex");return req.session.csrf;}
@@ -181,7 +181,7 @@ app.post("/action",requireAuth,async(req,res)=>{
    automatic=false;
   }else if(action==="FEED"){
    if(role!=="admin")return res.status(403).send("Administrator action required.");
-   const envelope=verifyEnvelope(JSON.parse(scalar(req,"envelope",1500000)),keys);
+   const envelope=verifyEnvelope(JSON.parse(scalar(req,"envelope",7500000)),keys);
    preview=req.body.preview==="Y";
    if(envelope.kind==="ROSTER"){
     result=await importRoster(role,envelope,req.body.allow_missing==="Y",preview);

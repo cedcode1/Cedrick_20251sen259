@@ -9,7 +9,7 @@ async function main() {
   if (!args[0] || args.slice(1).some(x=>!["--allow-missing","--preview"].includes(x)) || args.length>3)
     throw new Error("Usage: node tools/import-roster.js document.json [--allow-missing] [--preview]");
   const stat = fs.statSync(args[0]);
-  if (!stat.isFile() || stat.size > 1000000) throw new Error("Expected a JSON file no larger than 1 MB.");
+  if (!stat.isFile() || stat.size > 5000000) throw new Error("Expected a JSON file no larger than 5 MB.");
   const document = fs.readFileSync(args[0], "utf8");
   JSON.parse(document); // database performs authoritative strict validation
   if (process.env.ABANY_AUTH_DB_USER?.toUpperCase() !== "CEDRICK_ADMIN" ||

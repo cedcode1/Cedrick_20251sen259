@@ -13,7 +13,8 @@ END pkg_p5_roster;
 /
 SHOW ERRORS PACKAGE pkg_p5_roster
 CREATE OR REPLACE PACKAGE BODY pkg_p5_roster AS
- c_max_rows CONSTANT PLS_INTEGER:=500;
+ c_max_rows CONSTANT PLS_INTEGER:=5000;
+ c_max_document_bytes CONSTANT PLS_INTEGER:=5000000;
  c_prefix CONSTANT VARCHAR2(10):='P5_ROSTER_';
  FUNCTION required_string(p_obj JSON_OBJECT_T,p_key VARCHAR2) RETURN VARCHAR2 IS
   v_value JSON_ELEMENT_T;
@@ -48,7 +49,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_roster AS
   SELECT mutex_id INTO v_mutex FROM p5_oper_lock WHERE mutex_id=1 FOR UPDATE;
   p_created:=0; p_updated:=0; p_absent:=0; p_replay:='N';
   IF p_allow_missing IS NULL OR p_allow_missing NOT IN ('Y','N') OR p_document IS NULL
-     OR DBMS_LOB.GETLENGTH(p_document)>1000000 THEN
+     OR DBMS_LOB.GETLENGTH(p_document)>c_max_document_bytes THEN
     RAISE_APPLICATION_ERROR(-20850,'Invalid roster input or confirmation flag.');
   END IF;
   SELECT COUNT(*) INTO v_valid FROM dual WHERE p_document IS JSON (STRICT WITH UNIQUE KEYS);

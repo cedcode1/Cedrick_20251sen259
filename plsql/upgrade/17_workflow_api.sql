@@ -302,7 +302,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_workflow AS
   v_village VARCHAR2(100); v_alias VARCHAR2(100); v_n NUMBER;
  BEGIN
   SAVEPOINT workflow_event; lock_ops; v_actor:=actor(p_actor,'Y');
-  IF p_payload IS NULL OR DBMS_LOB.GETLENGTH(p_payload)>1000000 THEN RAISE_APPLICATION_ERROR(-20864,'Invalid event document size.'); END IF;
+  IF p_payload IS NULL OR DBMS_LOB.GETLENGTH(p_payload)>5000000 THEN RAISE_APPLICATION_ERROR(-20864,'Invalid event document size.'); END IF;
   SELECT COUNT(*) INTO v_n FROM dual WHERE p_payload IS JSON (STRICT WITH UNIQUE KEYS);
   IF v_n<>1 THEN RAISE_APPLICATION_ERROR(-20864,'Strict event JSON required.'); END IF;
   v_obj:=JSON_OBJECT_T.parse(p_payload);

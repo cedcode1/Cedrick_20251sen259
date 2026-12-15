@@ -23,3 +23,5 @@ Final follow-up checks: both new local website passwords returned HTTP 303 on si
 ## Sliding role sign-in
 
 After owner feedback about the two login cards stacking on a phone, sign-in now presents one role at a time with a sliding switch. The selected role has its own password label; an incorrect administrator login returns to the administrator card. The switch is keyboard operable and marks the offscreen form inert for focus and screen readers. With JavaScript unavailable, both forms remain visible as a fallback. The phone-width browser check confirmed one visible card and no horizontal overflow.
+
+The signed roster upload limit is 5 MB of source JSON and 5,000 officer rows. The browser accepts the corresponding larger signed envelope. The same limits are enforced by the Oracle roster package and were recompiled in the private PDB on 15 December 2026. The upgrade evidence is `screenshots/phase5_roster_limit_upgrade.txt`.
