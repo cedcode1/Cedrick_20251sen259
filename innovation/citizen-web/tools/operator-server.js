@@ -109,13 +109,13 @@ async function tick(){
 }
 function scalar(req,name,max=400){const x=req.body?.[name];if(typeof x!=="string"||!x.trim()||x.length>max)throw Error("Invalid "+name+".");return x.trim();}
 function positive(x){if(!/^[0-9]{1,12}$/.test(x)||Number(x)<1)throw Error("Choose a valid staff record.");return Number(x);}
-function clock(n){return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");}
+function clock(n){n%=1440;return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");}
 async function summary(){
  return connect("admin",async conn=>{
   const r=await conn.execute("BEGIN "+operator+".summary(:rows); END;",{rows:{dir:db.BIND_OUT,type:db.CURSOR}});
   const cur=r.outBinds.rows;let rows;try{rows=await cur.getRows(1);}finally{await cur.close();}
   if(rows.length!==1)throw Error("Missing schedule settings.");
-  const x=rows[0];return {enabled:x.OPERATOR_ENABLED==="Y",staff:x.STAFF_COUNT,held:x.HELD_COUNT,stale:x.STALE_SOURCES,cells:x.CELL_COUNT,listed:x.LISTED_CELLS,current:x.CURRENT_CELLS,uncovered:Math.max(0,x.CURRENT_CELLS-x.LISTED_CELLS),morning:clock(x.MORNING_START_MIN),evening:clock(x.EVENING_START_MIN),end:clock(x.EVENING_END_MIN),workerStatus};
+  const x=rows[0];return {enabled:x.OPERATOR_ENABLED==="Y",staff:x.STAFF_COUNT,held:x.HELD_COUNT,stale:x.STALE_SOURCES,cells:x.CELL_COUNT,listed:x.LISTED_CELLS,current:x.CURRENT_CELLS,uncovered:Math.max(0,x.CURRENT_CELLS-x.LISTED_CELLS),morning:clock(x.MORNING_START_MIN),evening:clock(x.EVENING_START_MIN),end:clock(x.EVENING_END_MIN),overnight:x.EVENING_END_MIN>=1440,workerStatus};
  });
 }
 function friendly(e){
@@ -174,8 +174,9 @@ app.post("/action",requireAuth,async(req,res)=>{
   if(action==="SETUP"){
    req.session.section="schedule";
    if(req.body.confirmed!=="Y")throw Error("Confirm the practice schedule before starting it.");
-   const a=timeMinutes(scalar(req,"morning",5)),b=timeMinutes(scalar(req,"evening",5)),c=timeMinutes(scalar(req,"end",5));
-   if(!(a<b&&b<c))throw Error("Choose morning start, evening start and evening end in order.");
+   const a=timeMinutes(scalar(req,"morning",5)),b=timeMinutes(scalar(req,"evening",5)),end=timeMinutes(scalar(req,"end",5));
+   const c=end+1440;
+   if(a!==360||b!==1080||c!==1800)throw Error("Use 06:00–18:00 and 18:00–06:00 Kigali time.");
    const r=await connect("admin",async conn=>{try{const v=await conn.execute("BEGIN "+operator+".setup(:a,:b,:c,:posts); END;",{a,b,c,posts:outNum()});await conn.commit();return v.outBinds;}catch(e){await conn.rollback();throw e;}});
    req.session.notice="Automatic schedule enabled. "+r.posts+" new cell duty locations were created. The service will plan current and upcoming duties automatically.";
    void tick();

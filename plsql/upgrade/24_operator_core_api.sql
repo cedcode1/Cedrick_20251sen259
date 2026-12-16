@@ -164,6 +164,16 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
    IF v_count>0 THEN
      RAISE_APPLICATION_ERROR(-20513,'Overlapping assignment: officer already scheduled.');
    END IF;
+   -- Consecutive automatic 12-hour duties must use different officers.
+   SELECT COUNT(*) INTO v_count FROM duty_assignment a
+    JOIN duty_shift prior_shift ON prior_shift.shift_id=a.shift_id
+    JOIN duty_shift target_shift ON target_shift.shift_id=p_shift_id
+    WHERE a.officer_id=p_officer_id AND prior_shift.auto_day IS NOT NULL
+     AND target_shift.auto_day IS NOT NULL AND a.approved_at IS NOT NULL
+     AND (a.assignment_status IN ('PROPOSED','APPROVED','ACTIVE')
+       OR prior_shift.shift_start<=COALESCE(a.released_at,SYSTIMESTAMP))
+     AND (prior_shift.shift_end=v_start OR prior_shift.shift_start=v_end);
+   IF v_count>0 THEN RAISE_APPLICATION_ERROR(-20513,'Adjacent automatic duties require a different officer.'); END IF;
    SELECT post_id INTO v_post_lock FROM patrol_post WHERE post_id=p_post_id FOR UPDATE;
    SELECT COUNT(*) INTO v_count FROM duty_assignment a JOIN duty_shift sh ON sh.shift_id=a.shift_id
     WHERE a.post_id=p_post_id AND a.assignment_status IN ('PROPOSED','APPROVED','ACTIVE')

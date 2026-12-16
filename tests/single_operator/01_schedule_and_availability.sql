@@ -37,8 +37,8 @@ BEGIN
  pkg_p5_workflow.configure('P5_WORKFLOW_ADMIN','REST_MINUTES','0',NULL,v_result);
  pkg_p5_workflow.configure('P5_WORKFLOW_ADMIN','SOURCE',v_source,NULL,v_result);
  load_roster('OP_INITIAL',10);expect(v_created,8,'Eight synthetic fixture officers');
- pkg_abany_operator.setup(0,720,1440,v_posts);expect(v_posts,1,'One cell duty point');
- pkg_abany_operator.setup(0,720,1440,v_posts);expect(v_posts,0,'Repeated setup does not duplicate a post');
+ pkg_abany_operator.setup(360,1080,1800,v_posts);expect(v_posts,1,'One cell duty point');
+ pkg_abany_operator.setup(360,1080,1800,v_posts);expect(v_posts,0,'Repeated setup does not duplicate a post');
  pkg_abany_operator.run_schedule(v_created,v_pending,v_uncovered);
  expect(v_uncovered,0,'Current staffed cell covered');
  SELECT COUNT(DISTINCT assignment_id) INTO n FROM vw_verified_duty_contacts WHERE cell_id=v_cell;expect(n,1,'Current schedule listed without check-in');

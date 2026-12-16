@@ -50,8 +50,8 @@ CREATE OR REPLACE PACKAGE BODY pkg_abany_operator AS
  BEGIN
   SAVEPOINT op_setup; v_actor:=operator_id; lock_ops;
   IF p_morning IS NULL OR p_evening IS NULL OR p_end IS NULL OR p_morning<>TRUNC(p_morning) OR p_evening<>TRUNC(p_evening) OR p_end<>TRUNC(p_end)
-   OR p_morning<0 OR p_morning>=p_evening OR p_evening>=p_end OR p_end>1440 THEN
-   RAISE_APPLICATION_ERROR(-20871,'Choose two consecutive daytime duty windows in Kigali time.'); END IF;
+   OR p_morning<>360 OR p_evening<>1080 OR p_end<>1800 THEN
+   RAISE_APPLICATION_ERROR(-20871,'Use 06:00–18:00 and 18:00–06:00 Kigali time.'); END IF;
   SELECT operator_enabled,morning_start_min,evening_start_min,evening_end_min INTO v_enabled,a,b,c FROM p5_oper_lock WHERE mutex_id=1;
   IF v_enabled='Y' AND (a<>p_morning OR b<>p_evening OR c<>p_end) THEN RAISE_APPLICATION_ERROR(-20871,'Duty hours are already set. Keep the approved windows for this delivery.'); END IF;
   SELECT COUNT(*) INTO n FROM duty_assignment da JOIN duty_shift sh ON sh.shift_id=da.shift_id
@@ -82,7 +82,8 @@ CREATE OR REPLACE PACKAGE BODY pkg_abany_operator AS
   p_created:=0; p_pending:=0; p_uncovered:=0;
   SELECT operator_enabled,morning_start_min,evening_start_min,evening_end_min INTO v_enabled,a,b,c FROM p5_oper_lock WHERE mutex_id=1;
   IF v_enabled<>'Y' THEN RETURN; END IF;
-  SELECT TRUNC(CAST(v_now AT TIME ZONE 'Africa/Kigali' AS DATE)) INTO v_day FROM dual;
+  -- The night slot belongs to the day on which it starts at 18:00.
+  SELECT TRUNC(CAST(v_now AT TIME ZONE 'Africa/Kigali' AS DATE)-6/24) INTO v_day FROM dual;
   FOR day_offset IN 0..1 LOOP
    v_mid:=FROM_TZ(CAST(v_day+day_offset AS TIMESTAMP),'Africa/Kigali');
    FOR slot IN 1..2 LOOP
@@ -141,6 +142,12 @@ CREATE OR REPLACE PACKAGE BODY pkg_abany_operator AS
        WHERE da.officer_id=o.officer_id AND other_shift.auto_day=target_shift.auto_day AND other_shift.auto_slot<>target_shift.auto_slot
         AND da.approved_at IS NOT NULL AND (da.assignment_status IN ('PROPOSED','APPROVED','ACTIVE')
           OR other_shift.shift_start<=COALESCE(da.released_at,SYSTIMESTAMP)))
+    AND NOT EXISTS(SELECT 1 FROM duty_assignment da JOIN duty_shift other_shift ON other_shift.shift_id=da.shift_id
+      JOIN duty_shift target_shift ON target_shift.shift_id=t.shift_id
+      WHERE da.officer_id=o.officer_id AND other_shift.auto_day IS NOT NULL AND da.approved_at IS NOT NULL
+       AND (da.assignment_status IN ('PROPOSED','APPROVED','ACTIVE')
+        OR other_shift.shift_start<=COALESCE(da.released_at,SYSTIMESTAMP))
+       AND (other_shift.shift_end=target_shift.shift_start OR other_shift.shift_start=target_shift.shift_end))
     ORDER BY (SELECT COUNT(*) FROM duty_assignment h WHERE h.officer_id=o.officer_id AND h.approved_at IS NOT NULL),o.officer_id) LOOP
     BEGIN
      pkg_abanyerondo.auto_assign(t.shift_id,o.officer_id,t.post_id,v_assignment);

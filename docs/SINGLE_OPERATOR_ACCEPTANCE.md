@@ -88,3 +88,13 @@ The Phase VI report describes the historical approval and attendance workflow. K
 ### Release decision
 
 Technical implementation: NOT ACCEPTED pending isolated installation and daytime end-to-end verification. Security: FAIL until private rotation is verified. Development freeze: NOT READY for formal acceptance; avoid new features while these gates remain. Academic submission: NOT READY pending owner evidence, report review, presentation and defence preparation.
+
+## Overnight schedule follow-up, 17 December 2026
+
+The owner requested 06:00–18:00 and 18:00–06:00 Kigali shifts. The lecturer PDFs reviewed do not prescribe duty hours. The previous results above describe the earlier daytime configuration.
+
+The existing schema was exported to `ABANY_PRE_OVERNIGHT_261216.DMP` in `DATA_PUMP_DIR`. The export completed without logged errors. With the operator stopped, scripts 24, 22, 27 and 28 were applied. Future old shifts were cancelled and their assignments released with audit history retained. Past shifts and attendance were preserved. The current night's transition was scheduled from the migration time only. No earlier attendance or presence was asserted.
+
+The operator worker was restarted. At the first check, the transition shift had 100 approved assignments and the worker was still filling the queue. An actual citizen HTTP search returned 200 with the matching scheduled alias and physical-presence disclaimer. Oracle reported zero invalid objects and zero automatic attendance records. Use `tests/single_operator/03_overnight_live.sql` to check boundaries and adjacent assignments after scheduling finishes. Current coverage can take time to fill and still depends on source freshness.
+
+For another existing installation, back up the schema and stop both services. As the project owner, run `plsql/upgrade/24_operator_core_api.sql`, `22_single_operator_api.sql`, `27_overnight_schedule.sql` and `28_overnight_transition.sql` in that order from `plsql/upgrade`, recompile the schema, verify zero invalid objects, then restart the services. The full fresh installation run order includes these changes.

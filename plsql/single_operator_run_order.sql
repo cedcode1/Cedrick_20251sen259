@@ -9,6 +9,8 @@ SET SERVEROUTPUT ON SIZE UNLIMITED
 @plsql/upgrade/25_operator_eligibility.sql
 @plsql/upgrade/26_operator_workflow.sql
 @plsql/upgrade/22_single_operator_api.sql
+@plsql/upgrade/27_overnight_schedule.sql
+@plsql/upgrade/28_overnight_transition.sql
 -- Replacing the public and operational packages invalidates dependent objects.
 EXEC DBMS_UTILITY.COMPILE_SCHEMA(schema=>USER,compile_all=>FALSE);
 SELECT object_name,object_type,status FROM user_objects WHERE status<>'VALID';
