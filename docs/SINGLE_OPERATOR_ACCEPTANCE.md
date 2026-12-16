@@ -33,3 +33,58 @@ Tested against `2ecf670` in the same populated PDB. The following checks used th
 | Credential rotation | FAIL. Private configuration comparison found the authority database and website passwords unchanged from the previously exposed local configuration. A previously exposed employee credential and the owner credential still authenticated. Password-change metadata showed December 15 for the authority, web and employee accounts and December 13 for the owner. No passwords are included here. Private rotation and configuration updates remain necessary. |
 
 The renewal and rollback checks are in `innovation/citizen-web/test/single-final-check.cjs`. They change availability and renewal history on the local academic PDB. Use only on the authorized synthetic installation. The restart modes require an explicit hold and restoration. Earlier exploratory fallback attempts rolled back after assertions; the final check scoped the view to automatic posts and passed.
+
+## Technical closure, 16 December 2026
+
+Baseline `75fc984`. Historical results above remain evidence of their original runs. The following results use the populated project PDB. No national import was repeated. The local clock was outside the configured 06:00–22:00 Kigali window during citizen testing.
+
+| ID | Requirement / method | Expected | Observed and evidence | Status / limitation |
+| --- | --- | --- | --- | --- |
+| T01 | Guarded synthetic hold, restart the actual operator process, inspect affected slot | Released original, durable hold, eligible distinct replacement, no conflicts | Upcoming slot released; replacement approved and eligible after restart; zero duplicate slots or conflicting days. `single-closure.cjs` default | PASS for upcoming slot |
+| T02 | Pinned-file validation and rollback-only Oracle renewal rejection tests | Specific business errors and unchanged protected records | Tamper rejected; official status, alias, village and reference rejected with 20871. Replay returned Y; conflicting ID 20852, malformed JSON 20850, invalid village/duplicate row 20855, unauthorized source 20851. Protected counts unchanged. `--sql-checks` and default | PASS |
+| T03 | Observe worker through authenticated summary, sample existing assignments, test stale source in a rolled-back transaction | Repeated checks preserve valid assignments; stale source is ineligible | Two worker status times observed, 20 assignments unchanged, stale source made eligibility 0 and rollback restored 1. Restart replacement in T01. `--schedule`, `--sql-checks` | PARTIAL. New horizon creation was not independently forced |
+| T04 | Actual citizen HTTP search with temporary committed synthetic holds and restoration | Correct daytime contact and replacement, no-contact 112 fallback, restored lookup | Off-hours search and 112 fallback returned without Oracle errors before, during and after holds. Browser opened citizen page. No active duty window existed. Default scenario | PARTIAL. Daytime positive and replacement browser display remain unverified |
+| T05 | Private credential review and coordinated rotation | Exposed credentials invalid, new credentials work | Previous report confirmed exposed credentials still authenticate. No privileged credentials changed this session | OWNER_ACTION_REQUIRED. Security release blocker |
+| T06 | Tag a denied employee UPDATE and correlate native audit SQL text and UTC timestamp | Policy enabled and matching new failure | ABANY_EMPLOYEE / UPDATE / OFFICER_REFERENCE / 2004 / P6_EMP_FAILED_DML. Enabled policy verified. `--audit` | PASS |
+| T07 | Clean installation in isolated environment | Full migration, privileges and rollback-only tests on an empty copy | No separate Oracle CDB or isolated test schema was provisioned. Existing scripts enforce the project PDB and schema names. Root OS authentication succeeded, but the same PDB name cannot coexist in this CDB | BLOCKED. See isolated procedure below |
+| T08 | Read-only Oracle integrity and Phase VI scripts, npm checks | Preserved baseline, valid objects, security boundaries | 25,958 unique officers, 2,142 posts, 14,816 villages, 17,409 geography records, 53 sources, 26 enabled Phase VI triggers, zero invalid objects, disabled or unvalidated table constraints, duplicate slots, conflicting days, automatic attendance or direct public table grants. Phase VI 00, 01, 05 passed; 26 JavaScript tests passed. `--integrity` | PASS for executed checks; isolated and daytime limits remain |
+| T09 | Browser inspection and automated presentation tests | Clear navigation, usable forms, responsive views and correct feedback | Chrome opened citizen controls and operator sign-in; 26 automated tests passed. HTTP fallback and login verified | PARTIAL. Full interactive desktop/mobile visual review and daytime result still pending |
+| T10 | Reconcile acceptance and owner tasks | Actual evidence, limitations and academic discrepancies recorded | This matrix and checklist | PASS for documentation; owner tasks pending |
+
+### Reproduction
+
+From `innovation/citizen-web`, supply `ABANY_TEST_ADMIN_PASSWORD` privately in the process environment. Run `node test/single-closure.cjs --integrity`, `--sql-checks`, and `--schedule` as separate commands. For `--audit`, also supply `ABANY_TEST_EMPLOYEE_PASSWORD` privately. The default command starts temporary loopback servers on 3300 and 3301 and commits temporary synthetic availability reports. It restores its own marked holds in a finally block and leaves audit history intact. Do not run alongside another acceptance worker. For a process interruption, use `--inspect` to locate the marked holds and have the authorized operator restore only the reports belonging to that run. Never remove audit history. The check requires a configured daytime window for positive citizen results.
+
+### Isolated installation procedure
+
+Use a separately authorized Oracle 21c CDB with an empty project PDB named `MON_20251SEN259_CEDRICK_AB_DB` and schema `CEDRICK_ADMIN`. The project PDB in the current CDB must remain untouched. A different PDB name requires a reviewed copy of the identity checks and connection configuration. Provision the separate instance and private credentials through its administrator first. Follow `database/PHASE4_README.md` from staging preparation and SQL*Loader through its operational setup. Use `plsql/00_run_order.sql`, the documented one-time restricted account provisioning, `plsql/phase6_run_order.sql`, and the authorized native audit provisioning in `tests/phase6/README.md`. Then run `plsql/single_operator_run_order.sql` as the schema owner. Before national import, execute the applicable rollback-only Phase V tests and `tests/single_operator/01_schedule_and_availability.sql` on the idle isolated copy. Verify grants, compilation, constraints and Phase VI employee restrictions. Keep the original database and evidence unchanged.
+
+### Private security closure
+
+1. Obtain owner authorization for privileged rotation. Verify a separate working SYSDBA recovery connection and backup before changing the owner account. Inventory the owner, ABANY_AUTH_ADMIN, ABANY_AUTH_SUP, ABANY_WEB, ABANY_EMPLOYEE and ABANY_P6_TEST accounts, operator website password, session secrets and source signing keys. Include only accounts and keys actually in use or previously exposed.
+2. With the authorized PDB administrator, use SQL*Plus `PASSWORD account_name` for each affected account and enter distinct new values privately at its prompts. Keep a recovery connection open. Update the ignored `.env` and `.env.authority` through a private editor, and coordinate signing-key changes with their authorized source producers. Do not put secrets in commands, screenshots or Git.
+3. Restart both services. Verify the new credentials authenticate, old ones fail, citizen lookup and operator login work, employee restrictions and native audit remain enabled, and private files stay ignored. Record outcomes only. Historical Git exposure requires separate owner-led remediation and review. Security remains failed until rotation is verified.
+
+### Owner evidence and academic checklist
+
+- During 06:00–22:00 Kigali time, open `http://127.0.0.1:3000`, select a staffed location and search. Capture the location, scheduled contact, physical-presence disclaimer and 112. If no contact is listed, record the actual result.
+- At `http://127.0.0.1:3001`, sign in privately and check Staff files, Locations, Plan duty and Contacts. Capture the dashboard and schedule settings without passwords. Use a controlled synthetic report with owner authorization, search again for the replacement or 112 fallback, then restore the report and capture the fresh result.
+- Resize each site to phone width and desktop width. Check navigation, labels, form validation and feedback; capture a readable mobile view and record any issues. Keep all captures genuine.
+- Review the Phase VI report PDF against its historical process. Explain that new automatic schedules do not establish attendance and that the single operator handles exceptions. Update the Phase VII slides and owner-drawn pipeline to show that change. Add personal feedback, review the report and rehearse the live defence. These tasks remain pending until completed by the owner.
+
+Suggested capture names and evidence
+
+| File | Action and expected evidence |
+| --- | --- |
+| `final_01_operator_home.png` | Sign in at port 3001 and open Home. Show actual staff, coverage and worker status without a password. |
+| `final_02_duty_hours.png` | Open Plan duty and show the configured morning and evening windows. Avoid changing them for a screenshot. |
+| `final_03_citizen_contact.png` | During a duty window, search a staffed village at port 3000. Show the location, scheduled contact, attendance disclaimer and 112. |
+| `final_04_availability.png` | In the operator location search, choose a synthetic officer and submit an authorized unavailability report. Capture the saved notice. |
+| `final_05_replacement.png` | Search the same village again after worker processing. Capture the actual replacement or 112 fallback. Restore the report in the operator workspace and capture the resulting notice. |
+| `final_06_mobile.png` | In browser developer tools select a phone-width viewport on both sites. Capture readable navigation and location controls. Use a separate image for each site. |
+
+The Phase VI report describes the historical approval and attendance workflow. Keep its original evidence and add an explanation of the later single-operator change in the final academic narrative. In the Phase VII outline, slide 5 should show automatic scheduling and exceptions, slide 8 should demonstrate the current portals, and slide 9 should use actual acceptance counts and the owner-drawn pipeline. Do not present historical attendance screenshots as evidence of automatic attendance.
+
+### Release decision
+
+Technical implementation: NOT ACCEPTED pending isolated installation and daytime end-to-end verification. Security: FAIL until private rotation is verified. Development freeze: NOT READY for formal acceptance; avoid new features while these gates remain. Academic submission: NOT READY pending owner evidence, report review, presentation and defence preparation.

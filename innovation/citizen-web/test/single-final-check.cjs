@@ -11,19 +11,7 @@ async function main(){
  const rows=async(sql,b={})=>(await owner.execute(sql,b)).rows;
  try{
   const mode=process.argv[2];
-  if(['--hold','--restart-check','--restore'].includes(mode)){
-   const id=(await rows("SELECT MIN(officer_id) ID FROM officer_reference WHERE source_code='P5_ROSTER_NAT26_001'"))[0].ID;
-   if(mode==='--restart-check'){
-    assert.equal(Number((await rows('SELECT COUNT(*) N FROM officer_reference WHERE officer_id=:id AND reported_unavailable_at IS NOT NULL',{id}))[0].N),1);
-    assert.equal(Number((await rows("SELECT COUNT(*) N FROM duty_assignment WHERE officer_id=:id AND assignment_status IN ('APPROVED','ACTIVE','PROPOSED')",{id}))[0].N),0);
-    const replacements=Number((await rows("SELECT COUNT(*) N FROM duty_assignment old JOIN duty_assignment replacement ON replacement.shift_id=old.shift_id AND replacement.post_id=old.post_id AND replacement.officer_id<>old.officer_id JOIN duty_shift s ON s.shift_id=old.shift_id WHERE old.officer_id=:id AND old.assignment_status='RELEASED' AND replacement.assignment_status='APPROVED' AND s.auto_day IS NOT NULL AND s.shift_end>SYSTIMESTAMP",{id}))[0].N);
-    console.log('PASS persisted hold and no live assignment after restart; current/upcoming replacements',replacements);
-   }else{
-    if(mode==='--restore')assert.equal((await rows('SELECT reported_unavailable_reason reason FROM officer_reference WHERE officer_id=:id',{id}))[0].REASON,'Synthetic restart acceptance');
-    await owner.execute('BEGIN pkg_abany_operator.report_availability(:id,:flag,:reason); END;',{id,flag:mode==='--hold'?'Y':'N',reason:'Synthetic restart acceptance'});await owner.commit();console.log('PASS',mode);
-   }
-   return;
-  }
+  if(['--hold','--restart-check','--restore'].includes(mode))throw Error('Use single-closure.cjs for the guarded restart scenario.');
   const pack=validateNationalBundle(raw);assert.throws(()=>validateNationalBundle(raw+' '));console.log('PASS original validation and tamper rejection');
   const id=(await rows("SELECT officer_id FROM officer_reference WHERE source_code='P5_ROSTER_NAT26_001' FETCH FIRST 1 ROW ONLY"))[0].OFFICER_ID;
   const hold=async flag=>{await owner.execute('BEGIN pkg_abany_operator.report_availability(:id,:flag,:reason); END;',{id,flag,reason:'Synthetic final acceptance report'});await owner.commit();};
@@ -34,7 +22,9 @@ async function main(){
    const saved=await renewNationalBundle(admin,'P5_WORKFLOW_ADMIN',db,raw,false);assert.equal(saved.updated,25958);console.log('PASS national renewal saved',saved.updated);
    assert.equal(Number((await rows('SELECT COUNT(*) N FROM officer_reference WHERE officer_id=:id AND reported_unavailable_at IS NOT NULL',{id}))[0].N),1);console.log('PASS hold preserved');
    const doc={...pack.documents[0],document_id:'FINAL_NEGATIVE',effective_at:new Date().toISOString()};doc.officers=doc.officers.map(x=>({...x}));doc.officers[0].status='SUSPENDED';
-   let denied=false;try{await owner.execute('BEGIN pkg_abany_operator.verify_practice_renewal(:p); END;',{p:{val:JSON.stringify(doc),type:db.CLOB}});}catch(e){denied=true;}assert(denied);console.log('PASS changed official status rejected');
+   await assert.rejects(()=>owner.execute('BEGIN pkg_abany_operator.verify_practice_renewal(:p); END;',{p:{val:JSON.stringify(doc),type:db.CLOB}}),
+    e=>e.errorNum===20871&&e.message.includes('no longer matches saved official fields'));
+   console.log('PASS changed official status rejected');
    }
    // Hold every synthetic candidate in one cell inside a rollback-only transaction.
    const cell=(await rows('SELECT v.cell_id FROM officer_reference o JOIN village v ON v.village_id=o.current_village_id WHERE o.officer_id=:id',{id}))[0].CELL_ID;
