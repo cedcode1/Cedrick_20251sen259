@@ -116,7 +116,7 @@ async function main(){
   const planningPage=await supervisor.request('/');assert.match(planningPage.html,/Approve duty/);assert.match(planningPage.html,/Waiting for approval/);assert.match(planningPage.html,new RegExp(run));
   const privateAdmin=await admin.request('/');assert.doesNotMatch(privateAdmin.html,/>Approve duty</);
   pass('Calendar duty entry saved through real Oracle; named proposal cards show supervisor-only approval');
-  const search=async(expected,alias)=>{const r=await publicBrowser.request('/search',{search_level:'VILLAGE',search_key:'village-11010102',action:'search'});assert.equal(r.status,200);assert.match(r.html,new RegExp(expected+' verified contacts'));if(alias)assert(r.html.includes(alias));if(!expected)assert(r.html.includes('112'));return r;};
+  const search=async(expected,alias)=>{const r=await publicBrowser.request('/search',{search_level:'VILLAGE',search_key:'village-11010102',action:'search'});assert.equal(r.status,200);assert.match(r.html,new RegExp(expected+' duty contacts'));if(alias)assert(r.html.includes(alias));if(!expected)assert(r.html.includes('112'));return r;};
   await search(0);pass('Proposed officer hidden from anonymous citizen HTTP');
   for(const action of ['APPROVE','ARRIVAL','RELEASE','OVERRIDE'])await admin.action({action,a:first.ID,b:'Y',reason:'Synthetic denied action'},403);
   for(const action of ['APPROVE','ARRIVAL','RELEASE','OVERRIDE']){

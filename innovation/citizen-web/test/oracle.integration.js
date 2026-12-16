@@ -69,7 +69,7 @@ async function search(level, key, visible, message, extra={}) {
  const {response,html} = await request("/search", {csrf,action:"search",search_level:level,search_key:key,...extra});
  assert.equal(response.status,200,message);
  assert.equal(html.includes(channel),visible,message);
- assert.equal(html.includes("No verified local duty contact"),!visible,message);
+ assert.equal(html.includes("No current local duty contact"),!visible,message);
  assert.equal(response.headers.get("cache-control"),"no-store");
  if (!visible) assert(html.includes('href="tel:112"'));
  log("PASS: " + message);

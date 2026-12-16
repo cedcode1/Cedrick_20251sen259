@@ -52,8 +52,8 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_workflow AS
   RETURN TO_TIMESTAMP_TZ(p_value,'YYYY-MM-DD"T"HH24:MI:SSTZH:TZM');
  END;
  PROCEDURE require_post(p_id NUMBER) IS n NUMBER; BEGIN
-  SELECT COUNT(*) INTO n FROM patrol_post WHERE post_id=p_id AND SUBSTR(post_label,1,19)='SYNTHETIC WORKFLOW ';
-  IF n<>1 THEN RAISE_APPLICATION_ERROR(-20862,'Select a synthetic workflow post.'); END IF;
+  SELECT COUNT(*) INTO n FROM patrol_post WHERE post_id=p_id AND auto_cell_id IS NULL AND SUBSTR(post_label,1,19)='SYNTHETIC WORKFLOW ';
+  IF n<>1 THEN RAISE_APPLICATION_ERROR(-20862,'Select a historical manual workflow post. Automatic cell duty locations are managed by the operator schedule.'); END IF;
  END;
  PROCEDURE require_source(p_source VARCHAR2) IS n NUMBER; BEGIN
   SELECT COUNT(*) INTO n FROM personnel_source WHERE source_code=p_source AND SUBSTR(source_code,1,10)='P5_ROSTER_'

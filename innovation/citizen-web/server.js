@@ -111,7 +111,7 @@ async function showHome(req, res, extra = {}, status = 200) {
     console.error("Location search service unavailable:", err.code || err.message);
     return sendHome(res, s, {
       pageTitle: "Service unavailable", provinces: [],
-      error: "Verified security contact search is temporarily unavailable.",
+      error: "Security duty contact search is temporarily unavailable.",
       fallback: true
     }, 503);
   }
@@ -225,7 +225,7 @@ app.post("/search", async (req, res) => {
       return showHome(req, res, { error: "Could not find that location. Choose a location again." }, 400);
     }
     console.error("Contact search failed:", err.code || err.message);
-    return showHome(req, res, { error: "Verified security contact search is temporarily unavailable.", fallback: true }, 503);
+    return showHome(req, res, { error: "Security duty contact search is temporarily unavailable.", fallback: true }, 503);
   }
 });
 app.listen(PORT, "127.0.0.1", () => {

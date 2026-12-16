@@ -13,3 +13,10 @@ test("one login, ordinary tasks, no routine attendance controls",()=>{
  const page=tpl({loggedIn:true,stats:{enabled:false,morning:"06:00",evening:"14:00",end:"22:00"},provinces:[{ID:"p",NAME:"Province"}]});
  assert.match(page,/Find officers/);assert.match(page,/Start automatic scheduling/);assert.match(page,/Save file/);assert.doesNotMatch(page,/Mark present|Approve duty|Confirm attendance|name="role"/);
 });
+
+test("public schedule never claims physical attendance and keeps emergency fallback",()=>{
+ const tpl=hbs.compile(fs.readFileSync(path.join(__dirname,"../views/home.hbs"),"utf8"));
+ const listed=tpl({searchDone:true,contacts:[{post:"Practice",label:"Synthetic",value:"NOT-A-REAL-NUMBER",demoAliases:"SYNTHETIC A"}],resultCount:1});
+ assert.match(listed,/Scheduled on duty; physical attendance is not verified/);assert.match(listed,/Fictional contact/);assert.doesNotMatch(listed,/verified officers currently on duty/);
+ const empty=tpl({fallback:true});assert.match(empty,/No current local duty contact/);assert.match(empty,/tel:112/);
+});

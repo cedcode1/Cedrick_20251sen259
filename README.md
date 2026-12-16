@@ -1,3 +1,5 @@
+> **Final owner-approved direction (16 December 2026):** the single-operator scheduled-duty implementation is on this branch. Read [final delivery instructions](docs/SINGLE_OPERATOR_FINAL.md) and [current scope](docs/requirements/project_scope.md). Older attendance-based reports below are historical evidence, not the final operating policy. Live verification of the revised workflow is pending.
+
 # ABANYERONDO: Community Security Availability and Emergency Assistance System
 
 **Student:** IRAKOZE PEACE CEDRICK  

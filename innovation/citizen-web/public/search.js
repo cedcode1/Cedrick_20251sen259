@@ -74,7 +74,7 @@ if (results && typeof results.querySelectorAll === "function" && typeof setTimeo
     if (count) count.textContent = 'Results need verification.';
     const message = document.createElement("p");
     message.setAttribute("role", "status");
-    message.textContent = "These results have expired. Refresh verified results before relying on them. In an emergency call 112.";
+    message.textContent = "These results have expired. Refresh the duty information before relying on it. In an emergency call 112.";
     results.append(message);
   }
   setTimeout(expireResults, remaining);

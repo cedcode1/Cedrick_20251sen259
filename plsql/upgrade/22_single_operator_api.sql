@@ -131,6 +131,11 @@ CREATE OR REPLACE PACKAGE BODY pkg_abany_operator AS
     WHERE ov.cell_id=t.auto_cell_id AND SUBSTR(o.source_code,1,10)='P5_ROSTER_' AND UPPER(src.source_label) LIKE 'SYNTHETIC%'
      AND fn_p5_officer_eligible(o.officer_id)=1
      AND NOT EXISTS(SELECT 1 FROM duty_assignment da WHERE da.shift_id=t.shift_id AND da.officer_id=o.officer_id)
+     AND NOT EXISTS(SELECT 1 FROM duty_assignment da JOIN duty_shift other_shift ON other_shift.shift_id=da.shift_id
+       JOIN duty_shift target_shift ON target_shift.shift_id=t.shift_id
+       WHERE da.officer_id=o.officer_id AND other_shift.auto_day=target_shift.auto_day AND other_shift.auto_slot<>target_shift.auto_slot
+        AND da.approved_at IS NOT NULL AND (da.assignment_status IN ('PROPOSED','APPROVED','ACTIVE')
+          OR other_shift.shift_start<=COALESCE(da.released_at,SYSTIMESTAMP)))
     ORDER BY (SELECT COUNT(*) FROM duty_assignment h WHERE h.officer_id=o.officer_id AND h.approved_at IS NOT NULL),o.officer_id) LOOP
     BEGIN
      pkg_abanyerondo.auto_assign(t.shift_id,o.officer_id,t.post_id,v_assignment);
@@ -221,11 +226,11 @@ CREATE OR REPLACE PACKAGE BODY pkg_abany_operator AS
   IF v_source IS NULL OR NOT REGEXP_LIKE(v_source,'^P5_ROSTER_NAT26_[0-9]{3}$') THEN RAISE_APPLICATION_ERROR(-20871,'Practice renewal is limited to the national synthetic roster.'); END IF;
   SELECT COUNT(*) INTO n FROM p5_feed_event WHERE source_code=v_source;
   IF n>0 THEN RAISE_APPLICATION_ERROR(-20871,'This practice source has official-style changes; upload a current signed file instead.'); END IF;
-  SELECT COUNT(*) INTO expected FROM JSON_TABLE(p_payload,'$.officers[*]' COLUMNS(ref VARCHAR2(100) PATH '$.external_ref'));
+  SELECT COUNT(*) INTO expected FROM JSON_TABLE(p_payload,'$.officers[*]' COLUMNS(external_key VARCHAR2(100) PATH '$.external_ref'));
   SELECT COUNT(*) INTO n FROM officer_reference WHERE source_code=v_source;
   SELECT COUNT(*) INTO matched FROM JSON_TABLE(p_payload,'$.officers[*]' COLUMNS(
-   ref VARCHAR2(100) PATH '$.external_ref',alias_text VARCHAR2(100) PATH '$.public_alias',village_key VARCHAR2(100) PATH '$.village_id',status_code VARCHAR2(20) PATH '$.status')) j
-   JOIN officer_reference o ON o.source_code=v_source AND o.external_officer_ref=j.ref
+   external_key VARCHAR2(100) PATH '$.external_ref',alias_text VARCHAR2(100) PATH '$.public_alias',village_key VARCHAR2(100) PATH '$.village_id',status_code VARCHAR2(20) PATH '$.status')) j
+   JOIN officer_reference o ON o.source_code=v_source AND o.external_officer_ref=j.external_key
     AND o.public_alias=j.alias_text AND o.current_village_id=j.village_key AND o.eligibility_status=j.status_code AND o.roster_present_flag='Y'
     AND o.pending_effective_at IS NULL;
   IF expected=0 OR n<>expected OR matched<>expected THEN RAISE_APPLICATION_ERROR(-20871,'Practice roster no longer matches saved official fields. Upload current signed records.'); END IF;
