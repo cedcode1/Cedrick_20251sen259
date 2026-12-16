@@ -3,7 +3,7 @@ const fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypt
 const {validateNationalBundle,TOTAL}=require("./national-roster");
 const root=path.resolve(__dirname,"../../..");
 const PROFILE_SHA256="109075f3a1c15bacb8ca84d49fa22cf4342aa2ef95cf3f42385f6e6b6c65f8b6";
-const MASKED_TEST_CHANNEL="+250 7XX XXX XXX";
+
 function validateProfiles(doc,refs,rosterHash){
  if(!doc||doc.format!=="ABANYERONDO_FICTIONAL_PROFILES_V1"||doc.fictional!==true||
     doc.source_roster_sha256!==rosterHash||!Array.isArray(doc.profiles)||doc.profiles.length!==refs.size)
@@ -36,14 +36,12 @@ function displayAliases(aliases){
   return match&&profileFor(match[1])?profileFor(match[1]).name:alias;
  }).join(", ");
 }
-function displayChannel(value,aliases){
- // Only replace the known non-callable practice marker on a mapped synthetic result.
+function isPracticeContact(value,aliases){
  return value==="NOT-A-REAL-NUMBER"&&typeof aliases==="string"&&
-  aliases.split(", ").some(a=>{const m=/^SYNTHETIC (NAT26-\d{8}-\d{2})$/.exec(a);return m&&profileFor(m[1]);})
-  ?MASKED_TEST_CHANNEL:value;
+  aliases.split(", ").some(a=>{const m=/^SYNTHETIC (NAT26-\d{8}-\d{2})$/.exec(a);return !!(m&&profileFor(m[1]));});
 }
 function matchesStaff(card,query){
  const q=String(query||"").trim().toLocaleLowerCase("en");
  return !q||[card.name,card.reference].some(x=>String(x||"").toLocaleLowerCase("en").includes(q));
 }
-module.exports={profileFor,displayAliases,displayChannel,matchesStaff,validateProfiles,MASKED_TEST_CHANNEL,PROFILE_SHA256};
+module.exports={profileFor,displayAliases,isPracticeContact,matchesStaff,validateProfiles,PROFILE_SHA256};

@@ -45,9 +45,23 @@
 {{#each contacts}}
 <article class="contact">
 <h3>{{this.post}}</h3>
+{{#if this.practiceProfile}}
+<dl><dt>Scheduled officer (fictional)</dt><dd>{{this.demoAliases}}</dd>
+<dt>Duty information</dt><dd>Scheduled on duty. Physical attendance is not verified.</dd>
+{{#if this.shiftEnd}}<dt>Shift ends</dt><dd>{{this.shiftEnd}}</dd>{{/if}}
+<dt>Local telephone</dt><dd>No public local number has been provided for this practice record.</dd></dl>
+{{else}}
 <dl><dt>Approved contact</dt><dd>{{this.label}}</dd><dt>Channel</dt><dd>{{this.channel}}</dd><dt>Contact detail</dt><dd><strong>{{this.value}}</strong></dd>{{#if this.demoAliases}}<dt>Practice data</dt><dd>Fictional contact. Use 112 for real emergencies.</dd>{{/if}}<dt>Duty information</dt><dd>{{#if this.verified}}Attendance was recorded at {{this.verified}}{{else}}Scheduled on duty; physical attendance is not verified{{/if}}</dd>{{#if this.demoAliases}}<dt>Synthetic duty officer (demonstration only)</dt><dd>{{this.demoAliases}}</dd>{{/if}}{{#if this.shiftEnd}}<dt>Earliest shift end</dt><dd>{{this.shiftEnd}}</dd>{{/if}}</dl>
+{{/if}}
 </article>
 {{/each}}
+{{#if hasPracticeContacts}}
+<aside class="warning">
+<h3>Rwanda National Police general enquiries</h3>
+<p>For general enquiries, call <a href="tel:+250788311155">0788 311 155</a>. This is the published headquarters number, not a direct number for the fictional officer.</p>
+<p>For an emergency, call <a href="tel:112">112</a>. <a href="https://www.police.gov.rw/about-us/frequently-asked-questions/">Rwanda National Police contact information</a></p>
+</aside>
+{{/if}}
 {{#if truncated}}<p>Additional duty contacts exist. Narrow the search location for fewer results.</p>{{/if}}
 </section>
 {{/if}}

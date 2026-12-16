@@ -2,7 +2,7 @@
 // Explicitly authorized local academic run only. Restores its own committed hold.
 require("dotenv").config({path:require("node:path").join(__dirname,"../.env.authority"),quiet:true});
 const db=require("oracledb"),assert=require("node:assert/strict"),crypto=require("node:crypto");
-const {profileFor,MASKED_TEST_CHANNEL}=require("../tools/fictional-profiles");
+const {profileFor}=require("../tools/fictional-profiles");
 db.outFormat=db.OUT_FORMAT_OBJECT;
 const connectString="//localhost:1521/MON_20251SEN259_CEDRICK_AB_DB";
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -21,7 +21,7 @@ async function main(){
    body:new URLSearchParams({csrf:token[1],search_level:"village",search_key:village,action:"search"})});
   const body=await res.text();assert.equal(res.status,200);
   assert(body.includes("112"));
-  if(name){assert(body.includes(name));assert(body.includes(MASKED_TEST_CHANNEL));}
+  if(name){assert(body.includes(name));assert(body.includes("0788 311 155"));assert(!body.includes("7XX XXX XXX"));}
   return body;
  }
  try{

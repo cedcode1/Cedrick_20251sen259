@@ -12,7 +12,7 @@ To reproduce the checked-in file from the unchanged roster, run
 
     node tools/generate-fictional-profiles.js
 
-The citizen site displays the masked, non-callable +250 7XX XXX XXX placeholder only for mapped synthetic practice contacts. It retains the service channel and 112 fallback. No telephone link is created for the placeholder.
+The citizen site labels mapped names as fictional and explains that no local public number has been provided. It separately displays the Rwanda National Police headquarters enquiries number published in the official FAQ, https://www.police.gov.rw/about-us/frequently-asked-questions/. The 112 emergency fallback remains. No fictional telephone number is callable.
 
 The operator searches within a selected cell by name or reference. Availability reports retain the original Oracle officer ID. Replacement names are resolved from the replacement's own reference.
 

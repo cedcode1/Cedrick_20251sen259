@@ -172,7 +172,8 @@ The original national roster renewal preview passed for 25,958 updates and was r
 Capture only actual results from the running sites. Avoid passwords and private configuration.
 
 - profiles_01_operator_name_search.png — At http://127.0.0.1:3001, sign in privately, select the location through Cell, enter a displayed fictional name and choose Find officers. Show the matching name, reference and status.
-- profiles_02_citizen_masked_contact.png — At http://127.0.0.1:3000, search a village in that cell. Show the fictional name, masked +250 channel, scheduled-duty disclaimer and 112.
+- profiles_02_citizen_public_contact.png — At http://127.0.0.1:3000, search a village in that cell. Show the fictional name, plain-language local contact notice, separately labeled national enquiries number, scheduled-duty disclaimer and 112.
 - profiles_03_replacement.png — During an authorized synthetic availability demonstration, capture the fresh citizen result with the replacement's own name after the worker runs. Restore the original report afterward. If no eligible replacement exists, capture the actual 112 fallback and label it accordingly.
 
 The earlier screenshots remain historical evidence. The owner completes the final presentation and defence.
+The readable contact display supersedes the earlier masked-number capture. The national enquiries number is published in the Rwanda National Police FAQ at https://www.police.gov.rw/about-us/frequently-asked-questions/. It is a headquarters contact and is not a direct line to a fictional officer.

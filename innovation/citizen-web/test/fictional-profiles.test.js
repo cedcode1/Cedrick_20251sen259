@@ -1,6 +1,6 @@
 "use strict";
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypto");
-const {profileFor,displayAliases,displayChannel,matchesStaff,validateProfiles,MASKED_TEST_CHANNEL,PROFILE_SHA256}=require("../tools/fictional-profiles");
+const {profileFor,displayAliases,isPracticeContact,matchesStaff,validateProfiles,PROFILE_SHA256}=require("../tools/fictional-profiles");
 const {staffCard}=require("../tools/operator-presenter");
 const {searchStaff}=require("../tools/staff-profile-search");
 const root=path.resolve(__dirname,"../../..");
@@ -25,8 +25,8 @@ test("citizen and operator use the same stable reference and non-callable channe
  const a=profileFor(ref),b=profileFor(other);assert(a&&b);assert.notEqual(a.name,b.name);
  const aliases="SYNTHETIC "+ref+", SYNTHETIC "+other;
  assert.equal(displayAliases(aliases),a.name+", "+b.name);
- assert.equal(displayChannel("NOT-A-REAL-NUMBER",aliases),MASKED_TEST_CHANNEL);
- assert.equal(displayChannel("OTHER","SYNTHETIC A"),"OTHER");
+ assert.equal(isPracticeContact("NOT-A-REAL-NUMBER",aliases),true);
+ assert.equal(isPracticeContact("OTHER","SYNTHETIC A"),false);
  assert.equal(displayAliases("SYNTHETIC A"),"SYNTHETIC A");
  const card=staffCard({OFFICER_ID:42,EXTERNAL_OFFICER_REF:ref,PUBLIC_ALIAS:"SYNTHETIC "+ref,DUTY_STATE:"SCHEDULED"});
  assert.equal(card.id,42);assert.equal(card.name,a.name);assert(matchesStaff(card,a.name.toLowerCase()));
@@ -37,4 +37,11 @@ test("name search filters the authorized cell before pagination",async()=>{
  const result=await searchStaff(fetchPage,"alice",100);
  assert.equal(result.total,102);assert.deepEqual(result.rows.map(x=>x.id),[201,203]);
  await assert.rejects(searchStaff(async()=>({rows:[],total:1}),"alice",0));
+});
+test("practice results show readable public guidance without masked numbers",()=>{
+ const hbs=require("handlebars"),tpl=hbs.compile(fs.readFileSync(path.join(__dirname,"../views/home.hbs"),"utf8"));
+ const html=tpl({searchDone:true,hasPracticeContacts:true,contacts:[{practiceProfile:true,post:"Practice duty point",demoAliases:"Aline Marie Kirabo"}]});
+ assert.match(html,/Aline Marie Kirabo/);assert.match(html,/No public local number/);
+ assert.match(html,/Rwanda National Police general enquiries/);assert.match(html,/tel:\+250788311155/);
+ assert.match(html,/tel:112/);assert.doesNotMatch(html,/7XX XXX XXX|NOT-A-REAL-NUMBER/);
 });

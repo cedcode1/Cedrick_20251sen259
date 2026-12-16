@@ -27,7 +27,8 @@ function renderStaff(data){
  results.replaceChildren();if(!data.rows.length)results.append(make("p","No matching staff records in this cell.","empty"));
  for(const row of data.rows){
   const article=make("article",undefined,"card operator-staff"),body=make("div");
-  body.append(make("h3",row.name),make("p",row.village+" · "+row.reference,"details"),make("span",row.label,"badge "+(row.held?"warning":row.state==="SCHEDULED"?"good":"")));
+  body.append(make("h3",row.name),make("p",row.village,"details"),make("span",row.label,"badge "+(row.held?"warning":row.state==="SCHEDULED"?"good":"")));
+  const details=make("details"),summary=make("summary","Record details");details.append(summary,make("p",row.reference,"details"));body.append(details);
   if(row.held&&row.reason)body.append(make("p","Report: "+row.reason,"details"));
   const button=make("button",row.held?"Restore availability":"Mark unavailable",row.held?"secondary":"danger");button.type="button";button.addEventListener("click",()=>openReport(row));
   article.append(body,button);results.append(article);
