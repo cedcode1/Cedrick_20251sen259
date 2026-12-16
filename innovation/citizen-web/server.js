@@ -9,6 +9,7 @@ const express = require("express");
 const handlebars = require("handlebars");
 const cookieSession = require("cookie-session");
 const oracledb = require("oracledb");
+const {displayAliases,displayChannel}=require("./tools/fictional-profiles");
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -206,8 +207,8 @@ app.post("/search", async (req, res) => {
         await conn.commit();  // persist audit row only after successful fetch
         const contacts = rows.slice(0, 100).map(x => ({
           post: x.POST_LABEL, label: x.CONTACT_LABEL, validUntil: x.VALID_UNTIL_UTC,
-          value: x.CONTACT_VALUE, channel: x.CHANNEL_TYPE,
-          demoAliases: x.DEMO_OFFICER_ALIASES || null,
+          value: displayChannel(x.CONTACT_VALUE,x.DEMO_OFFICER_ALIASES), channel: x.CHANNEL_TYPE,
+          demoAliases: displayAliases(x.DEMO_OFFICER_ALIASES) || null,
           shiftEnd: x.EARLIEST_SHIFT_END ? new Date(x.EARLIEST_SHIFT_END).toLocaleString('en-RW', { timeZone: 'Africa/Kigali' }) : '',
           verified: x.LAST_VERIFIED_AT ? new Date(x.LAST_VERIFIED_AT).toLocaleString("en-RW", { timeZone: "Africa/Kigali" }) : ""
         }));

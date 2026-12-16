@@ -158,3 +158,21 @@ Use the existing Phase VI native audit, trigger, trace and TKPROF evidence for t
 ### Decisions
 
 Technical acceptance PASS for the populated installation and executed checks. Isolated clean installation remains untested. Security acceptance PASS for active credentials and documented old-password rejection, with the locked account limitation above. Development is frozen. Academic submission is ready for owner assembly. The updated hours capture is verified. Final report and presentation, personal feedback and defence remain owner tasks.
+
+## Fictional profile presentation — 17 December 2026
+
+The separate [fictional profile dataset](../demo-data/fictional-officer-profiles/README.md) maps 25,958 unique original references to 12,979 female and 12,979 male fictional names. The pinned national roster and Oracle schema were unchanged. The display mapping does not establish physical attendance or create callable contacts.
+
+The generator reproducibility check and profile integrity tests passed. npm run check and 29 of 29 tests passed. The live controlled scenario passed normal citizen display, operator name search, personal-emergency reporting through the authenticated website, automatic replacement with the replacement's own name, restoration, rollback-only no-eligible fallback and an upcoming day-to-night transition. The fallback was verified through the Oracle public facade in the test transaction, not a separate browser session.
+
+The original national roster renewal preview passed for 25,958 updates and was rolled back. Existing HTTP injection probes passed. Oracle retained 2,142 listed duty locations, 14,816 villages and 17,409 administrative records. Zero invalid objects, automatic attendance records or remaining test holds were observed. The native audit policy remained enabled. Credentials and database privileges were unchanged.
+
+### Genuine screenshot requirements
+
+Capture only actual results from the running sites. Avoid passwords and private configuration.
+
+- profiles_01_operator_name_search.png — At http://127.0.0.1:3001, sign in privately, select the location through Cell, enter a displayed fictional name and choose Find officers. Show the matching name, reference and status.
+- profiles_02_citizen_masked_contact.png — At http://127.0.0.1:3000, search a village in that cell. Show the fictional name, masked +250 channel, scheduled-duty disclaimer and 112.
+- profiles_03_replacement.png — During an authorized synthetic availability demonstration, capture the fresh citizen result with the replacement's own name after the worker runs. Restore the original report afterward. If no eligible replacement exists, capture the actual 112 fallback and label it accordingly.
+
+The earlier screenshots remain historical evidence. The owner completes the final presentation and defence.

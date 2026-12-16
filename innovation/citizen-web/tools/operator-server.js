@@ -13,6 +13,7 @@ const {verifyEnvelope,keyOK,sourceOK}=require("./feed-envelope");
 const {FORMAT,importNationalBundle,renewNationalBundle}=require("./national-roster");
 const {dateLabel,successMessage,errorText}=require('./authority-presenter');
 const {timeMinutes,staffCard}=require("./operator-presenter");
+const {searchStaff}=require("./staff-profile-search");
 const {readPlaces}=require('./authority-locations');
 const app=express();
 const port=Number(process.env.ABANY_AUTH_PORT||3001);
@@ -150,11 +151,12 @@ app.get("/staff",requireAuth,async(req,res)=>{
  try{
   const cell=req.query.cell,q=req.query.q||"",offset=Number(req.query.offset||0);
   if(typeof cell!=="string"||!cell||cell.length>100||typeof q!=="string"||q.length>100||!Number.isSafeInteger(offset)||offset<0||offset>100000)throw Error("Choose a valid cell and search.");
-  const result=await connect("admin",async conn=>{
-   const r=await conn.execute("BEGIN "+operator+".find_staff(:cell,:q,:offset,:rows,:total); END;",{cell,q:q||null,offset,rows:{dir:db.BIND_OUT,type:db.CURSOR},total:outNum()});
+  const result=await connect("admin",conn=>searchStaff(async start=>{
+   const r=await conn.execute("BEGIN "+operator+".find_staff(:cell,:q,:offset,:rows,:total); END;",{cell,q:null,offset:start,rows:{dir:db.BIND_OUT,type:db.CURSOR},total:outNum()});
    const cur=r.outBinds.rows;let rows;try{rows=await cur.getRows(100);}finally{await cur.close();}
-   return {rows:rows.map(staffCard),total:r.outBinds.total,offset};
-  });return res.json(result);
+   return {rows:rows.map(staffCard),total:r.outBinds.total};
+  },q,offset));
+  return res.json(result);
  }catch(e){return res.status(400).json({error:friendly(e)});}
 });
 app.post("/availability",requireAuth,async(req,res)=>{

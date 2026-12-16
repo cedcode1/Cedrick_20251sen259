@@ -46,7 +46,7 @@ function loadServer({
     }
   };
   vm.runInNewContext(fs.readFileSync(path.join(webRoot, "server.js"), "utf8"), {
-    require: name => modules[name] || require(name), __dirname: webRoot,
+    require: name => name === "./tools/fictional-profiles" ? require("../tools/fictional-profiles") : modules[name] || require(name), __dirname: webRoot,
     process: { env: { ABANY_DB_USER: user, ABANY_DB_PASSWORD: "test", ABANY_DB_CONNECT: "test", SESSION_SECRET: "test-secret".repeat(4) } },
     console: { error() {}, log() {} },
     module: { exports: {} }
