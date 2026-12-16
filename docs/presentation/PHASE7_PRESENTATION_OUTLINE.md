@@ -18,3 +18,7 @@ Use filename `I_20251SEN259_CEDRICK_ABANYERONDO_presentation.pptx` (assumption: 
 | 10 Conclusion | Real challenges, limitations and future work | Personal feedback; no unverified claims |
 
 Send the completed student-reviewed deck and GitHub link to eric.maniraguha@auca.ac.rw before the announced exam. Upload to this folder and complete the course's PPT report submission link as instructed. Do not send automatically. Check slides 4, 5 and 9 include actual original assets, slide 7 actual results, slide 8 live demo. Rehearse the defence runbook.
+
+## Final freeze alignment
+
+Slide 5 shows the single operator, automatic day and night shifts from 06:00–18:00 and 18:00–06:00 Kigali, and reported exceptions. Explain the historical Phase VI process separately. Slide 8 uses the live citizen and operator portals. Slide 9 uses the verified 25,958 national officers, 2,142 duty locations, 14,816 villages and 17,409 geographic records with the owner's own pipeline drawing. Use the current duty-hours capture for the final process. The existing replacement-named image shows fallback only. See SINGLE_OPERATOR_ACCEPTANCE.md for evidence and owner tasks. The owner completes the deck, feedback and defence.

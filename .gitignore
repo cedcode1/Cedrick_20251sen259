@@ -10,3 +10,5 @@
 
 **/.env.authority
 **/*.signed.json
+
+**/.env.private-rotation.xml

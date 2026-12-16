@@ -1,5 +1,5 @@
 # ABANYERONDO — Phase VI: Advanced Programming and Auditing
-**DRAFT FOR FINAL EVIDENCE — SOURCE IMPLEMENTED; LIVE RESULTS NOT YET RECORDED**
+**Historical Phase VI report with final integration note**
 
 Adventist University of Central Africa | Faculty of Information Technology  
 INSY 8311 — Database Development with PL/SQL | Instructor: Eric Maniraguha  
@@ -27,11 +27,14 @@ PKG_P6_GUARD uses a narrow autonomous transaction to insert the policy decision 
 Trace both equivalent workloads: 20 individual disabled draft-post INSERT statements versus one INSERT SELECT creating 20 disabled drafts, then rollback. Both use SQL Trace with waits on and binds off; format both with TKPROF using the same options. Actual parse/execute/fetch counts, CPU and elapsed times must be transcribed from the two genuine outputs. The trigger audit overhead is part of the comparison. Do not infer actual parse counts from the source: caching and recursive SQL influence totals.
 | Metric | Row-by-row observed | Set-based observed | Interpretation |
 |---|---|---|---|
-| Parse calls / CPU / elapsed | Pending TKPROF | Pending TKPROF | Fill from actual outputs |
-| Execute calls / CPU / elapsed | Pending TKPROF | Pending TKPROF | Fill from actual outputs |
-| Fetch calls / CPU / elapsed | Pending TKPROF | Pending TKPROF | Fill from actual outputs |
-| Rows / logical reads / waits | Pending TKPROF | Pending TKPROF | Fill from actual outputs |
-Recommend the approach supported by measured evidence; explain limitations of one small local workload.
+| Metric | Row-by-row observed | Set-based observed |
+|---|---|---|
+| Parse calls / CPU / elapsed | 101 / 0.00 s / 0.03 s | 47 / 0.00 s / 0.19 s |
+| Execute calls / CPU / elapsed | 256 / 0.02 s / 0.25 s | 65 / 0.00 s / 0.34 s |
+| Fetch calls / CPU / elapsed | 42 / 0.00 s / 0.00 s | 59 / 0.00 s / 0.06 s |
+| Rows / logical reads | 174 / 1,052 | 149 / 252 |
+
+These are sums of the displayed per-SQL TKPROF rows, including recursive SQL. Rounded elapsed values can include nested work and cannot be treated as wall-clock duration. The row trace records disk file operations I/O of 0.01 s and the set trace records 0.04 s. The set operation used fewer calls and logical reads in this run. Timing alone does not establish a general speed advantage.
 **Evidence:** both trace paths and TKPROF reports, actual comparison.
 
 ## 5. Access control
@@ -52,3 +55,7 @@ The real employee uses the actual Kigali date. An isolated ABANY_P6_TEST session
 
 ## Evidence index
 Use tests/phase6/README.md for the ordered owner captures. Final PDF must contain genuine screenshots showing the PDB, actual test output, actual trace comparison and owner's feedback. This draft is not the final submitted PDF.
+
+## Final integration note — 17 December 2026
+
+The Phase VI audit and calendar evidence describes the historical workflow. The approved final application uses one operator, automatic 06:00–18:00 and 18:00–06:00 Kigali scheduling, and exception-based availability reports. A schedule does not prove physical attendance. The final live check found 2,142 covered duty locations per required shift, 25,958 national synthetic officers, zero invalid objects and zero automatic attendance records. The controlled replacement and restoration passed. Native employee denial auditing remained enabled after private credential rotation. See SINGLE_OPERATOR_ACCEPTANCE.md for results and limitations. Keep original Phase VI evidence and add the owner's feedback before PDF export.

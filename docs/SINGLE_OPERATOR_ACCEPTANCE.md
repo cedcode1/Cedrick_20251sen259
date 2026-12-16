@@ -98,3 +98,63 @@ The existing schema was exported to `ABANY_PRE_OVERNIGHT_261216.DMP` in `DATA_PU
 The operator worker was restarted. At the first check, the transition shift had 100 approved assignments and the worker was still filling the queue. An actual citizen HTTP search returned 200 with the matching scheduled alias and physical-presence disclaimer. Oracle reported zero invalid objects and zero automatic attendance records. Use `tests/single_operator/03_overnight_live.sql` to check boundaries and adjacent assignments after scheduling finishes. Current coverage can take time to fill and still depends on source freshness.
 
 For another existing installation, back up the schema and stop both services. As the project owner, run `plsql/upgrade/24_operator_core_api.sql`, `22_single_operator_api.sql`, `27_overnight_schedule.sql` and `28_overnight_transition.sql` in that order from `plsql/upgrade`, recompile the schema, verify zero invalid objects, then restart the services. The full fresh installation run order includes these changes.
+
+## Final freeze acceptance — 17 December 2026
+
+Baseline 91aaf6a. This section supersedes earlier release decisions. The owner reports PASS for citizen search, operator login, unavailability reporting and viewing duty hours. These manual tests were not repeated.
+
+| Technical check | Observed result |
+|---|---|
+| Overnight schedule | PASS. Read-only 03_overnight_live.sql required each current and next operating-day shift through the generated horizon. At the after-midnight observation it found three required shifts, each with 2,142 approved locations and targets. Boundaries were 06:00–18:00 and 18:00–06:00 Kigali. The current night was a migration transition scheduled from cutover only. |
+| Generation and conflicts | PASS. Six AUTO_SHIFT audit entries existed, latest recorded 17 December 00:05:40 in the database session. The live grid found no missing required shifts, overlapping automatic shifts, overlapping or adjacent same-officer assignments, or ineligible/wrong-cell assignments. No automatic attendance records existed. |
+| Replacement | PASS. A controlled synthetic hold immediately excluded its officer from the public view. The worker approved a distinct replacement for that slot. The test hold was restored in cleanup and audit history retained. |
+| National integrity | PASS. 25,958 distinct national officers, 2,142 enabled duty locations, 14,816 villages, 17,409 administrative records, zero invalid objects, zero disabled/unvalidated constraints and 26 enabled Phase VI triggers. The existing non-national academic fixtures remain. |
+| Audit | PASS. Existing workflow and Phase VI audit tables retained 221 and 182,697 records respectively at observation. The P6_EMP_FAILED_DML policy remained enabled and five employee denials were visible in the native trail, including the new denied UPDATE. |
+| Regression | PASS. npm run check and 26/26 npm tests. Real rotated operator login and database-backed page succeeded. A live citizen search returned the scheduled contact and 112. Existing integrity check passed. |
+| Isolated installation | NOT RUN. No separately authorized isolated project PDB was available. Other PDBs were left untouched. Follow the isolated installation procedure above on a separate authorized Oracle 21c CDB and empty project PDB. |
+
+### Private rotation
+
+The owner authorized rotation. The schema owner, citizen DB account, authority DB accounts, employee and locked test account were rotated. New active DB logins worked. The old owner, citizen and authority logins failed. The documented old employee login failed, and the new employee login still received a denied protected UPDATE. The test account remained locked, so its login was not independently tested. The new operator password worked and the prior documented password was rejected. Session secrets were replaced and both services restarted. Grants and native auditing were preserved.
+
+Private app configuration stays in the ignored innovation/citizen-web/.env and .env.authority files. The operator password is the ABANY_AUTH_ADMIN_PASSWORD entry in the latter, accessible privately in an editor. Windows user-bound encrypted recovery data is stored outside Git in the workspace tmp/abany-private-rotation.xml. Never commit or screenshot these files. Historical exposure cannot be removed by rotation alone. No history rewrite was performed.
+
+### Start both websites
+
+Open two PowerShell windows in the checked-out final-single-operator project. Keep Oracle running. Use the private local configuration above.
+
+From the repository root in each window run
+
+    cd innovation/citizen-web
+    npm ci
+
+In the first window run
+
+    npm start
+
+Open http://127.0.0.1:3000 for citizen search.
+
+In the second window run
+
+    npm run authority
+
+Open http://127.0.0.1:3001 and sign in using the private operator password. Keep both windows open. Scheduled results require fresh eligible source data. Renew the unchanged original national practice file in Staff files if it becomes stale. Scheduled duty does not establish physical presence.
+
+### Genuine academic screenshots
+
+The owner captures in screenshots/ are preserved unchanged. They are historical evidence of the owner-reported manual PASS. They show the following.
+
+| File | Evidence |
+|---|---|
+| final_01_operator_home.png | Operator workspace and counters at the time of capture. |
+| final_02_duty_hours.png | Historical 06:00–14:00 and 14:00–22:00 settings. For the final overnight configuration, capture the current Duty hours panel as final_02_overnight_hours.png showing 06:00–18:00 and 18:00–06:00 next day. This is a new display capture only. |
+| final_03_citizen_contact.png | Scheduled synthetic contact, presence disclaimer and 112. |
+| final_04_availability.png | Availability report dialog before saving. |
+| final_05_replacement.png | Actual zero-contact and 112 fallback in this capture. It does not show a replacement. Replacement is verified by the controlled Oracle check above. |
+| final_06_mobile.png | Citizen mobile location form. |
+
+Use the existing Phase VI native audit, trigger, trace and TKPROF evidence for the historical Phase VI process. Keep passwords and private configuration out of screenshots. Owner feedback, personal pipeline drawing, final report export and live defence remain owner submission tasks.
+
+### Decisions
+
+Technical acceptance PASS for the populated installation and executed checks. Isolated clean installation remains untested. Security acceptance PASS for active credentials and documented old-password rejection, with the locked account limitation above. Development is frozen. Academic submission is ready for owner assembly subject to the updated hours capture, final report and presentation, personal feedback and defence.
