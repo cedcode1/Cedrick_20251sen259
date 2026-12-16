@@ -147,7 +147,7 @@ The owner captures in screenshots/ are preserved unchanged. They are historical 
 | File | Evidence |
 |---|---|
 | final_01_operator_home.png | Operator workspace and counters at the time of capture. |
-| final_02_duty_hours.png | Historical 06:00–14:00 and 14:00–22:00 settings. For the final overnight configuration, capture the current Duty hours panel as final_02_overnight_hours.png showing 06:00–18:00 and 18:00–06:00 next day. This is a new display capture only. |
+| final_02_duty_hours.png | Historical 06:00–14:00 and 14:00–22:00 settings. The final_02_overnight_hours.png capture shows the current 06:00–18:00 and 18:00–06:00 next-day shifts and the physical-attendance disclaimer. |
 | final_03_citizen_contact.png | Scheduled synthetic contact, presence disclaimer and 112. |
 | final_04_availability.png | Availability report dialog before saving. |
 | final_05_replacement.png | Actual zero-contact and 112 fallback in this capture. It does not show a replacement. Replacement is verified by the controlled Oracle check above. |
@@ -157,4 +157,4 @@ Use the existing Phase VI native audit, trigger, trace and TKPROF evidence for t
 
 ### Decisions
 
-Technical acceptance PASS for the populated installation and executed checks. Isolated clean installation remains untested. Security acceptance PASS for active credentials and documented old-password rejection, with the locked account limitation above. Development is frozen. Academic submission is ready for owner assembly subject to the updated hours capture, final report and presentation, personal feedback and defence.
+Technical acceptance PASS for the populated installation and executed checks. Isolated clean installation remains untested. Security acceptance PASS for active credentials and documented old-password rejection, with the locked account limitation above. Development is frozen. Academic submission is ready for owner assembly. The updated hours capture is verified. Final report and presentation, personal feedback and defence remain owner tasks.
