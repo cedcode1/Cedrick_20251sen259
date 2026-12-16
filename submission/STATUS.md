@@ -21,3 +21,17 @@ Research log, validated real 451-row Rwanda geographic dataset, Phase 0 proposal
 4. Follow subsequent phases released by the lecturer.
 
 Registration-sheet deadline: **13 Nov 2026, 14:00 Africa/Kigali**.
+
+## Final consolidation — 17 December 2026
+
+The approved implementation and evidence are on main. See [final acceptance](../docs/SINGLE_OPERATOR_ACCEPTANCE.md) for actual results, private configuration, startup instructions and the owner checklist. Development is frozen. The owner completes personal feedback, the final presentation and live defence.
+
+The recovered [pipeline worksheet](../docs/pipeline/README.md) supports the owner-drawn diagram. The [Phase V/VI dictionary](../docs/design/phase5_phase6_extensions.md) describes historical extensions. The [rehearsal deck](../docs/presentation/ABANYERONDO_Phase7_REHEARSAL_WITH_EVIDENCE.pptx) is historical and includes the former approval workflow. Use the [current presentation outline](../docs/presentation/PHASE7_PRESENTATION_OUTLINE.md) for the final owner-reviewed deck. The [evidence index](../innovation/screenshots/README.md) distinguishes historical and final captures.
+
+### Archived branch histories
+
+- archive/demo-national-roster-data-20261217 preserves d7145d9 and 363511e. The national JSON bundle on main has the identical Git blob. The old 53 shard templates remain in the archive.
+- archive/phase7-documentation-20261217 preserves b91d6fb, df269a8, 1193659, 0409f46 and 1dba304. The historical rehearsal build script and workflow remain in that archive.
+- The Phase V, Phase VI and final single-operator branch tips are ancestors of the accepted main commit.
+
+The original local workspace and its uncommitted files were preserved separately under local-main-preserved-20261217.
