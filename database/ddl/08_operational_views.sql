@@ -10,7 +10,7 @@ WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 
 -- When Oracle loads the 17,409 real location records, this view maps
 -- verified active assignments to citizen-selected locations via coverage.
--- A planned/approved-only shift is NEVER enough for an available result.
+-- Historical manual shifts require actual attendance; automatic shifts list scheduled duty, never inferred presence.
 -- No personal telephone numbers or unapproved contacts are exposed.
 CREATE OR REPLACE VIEW vw_verified_duty_contacts AS
 SELECT cov.village_id AS coverage_village_id,
@@ -19,7 +19,7 @@ SELECT cov.village_id AS coverage_village_id,
        contact.contact_id, contact.display_label, contact.contact_value,
        contact.channel_type, a.assignment_id,
        officer.public_alias AS duty_public_alias,
-       attend.confirmed_at AS last_verified_at,
+       CASE WHEN sh.auto_day IS NULL THEN attend.confirmed_at ELSE NULL END AS last_verified_at,
        sh.shift_end,
        LEAST(sh.shift_end,COALESCE(contact.valid_until,sh.shift_end),
          src.last_success_at+NUMTODSINTERVAL(src.max_age_minutes,'MINUTE'),
@@ -37,9 +37,9 @@ JOIN duty_assignment a ON a.post_id=post.post_id
 JOIN duty_shift sh ON sh.shift_id=a.shift_id
 JOIN officer_reference officer ON officer.officer_id=a.officer_id
 JOIN personnel_source src ON src.source_code=officer.source_code
-JOIN duty_attendance attend ON attend.assignment_id=a.assignment_id
+LEFT JOIN duty_attendance attend ON attend.assignment_id=a.assignment_id
 JOIN authority_user approver ON approver.user_id=a.approved_by
-JOIN authority_user verifier ON verifier.user_id=attend.supervisor_id
+LEFT JOIN authority_user verifier ON verifier.user_id=attend.supervisor_id
 JOIN authority_user contact_approver ON contact_approver.user_id=contact.approved_by
 JOIN village officer_v ON officer_v.village_id=officer.current_village_id
 JOIN cell officer_cell ON officer_cell.cell_id=officer_v.cell_id
@@ -48,6 +48,7 @@ JOIN cell post_cell ON post_cell.cell_id=post_v.cell_id
 WHERE post.enabled_flag='Y'
  AND officer.eligibility_status='ACTIVE'
  AND officer.roster_present_flag='Y'
+ AND officer.reported_unavailable_at IS NULL
  AND (officer.pending_effective_at IS NULL OR officer.pending_effective_at>SYSTIMESTAMP)
  AND officer.last_event_at<=SYSTIMESTAMP
  AND officer.last_synced_at<=SYSTIMESTAMP
@@ -61,15 +62,15 @@ WHERE post.enabled_flag='Y'
  AND officer.last_synced_at >= SYSTIMESTAMP - NUMTODSINTERVAL(src.max_age_minutes,'MINUTE')
  AND sh.shift_status='APPROVED'
  AND sh.shift_start<=SYSTIMESTAMP AND SYSTIMESTAMP<sh.shift_end
- AND a.assignment_status='ACTIVE'
- AND a.released_at IS NULL
- AND a.approved_at IS NOT NULL
- AND a.activated_at IS NOT NULL
- AND attend.attendance_status='PRESENT'
- AND attend.confirmed_at >= a.approved_at AND attend.confirmed_at<=SYSTIMESTAMP
- AND a.approved_at<=SYSTIMESTAMP AND a.activated_at<=SYSTIMESTAMP
+ AND a.released_at IS NULL AND a.approved_at IS NOT NULL AND a.approved_at<=SYSTIMESTAMP
  AND approver.active_flag='Y' AND approver.user_role IN ('ADMIN','SUPERVISOR')
- AND verifier.active_flag='Y' AND verifier.user_role IN ('ADMIN','SUPERVISOR')
+ AND ((sh.auto_day IS NULL AND a.assignment_status='ACTIVE' AND a.activated_at IS NOT NULL AND a.activated_at<=SYSTIMESTAMP
+   AND attend.attendance_status='PRESENT' AND attend.confirmed_at>=a.approved_at AND attend.confirmed_at<=SYSTIMESTAMP
+   AND verifier.active_flag='Y' AND verifier.user_role IN ('ADMIN','SUPERVISOR'))
+  OR (sh.auto_day IS NOT NULL AND a.assignment_status='APPROVED' AND post.auto_cell_id=officer_v.cell_id
+   AND c.cell_id=post.auto_cell_id AND approver.login_name='P5_WORKFLOW_ADMIN'
+   AND EXISTS(SELECT 1 FROM p5_oper_lock l WHERE l.mutex_id=1 AND l.operator_enabled='Y')
+   AND EXISTS(SELECT 1 FROM p5_plan_target t WHERE t.shift_id=a.shift_id AND t.post_id=a.post_id)))
  AND contact.approved_flag='Y' AND contact.approved_at IS NOT NULL AND contact.approved_at<=SYSTIMESTAMP
  AND (contact.valid_until IS NULL OR contact.valid_until>SYSTIMESTAMP)
  AND contact_approver.active_flag='Y'

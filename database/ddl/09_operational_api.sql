@@ -68,12 +68,13 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
    v_present CHAR(1);
    v_effective TIMESTAMP WITH TIME ZONE;
    v_pending TIMESTAMP WITH TIME ZONE;
+   v_hold TIMESTAMP WITH TIME ZONE;
  BEGIN
    SELECT o.eligibility_status, s.enabled_flag, post.enabled_flag,
           o.last_synced_at, s.last_success_at, s.max_age_minutes,
-          home_cell.sector_id,post_cell.sector_id,o.roster_present_flag,o.last_event_at,o.pending_effective_at
+          home_cell.sector_id,post_cell.sector_id,o.roster_present_flag,o.last_event_at,o.pending_effective_at,o.reported_unavailable_at
     INTO v_state,v_enabled,v_post_enabled,v_sync,v_last,v_max,
-         v_home_sector,v_post_sector,v_present,v_effective,v_pending
+         v_home_sector,v_post_sector,v_present,v_effective,v_pending,v_hold
     FROM officer_reference o JOIN personnel_source s ON s.source_code=o.source_code
     JOIN patrol_post post ON post.post_id=p_post
     JOIN village home_v ON home_v.village_id=o.current_village_id
@@ -82,7 +83,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
     JOIN cell post_cell ON post_cell.cell_id=post_v.cell_id
     WHERE o.officer_id=p_officer;
    IF v_state<>'ACTIVE' OR v_enabled<>'Y' OR v_post_enabled<>'Y' OR v_present<>'Y'
-      OR v_effective>SYSTIMESTAMP OR (v_pending IS NOT NULL AND v_pending<=SYSTIMESTAMP) THEN
+      OR v_hold IS NOT NULL OR v_effective>SYSTIMESTAMP OR (v_pending IS NOT NULL AND v_pending<=SYSTIMESTAMP) THEN
      RAISE_APPLICATION_ERROR(-20502,'Officer/source/post not eligible.');
    END IF;
    IF v_last IS NULL OR v_last>SYSTIMESTAMP OR v_sync>SYSTIMESTAMP OR v_last<SYSTIMESTAMP-NUMTODSINTERVAL(v_max,'MINUTE')
@@ -155,7 +156,11 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
       AND COALESCE(a.activated_at,att.confirmed_at)<v_end+NUMTODSINTERVAL(v_rest,'MINUTE')
       AND CASE WHEN a.released_at>=COALESCE(a.activated_at,att.confirmed_at)
           THEN LEAST(a.released_at,sh.shift_end) ELSE sh.shift_end END
-          >v_start-NUMTODSINTERVAL(v_rest,'MINUTE')));
+          >v_start-NUMTODSINTERVAL(v_rest,'MINUTE'))
+     OR (sh.auto_day IS NOT NULL AND a.approved_at IS NOT NULL
+      AND sh.shift_start<=COALESCE(a.released_at,SYSTIMESTAMP)
+      AND sh.shift_start<v_end+NUMTODSINTERVAL(v_rest,'MINUTE')
+      AND sh.shift_end>v_start-NUMTODSINTERVAL(v_rest,'MINUTE')));
    IF v_count>0 THEN
      RAISE_APPLICATION_ERROR(-20513,'Overlapping assignment: officer already scheduled.');
    END IF;
@@ -273,7 +278,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_abanyerondo AS
           sh.shift_start,sh.shift_end,sh.shift_status
    INTO v_state,v_officer,v_post,v_start,v_end,v_shift_state
    FROM duty_assignment a JOIN duty_shift sh ON sh.shift_id=a.shift_id
-   WHERE a.assignment_id=p_assignment_id FOR UPDATE OF a.assignment_status;
+   WHERE a.assignment_id=p_assignment_id AND sh.auto_day IS NULL FOR UPDATE OF a.assignment_status;
    IF v_state<>'APPROVED' OR v_shift_state<>'APPROVED'
       OR SYSTIMESTAMP<v_start OR SYSTIMESTAMP>=v_end THEN
      RAISE_APPLICATION_ERROR(-20517,'Duty must be approved and currently within shift hours.');

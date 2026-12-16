@@ -123,13 +123,13 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_workflow AS
     IF v_n=0 THEN UPDATE duty_assignment SET assignment_status='CANCELLED',released_at=SYSTIMESTAMP,change_reason='All post coverage removed' WHERE post_id=v_id AND assignment_status IN ('PROPOSED','APPROVED','ACTIVE'); END IF;
    WHEN 'SHIFT_CANCEL' THEN
     v_id:=num(p_a);
-    UPDATE duty_shift SET shift_status='CANCELLED' WHERE shift_id=v_id AND shift_end>SYSTIMESTAMP AND shift_status<>'CANCELLED'
+    UPDATE duty_shift SET shift_status='CANCELLED' WHERE shift_id=v_id AND auto_day IS NULL AND shift_end>SYSTIMESTAMP AND shift_status<>'CANCELLED'
      AND EXISTS (SELECT 1 FROM p5_workflow_audit l WHERE l.action_kind='CREATE_SHIFT' AND l.object_ref=TO_CHAR(v_id));
     IF SQL%ROWCOUNT<>1 THEN RAISE_APPLICATION_ERROR(-20861,'Open workflow shift required.'); END IF;
     UPDATE duty_assignment SET assignment_status='CANCELLED',released_at=SYSTIMESTAMP,change_reason='Workflow shift cancelled' WHERE shift_id=v_id AND assignment_status IN ('PROPOSED','APPROVED','ACTIVE');
    WHEN 'TARGET' THEN
     v_id:=num(p_b); v_shift_id:=num(p_a); require_post(v_id);
-    SELECT shift_status INTO v_state FROM duty_shift WHERE shift_id=v_shift_id AND shift_end>SYSTIMESTAMP
+    SELECT shift_status INTO v_state FROM duty_shift WHERE shift_id=v_shift_id AND auto_day IS NULL AND shift_end>SYSTIMESTAMP
      AND EXISTS(SELECT 1 FROM p5_workflow_audit l WHERE l.action_kind='CREATE_SHIFT' AND l.object_ref=TO_CHAR(v_shift_id)) FOR UPDATE;
     IF v_state<>'DRAFT' THEN RAISE_APPLICATION_ERROR(-20861,'Set targets before approving the shift.'); END IF;
     SELECT COUNT(*) INTO v_n FROM post_coverage WHERE post_id=v_id;
@@ -137,7 +137,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_workflow AS
     INSERT INTO p5_plan_target(shift_id,post_id,created_by) VALUES(v_shift_id,v_id,v_actor);
    WHEN 'TARGET_REMOVE' THEN
     v_id:=num(p_b); v_shift_id:=num(p_a); require_post(v_id);
-    SELECT shift_status INTO v_state FROM duty_shift WHERE shift_id=v_shift_id AND shift_end>SYSTIMESTAMP FOR UPDATE;
+    SELECT shift_status INTO v_state FROM duty_shift WHERE shift_id=v_shift_id AND auto_day IS NULL AND shift_end>SYSTIMESTAMP FOR UPDATE;
     IF v_state<>'DRAFT' THEN RAISE_APPLICATION_ERROR(-20861,'Only draft targets can be removed.'); END IF;
     SELECT COUNT(*) INTO v_n FROM duty_assignment WHERE shift_id=v_shift_id AND post_id=v_id AND assignment_status IN ('APPROVED','ACTIVE');
     IF v_n>0 THEN RAISE_APPLICATION_ERROR(-20861,'Confirmed duty protects this target.'); END IF;
@@ -172,9 +172,11 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_workflow AS
  EXCEPTION WHEN OTHERS THEN ROLLBACK TO workflow_config; RAISE;
  END;
  PROCEDURE create_shift(p_actor IN VARCHAR2,p_start IN VARCHAR2,p_end IN VARCHAR2,p_result OUT NUMBER) IS
-  v_actor NUMBER; v_start TIMESTAMP WITH TIME ZONE; v_end TIMESTAMP WITH TIME ZONE;
+  v_actor NUMBER; v_start TIMESTAMP WITH TIME ZONE; v_end TIMESTAMP WITH TIME ZONE; v_mode CHAR(1);
  BEGIN
   SAVEPOINT workflow_shift; lock_ops; v_actor:=actor(p_actor); v_start:=stamp(p_start); v_end:=stamp(p_end);
+  SELECT operator_enabled INTO v_mode FROM p5_oper_lock WHERE mutex_id=1;
+  IF v_mode='Y' THEN RAISE_APPLICATION_ERROR(-20871,'Automatic scheduling is enabled; manual shift creation is closed.'); END IF;
   IF v_end<=v_start OR v_end<=SYSTIMESTAMP THEN RAISE_APPLICATION_ERROR(-20861,'Shift end must be later than start and current time.'); END IF;
   INSERT INTO duty_shift(shift_start,shift_end) VALUES(v_start,v_end) RETURNING shift_id INTO p_result;
   log_action(p_actor,'CREATE_SHIFT',TO_CHAR(p_result),'Explicit operator-defined interval; no automatic publication');
@@ -186,7 +188,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_workflow AS
   SAVEPOINT workflow_action; lock_ops; v_actor:=actor(p_actor,'N','Y'); p_result:=NULL;
   SELECT a.post_id,a.shift_id,a.assignment_status,a.officer_id INTO v_post,v_shift,v_state,v_old
    FROM duty_assignment a JOIN p5_plan_target t ON t.shift_id=a.shift_id AND t.post_id=a.post_id
-   JOIN officer_reference o ON o.officer_id=a.officer_id WHERE a.assignment_id=p_assignment
+   JOIN officer_reference o ON o.officer_id=a.officer_id JOIN duty_shift sh ON sh.shift_id=a.shift_id WHERE a.assignment_id=p_assignment AND sh.auto_day IS NULL
     AND SUBSTR(o.source_code,1,10)='P5_ROSTER_' FOR UPDATE OF a.assignment_status;
   require_post(v_post);
   CASE p_action
@@ -358,7 +360,7 @@ CREATE OR REPLACE PACKAGE BODY pkg_p5_workflow AS
   SAVEPOINT workflow_reconcile; lock_ops; v_actor:=actor(p_actor); p_created:=0; p_uncovered:=0;
   FOR t IN (SELECT t.shift_id,t.post_id,s.shift_start,s.shift_end,s.shift_status,p.enabled_flag
    FROM p5_plan_target t JOIN duty_shift s ON s.shift_id=t.shift_id JOIN patrol_post p ON p.post_id=t.post_id
-   WHERE p_shift IS NULL OR t.shift_id=p_shift ORDER BY s.shift_start,t.shift_id,t.post_id) LOOP
+   WHERE s.auto_day IS NULL AND (p_shift IS NULL OR t.shift_id=p_shift) ORDER BY s.shift_start,t.shift_id,t.post_id) LOOP
    require_post(t.post_id);
    FOR a IN (SELECT a.assignment_id,a.officer_id,a.assignment_status FROM duty_assignment a
     WHERE a.shift_id=t.shift_id AND a.post_id=t.post_id AND a.assignment_status IN ('PROPOSED','APPROVED','ACTIVE')) LOOP
