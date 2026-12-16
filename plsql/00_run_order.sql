@@ -25,7 +25,6 @@ END;
 @plsql/upgrade/15_roster_schema.sql
 @plsql/upgrade/16_workflow_schema.sql
 @plsql/upgrade/19_pending_event_backfill.sql
-@plsql/upgrade/21_single_operator_schema.sql
 @database/ddl/08_operational_views.sql
 @database/ddl/09_operational_api.sql
 @database/ddl/11_public_citizen_api.sql
@@ -41,7 +40,6 @@ END;
 @plsql/triggers/10_trg_p5_event_source_guard.sql
 @plsql/packages/15_pkg_p5_roster.sql
 @plsql/upgrade/17_workflow_api.sql
-@plsql/upgrade/22_single_operator_api.sql
 @tests/phase5/04_verify_compilation.sql
 @tests/phase5/08_verify_roster_objects.sql
 @tests/phase5/11_verify_workflow_schema.sql

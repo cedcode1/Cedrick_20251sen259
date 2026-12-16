@@ -122,7 +122,9 @@ CREATE OR REPLACE PACKAGE BODY pkg_abany_operator AS
    FROM p5_plan_target t JOIN duty_shift sh ON sh.shift_id=t.shift_id JOIN patrol_post p ON p.post_id=t.post_id
    WHERE sh.auto_day IS NOT NULL AND sh.shift_status='APPROVED' AND sh.shift_end>v_now AND p.enabled_flag='Y'
     AND NOT EXISTS(SELECT 1 FROM duty_assignment da WHERE da.shift_id=t.shift_id AND da.post_id=t.post_id AND da.assignment_status IN ('APPROVED','ACTIVE','PROPOSED'))
-   ORDER BY CASE WHEN sh.shift_start<=v_now THEN 0 ELSE 1 END,t.last_attempt_at NULLS FIRST,sh.shift_start,t.post_id
+   ORDER BY CASE WHEN sh.shift_start<=v_now AND (t.last_attempt_at IS NULL OR EXISTS(
+     SELECT 1 FROM duty_assignment old_da WHERE old_da.shift_id=t.shift_id AND old_da.post_id=t.post_id AND old_da.released_at>t.last_attempt_at)) THEN 0
+     WHEN t.last_attempt_at IS NULL THEN 1 ELSE 2 END,t.last_attempt_at NULLS FIRST,sh.shift_start,t.post_id
    FETCH FIRST 100 ROWS ONLY) LOOP
    v_assignment:=NULL;
    FOR o IN (SELECT o.officer_id FROM officer_reference o JOIN village ov ON ov.village_id=o.current_village_id JOIN personnel_source src ON src.source_code=o.source_code

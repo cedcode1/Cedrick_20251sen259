@@ -62,4 +62,27 @@ async function importNationalBundle(conn,actor,db,raw,preview){
   return {created,updated:0,absent:0,replay:'N'};
  }catch(err){await conn.rollback();throw err;}
 }
-module.exports={FORMAT,TOTAL,validateNationalBundle,importNationalBundle};
+
+// An explicit local academic renewal of unchanged synthetic data, not a real feed heartbeat.
+// Oracle checks current official fields under the same mutex before any renewed snapshot.
+async function renewNationalBundle(conn,actor,db,raw,preview){
+ const pack=validateNationalBundle(raw),outNum=()=>({dir:db.BIND_OUT,type:db.NUMBER});
+ const nonce=crypto.randomBytes(8).toString('hex').toUpperCase();
+ try{
+  const result=await conn.execute("SELECT TO_CHAR(SYS_EXTRACT_UTC(SYSTIMESTAMP)-NUMTODSINTERVAL(1,'SECOND'),'YYYY-MM-DD\"T\"HH24:MI:SS')||'+00:00' AS T FROM dual");
+  const effective=result.rows[0].T;let updated=0;
+  for(const d of pack.documents){
+   const document=JSON.stringify({...d,document_id:d.document_id.replace('_PREPARE_LOCALLY','_RENEW_'+nonce),effective_at:effective});
+   const payload={val:document,type:db.CLOB};
+   await conn.execute("BEGIN cedrick_admin.pkg_abany_operator.verify_practice_renewal(:payload); END;",{payload});
+   const r=await conn.execute("BEGIN cedrick_admin.pkg_p5_workflow.import_roster(:actor,:payload,'N','N',:created,:updated,:absent,:replay); END;",{actor,payload,created:outNum(),updated:outNum(),absent:outNum(),replay:{dir:db.BIND_OUT,type:db.STRING,maxSize:1}});
+   const b=r.outBinds;
+   if(b.created!==0||b.updated!==d.officers.length||b.absent!==0||b.replay!=='N')throw Error("National practice file renewal did not match existing records.");
+   updated+=b.updated;
+  }
+  if(updated!==TOTAL)throw Error("National practice file renewal total did not match.");
+  if(preview)await conn.rollback();else await conn.commit();
+  return {created:0,updated,absent:0,replay:'N'};
+ }catch(e){await conn.rollback();throw e;}
+}
+module.exports={FORMAT,TOTAL,validateNationalBundle,importNationalBundle,renewNationalBundle};

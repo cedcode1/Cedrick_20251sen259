@@ -3,11 +3,11 @@
 WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 SET SERVEROUTPUT ON SIZE UNLIMITED
 @plsql/upgrade/21_single_operator_schema.sql
-@database/ddl/08_operational_views.sql
-@database/ddl/09_operational_api.sql
+@plsql/upgrade/23_operator_views.sql
+@plsql/upgrade/24_operator_core_api.sql
 @database/ddl/11_public_citizen_api.sql
-@plsql/functions/02_fn_p5_officer_eligible.sql
-@plsql/upgrade/17_workflow_api.sql
+@plsql/upgrade/25_operator_eligibility.sql
+@plsql/upgrade/26_operator_workflow.sql
 @plsql/upgrade/22_single_operator_api.sql
 SELECT object_name,object_type,status FROM user_objects WHERE status<>'VALID';
 SELECT name,type,line,position,text FROM user_errors;
