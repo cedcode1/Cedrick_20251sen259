@@ -129,7 +129,12 @@ CREATE OR REPLACE PACKAGE BODY pkg_abany_operator AS
    v_assignment:=NULL;
    FOR o IN (SELECT o.officer_id FROM officer_reference o JOIN village ov ON ov.village_id=o.current_village_id JOIN personnel_source src ON src.source_code=o.source_code
     WHERE ov.cell_id=t.auto_cell_id AND SUBSTR(o.source_code,1,10)='P5_ROSTER_' AND UPPER(src.source_label) LIKE 'SYNTHETIC%'
-     AND fn_p5_officer_eligible(o.officer_id)=1
+     AND o.eligibility_status='ACTIVE' AND o.roster_present_flag='Y' AND o.reported_unavailable_at IS NULL
+     AND (o.pending_effective_at IS NULL OR o.pending_effective_at>SYSTIMESTAMP)
+     AND o.last_event_at<=SYSTIMESTAMP AND o.last_synced_at<=SYSTIMESTAMP AND src.last_success_at<=SYSTIMESTAMP
+     AND src.enabled_flag='Y' AND src.last_success_at IS NOT NULL
+     AND src.last_success_at>=SYSTIMESTAMP-NUMTODSINTERVAL(src.max_age_minutes,'MINUTE')
+     AND o.last_synced_at>=SYSTIMESTAMP-NUMTODSINTERVAL(src.max_age_minutes,'MINUTE')
      AND NOT EXISTS(SELECT 1 FROM duty_assignment da WHERE da.shift_id=t.shift_id AND da.officer_id=o.officer_id)
      AND NOT EXISTS(SELECT 1 FROM duty_assignment da JOIN duty_shift other_shift ON other_shift.shift_id=da.shift_id
        JOIN duty_shift target_shift ON target_shift.shift_id=t.shift_id

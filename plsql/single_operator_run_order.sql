@@ -9,6 +9,8 @@ SET SERVEROUTPUT ON SIZE UNLIMITED
 @plsql/upgrade/25_operator_eligibility.sql
 @plsql/upgrade/26_operator_workflow.sql
 @plsql/upgrade/22_single_operator_api.sql
+-- Replacing the public and operational packages invalidates dependent objects.
+EXEC DBMS_UTILITY.COMPILE_SCHEMA(schema=>USER,compile_all=>FALSE);
 SELECT object_name,object_type,status FROM user_objects WHERE status<>'VALID';
 SELECT name,type,line,position,text FROM user_errors;
 DECLARE n NUMBER; BEGIN SELECT COUNT(*) INTO n FROM user_objects WHERE status='INVALID'; IF n<>0 THEN RAISE_APPLICATION_ERROR(-20895,'Resolve compilation errors before use.'); END IF; END;
