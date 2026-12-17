@@ -9,7 +9,7 @@ const express = require("express");
 const handlebars = require("handlebars");
 const cookieSession = require("cookie-session");
 const oracledb = require("oracledb");
-const {displayAliases,isPracticeContact}=require("./tools/fictional-profiles");
+const {displayAliases,isPracticeContact,practicePeople}=require("./tools/fictional-profiles");
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -213,6 +213,7 @@ app.post("/search", async (req, res) => {
           post: typeof x.POST_LABEL === "string" ? x.POST_LABEL.replace(/^Practice duty point\s*[-–]\s*/i, "Duty point · ") : x.POST_LABEL, label: x.CONTACT_LABEL, validUntil: x.VALID_UNTIL_UTC,
           value: x.CONTACT_VALUE, channel: x.CHANNEL_TYPE,
           practiceProfile: isPracticeContact(x.CONTACT_VALUE,x.DEMO_OFFICER_ALIASES),
+          practicePeople: practicePeople(x.DEMO_OFFICER_ALIASES),
           demoAliases: displayAliases(x.DEMO_OFFICER_ALIASES) || null,
           shiftEnd: x.EARLIEST_SHIFT_END ? new Date(x.EARLIEST_SHIFT_END).toLocaleString('en-RW', { timeZone: 'Africa/Kigali' }) : '',
           verified: x.LAST_VERIFIED_AT ? new Date(x.LAST_VERIFIED_AT).toLocaleString("en-RW", { timeZone: "Africa/Kigali" }) : ""

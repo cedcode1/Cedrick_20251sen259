@@ -44,12 +44,20 @@
   <div class="contact-list">
   {{#each contacts}}
     <article class="contact contact-card">
-      <div class="contact-core"><div class="contact-identity">
-        <span class="status">Scheduled duty</span>
-        <h3>{{#if this.demoAliases}}{{this.demoAliases}}{{else}}{{this.label}}{{/if}}</h3>
-        <p>{{this.post}}</p>
-      </div></div>
-      {{#unless this.practiceProfile}}<div class="contact-note"><span>{{this.channel}}</span><strong>{{this.value}}</strong></div>{{/unless}}
+      {{#if this.practiceProfile}}
+        {{#each this.practicePeople}}
+        <div class="contact-core"><div class="contact-identity">
+          <span class="status">Scheduled duty</span>
+          <h3>{{this.name}}</h3><p>{{../post}}</p>
+        </div></div>
+        <div class="contact-note"><span>Academic phone · not callable</span><strong>{{this.number}}</strong></div>
+        {{/each}}
+      {{else}}
+        <div class="contact-core"><div class="contact-identity">
+          <span class="status">Scheduled duty</span><h3>{{this.label}}</h3><p>{{this.post}}</p>
+        </div></div>
+        <div class="contact-note"><span>{{this.channel}}</span><strong>{{this.value}}</strong></div>
+      {{/if}}
     </article>
   {{/each}}
   </div>

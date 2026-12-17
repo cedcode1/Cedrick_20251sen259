@@ -28,6 +28,18 @@ function load(){
  return validateProfiles(JSON.parse(bytes.toString("utf8")),refs,crypto.createHash("sha256").update(raw).digest("hex"));
 }
 const profiles=load();
+// Mirrors migration 29. These are non-callable academic identifiers in a reserved range.
+const practiceNumbers=new Map([...profiles.keys()].sort().map((ref,i)=>
+ [ref,"070"+String((i*104729+4178093)%10000000).padStart(7,"0")]));
+function practiceNumber(ref){return practiceNumbers.get(ref)||null;}
+function formatPracticeNumber(ref){const n=practiceNumber(ref);return n?n.slice(0,4)+" "+n.slice(4,7)+" "+n.slice(7):null;}
+function practicePeople(aliases){
+ if(typeof aliases!=="string")return [];
+ return aliases.split(", ").flatMap(alias=>{
+  const m=/^SYNTHETIC (NAT26-\d{8}-\d{2})$/.exec(alias);
+  const p=m&&profileFor(m[1]);return p?[{name:p.name,number:formatPracticeNumber(m[1])}]:[];
+ });
+}
 function profileFor(ref){return profiles.get(ref)||null;}
 function displayAliases(aliases){
  if(typeof aliases!=="string"||!aliases)return aliases;
@@ -44,4 +56,4 @@ function matchesStaff(card,query){
  const q=String(query||"").trim().toLocaleLowerCase("en");
  return !q||[card.name,card.reference].some(x=>String(x||"").toLocaleLowerCase("en").includes(q));
 }
-module.exports={profileFor,displayAliases,isPracticeContact,matchesStaff,validateProfiles,PROFILE_SHA256};
+module.exports={practiceNumber,formatPracticeNumber,practicePeople,profileFor,displayAliases,isPracticeContact,matchesStaff,validateProfiles,PROFILE_SHA256};
