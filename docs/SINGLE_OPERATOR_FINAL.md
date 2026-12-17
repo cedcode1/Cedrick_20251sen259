@@ -31,3 +31,11 @@ Use real Oracle and real HTTP, no fabricated results. Correct only actual blocke
 
 ## Implementation references
 `plsql/upgrade/21_single_operator_schema.sql` (additive fields), `22_single_operator_api.sql` (scheduling and availability), `23–26_operator_*.sql` (compatible public/eligibility/workflow overrides), `innovation/citizen-web/tools/operator-server.js`, `operator.hbs`, `authority-assets/operator.js` and `test/operator-presentation.test.js`.
+
+## Current shift staffing
+
+Automatic cell posts target two distinct eligible officers per shift. The citizen search lists the eligible scheduled officers for the selected area. The operator's default search lists only officers scheduled at that cell on the current shift. Use the separate Reported unavailable view to restore an availability hold.
+
+The scheduler fills missing positions in batches. It preserves the 06:00–18:00 and 18:00–06:00 Kigali shifts, eligibility, rest and overlap checks. A location may have fewer than two officers when no eligible replacement is available. No physical attendance is inferred.
+
+Apply `plsql/upgrade/30_multiple_current_officers.sql` as the project schema with the operator service stopped and a verified backup. Restart the operator service to resume scheduling. The read-only overnight acceptance test checks two distinct officers per post.

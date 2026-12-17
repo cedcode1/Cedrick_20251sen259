@@ -59,7 +59,7 @@ if(search){
   try{const rows=await request("/places?"+new URLSearchParams({level:next.dataset.level,parent:field.value}));if(version!==generation)return;next.replaceChildren(new Option("Choose "+next.dataset.level,""),...rows.map(x=>new Option(x.DISPLAY_NAME,x.ID)));next.disabled=false;status.textContent="";}
   catch(e){if(version===generation)status.textContent=e.message+" Select the location again to retry.";}
  }));
- search.addEventListener("submit",e=>{e.preventDefault();if(!search.elements.cell.value){status.textContent="Choose a cell first.";return;}offset=0;lastCellName=search.elements.cell.selectedOptions[0].textContent;lastQuery={cell:search.elements.cell.value,q:search.elements.q.value.trim()};void loadStaff();});
+ search.addEventListener("submit",e=>{e.preventDefault();if(!search.elements.cell.value){status.textContent="Choose a cell first.";return;}offset=0;lastCellName=search.elements.cell.selectedOptions[0].textContent;lastQuery={cell:search.elements.cell.value,q:search.elements.q.value.trim(),mode:search.elements.mode.value};void loadStaff();});
  document.getElementById("staff-prev").addEventListener("click",()=>{offset=Math.max(0,offset-100);void loadStaff();});
  document.getElementById("staff-next").addEventListener("click",()=>{offset+=100;void loadStaff();});
  document.getElementById("report-cancel").addEventListener("click",()=>dialog.close());

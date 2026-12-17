@@ -156,10 +156,10 @@ app.get("/places",requireAuth,async(req,res)=>{
 app.get("/summary",requireAuth,async(req,res)=>{try{return res.json(await summary());}catch(e){return res.status(503).json({error:"Could not update the summary."});}});
 app.get("/staff",requireAuth,async(req,res)=>{
  try{
-  const cell=req.query.cell,q=req.query.q||"",offset=Number(req.query.offset||0);
-  if(typeof cell!=="string"||!cell||cell.length>100||typeof q!=="string"||q.length>100||!Number.isSafeInteger(offset)||offset<0||offset>100000)throw Error("Choose a valid cell and search.");
+  const cell=req.query.cell,q=req.query.q||"",mode=req.query.mode||"CURRENT",offset=Number(req.query.offset||0);
+  if(!["CURRENT","HELD"].includes(mode)||typeof cell!=="string"||!cell||cell.length>100||typeof q!=="string"||q.length>100||!Number.isSafeInteger(offset)||offset<0||offset>100000)throw Error("Choose a valid cell and search.");
   const result=await connect("admin",conn=>searchStaff(async start=>{
-   const r=await conn.execute("BEGIN "+operator+".find_staff(:cell,:q,:offset,:rows,:total); END;",{cell,q:null,offset:start,rows:{dir:db.BIND_OUT,type:db.CURSOR},total:outNum()});
+   const r=await conn.execute("BEGIN "+operator+".find_staff(:cell,:q,:offset,:rows,:total,:mode); END;",{cell,q:null,mode,offset:start,rows:{dir:db.BIND_OUT,type:db.CURSOR},total:outNum()});
    const cur=r.outBinds.rows;let rows;try{rows=await cur.getRows(100);}finally{await cur.close();}
    return {rows:rows.map(staffCard),total:r.outBinds.total};
   },q,offset));

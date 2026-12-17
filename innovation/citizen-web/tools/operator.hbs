@@ -25,13 +25,13 @@
 <p id="stale-alert" class="message warning" {{#unless stats.stale}}hidden{{/unless}}><strong>Staff information needs an update.</strong> <a href="#staff">Update staff records</a>.</p>
 
 
-<section class="page-section" id="availability"><div class="page-heading"><h2>Find an officer</h2><p>Select a location to view staff and report availability changes.</p></div>
+<section class="page-section" id="availability"><div class="page-heading"><h2>Find an officer</h2><p>View officers scheduled for the current shift, or review availability reports.</p></div>
 <div class="card"><form id="staff-search"><div class="field-grid">
 <label>Province<select name="province" data-level="province" required><option value="">Choose province</option>{{#each provinces}}<option value="{{ID}}">{{NAME}}</option>{{/each}}</select></label>
 <label>District<select name="district" data-level="district" required disabled><option value="">Choose province first</option></select></label>
 <label>Sector<select name="sector" data-level="sector" required disabled><option value="">Choose district first</option></select></label>
 <label>Cell<select name="cell" data-level="cell" required disabled><option value="">Choose sector first</option></select></label>
-</div><label>Officer name <span class="optional">Optional</span><input name="q" maxlength="100" placeholder="Search by name"></label>
+</div><label>View<select name="mode"><option value="CURRENT">Current shift</option><option value="HELD">Reported unavailable</option></select></label><label>Officer name <span class="optional">Optional</span><input name="q" maxlength="100" placeholder="Search by name"></label>
 <button type="submit">Find officers</button><p class="field-status" id="search-status" role="status"></p></form></div>
 <div id="staff-results" aria-live="polite"></div><div id="staff-pages" class="actions" hidden><button type="button" class="secondary" id="staff-prev">Previous</button><span id="staff-range"></span><button type="button" class="secondary" id="staff-next">Next</button></div>
 <dialog id="report-dialog" class="dialog-box"><form id="report-form">{{> token}}<input type="hidden" name="officer"><input type="hidden" name="unavailable"><h2 id="report-title">Report availability</h2><p id="report-person" class="muted"></p><label>Reason or report source<input name="reason" required minlength="5" maxlength="380" placeholder="Enter a short reason"></label><label class="check"><input type="checkbox" name="confirmed" value="Y" required><span>I have a credible basis for this report.</span></label><p class="hint" id="report-explain"></p><p id="report-error" class="message error" role="alert" hidden></p><div class="actions"><button type="submit">Save change</button><button type="button" class="secondary" id="report-cancel">Cancel</button></div></form></dialog></section>

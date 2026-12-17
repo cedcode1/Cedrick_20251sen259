@@ -40,7 +40,11 @@ BEGIN
     require_count(n,v_posts,'Approved covered locations');
     SELECT COUNT(*) INTO n FROM duty_assignment a WHERE a.shift_id=v_shift
      AND a.assignment_status IN ('PROPOSED','APPROVED','ACTIVE');
-    require_count(n,v_posts,'Live assignment count');
+    require_count(n,2*v_posts,'Live assignment count');
+    SELECT COUNT(*) INTO n FROM (SELECT p.post_id,COUNT(DISTINCT a.officer_id) staff_count FROM patrol_post p
+     LEFT JOIN duty_assignment a ON a.post_id=p.post_id AND a.shift_id=v_shift AND a.assignment_status='APPROVED' AND a.released_at IS NULL
+     WHERE p.auto_cell_id IS NOT NULL AND p.enabled_flag='Y' GROUP BY p.post_id HAVING COUNT(DISTINCT a.officer_id)<>2);
+    require_count(n,0,'Posts without two distinct scheduled officers');
     SELECT COUNT(*) INTO n FROM duty_assignment a JOIN officer_reference o ON o.officer_id=a.officer_id
      JOIN personnel_source s ON s.source_code=o.source_code
      JOIN patrol_post p ON p.post_id=a.post_id JOIN village v ON v.village_id=o.current_village_id
