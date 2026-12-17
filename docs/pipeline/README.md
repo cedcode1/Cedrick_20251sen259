@@ -14,3 +14,7 @@ The lecturer requires the student to draw the pipeline personally in draw.io, Lu
 | 8. Results | VII | Location search, scheduled duty contacts or 112 fallback. One operator reports and restores unavailability; the worker seeks replacements. |
 
 Draw arrows in order. Label the separate fictional personnel input to business logic and scheduling. Show the two 12-hour Kigali shifts and that scheduled duty does not prove physical presence. Use the [acceptance record](../SINGLE_OPERATOR_ACCEPTANCE.md) for observed counts. Explain each arrow in your own words and end with the academic demonstration boundary.
+
+## Rehearsal illustration
+
+[AI-assisted reference diagram](data_pipeline_reference.png). This separate illustration is provided for study; it is not the student-drawn assessed PNG and does not satisfy that requirement. See the [defence practice questions](../presentation/PHASE7_DEFENCE_PRACTICE.md).

@@ -8,6 +8,14 @@
 - [Live defence runbook](LIVE_DEFENCE.md), [presentation outline](PHASE7_PRESENTATION_OUTLINE.md), [pipeline worksheet](../pipeline/README.md), [evidence index](../../screenshots/README.md) and [root README](../../README.md).
 - Owner-authorized identification-only follow-up: 13 SQL, 28 JavaScript/CJS and 3 Python files (44 total) each received one comment containing the student name, ID, Monday Group I and project. All 44 passed the four-marker check in the first 12 lines. Removing the exact new comment reproduces the full original bytes of every changed script. JavaScript/CJS syntax checks and Python AST parsing passed. No SQL execution, DML, schema migration, dataset alteration or new live regression run occurred during this follow-up. Historical originals remain in Git.
 
+## Additional rehearsal resources
+
+- [Updated ten-slide PowerPoint with the explicitly AI-assisted pipeline reference on slide 9](ABANYERONDO_Phase7_REHEARSAL_WITH_PIPELINE_REFERENCE.pptx).
+- [Eight-stage pipeline reference PNG](../pipeline/data_pipeline_reference.png).
+- [Defence practice questions and answers](PHASE7_DEFENCE_PRACTICE.md).
+
+These are study resources, not substitutes for the student-drawn pipeline, genuine live screenshots or personal defence. The original rehearsal deck remains preserved. No application or database change was made.
+
 ## Start the existing populated installation
 
 Keep Oracle 21c and the authorized project PDB `MON_20251SEN259_CEDRICK_AB_DB` running. Use the private machine-local configuration already provisioned. Do not expose passwords, copy local environment files into Git, run an historical installer, or load the national roster again merely to start the project.
