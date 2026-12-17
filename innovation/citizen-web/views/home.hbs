@@ -1,10 +1,10 @@
-<section class="intro">
-  <p class="eyebrow">Community assistance</p>
-  <h1>Find a local duty contact</h1>
-  <p>Choose your location to see the scheduled officer and contact information.</p>
-  {{#if notice}}<p class="notice" role="status">{{notice}}</p>{{/if}}
-  {{#if error}}<p class="warning" role="alert">{{error}}</p>{{/if}}
+<section class="hero">
+  <div><p class="hero-kicker">Community assistance</p><h1>Find your local<br class="desktop-break"> scheduled duty contact.</h1>
+  <p>Choose a location to see the officer scheduled to cover it.</p></div>
+  <div class="cycle-mark" aria-hidden="true"><div></div>Day and night duty</div>
 </section>
+{{#if notice}}<p class="notice" role="status">{{notice}}</p>{{/if}}
+{{#if error}}<p class="warning" role="alert">{{error}}</p>{{/if}}
 {{#if savedHome}}
 <form method="post" action="/search" class="saved-home">
   <input type="hidden" name="csrf" value="{{csrf}}">
@@ -12,11 +12,12 @@
   <button type="submit" name="action" value="home">Search saved home</button>
 </form>
 {{/if}}
+<div class="citizen-grid">
 <form id="location-form" method="post" action="/search" class="panel">
   <input type="hidden" name="csrf" value="{{csrf}}">
   <input type="hidden" name="search_level" id="search-level">
   <input type="hidden" name="search_key" id="search-key">
-  <h2>Choose a location</h2>
+  <div class="panel-head"><div><h2>Choose your location</h2><p>Select the area where you need assistance.</p></div></div>
   <div class="location-grid">
     <label for="province">Province / City<select id="province" name="province"><option value="">Choose a province</option>
       {{#each provinces}}<option value="{{this.ID}}">{{this.NAME}}</option>{{/each}}
@@ -24,7 +25,7 @@
     <label for="district">District<select id="district" disabled><option value="">Choose a district</option></select></label>
     <label for="sector">Sector<select id="sector" disabled><option value="">Choose a sector</option></select></label>
     <label for="cell">Cell<select id="cell" disabled><option value="">Choose a cell</option></select></label>
-    <label for="village">Village <small>Optional</small><select id="village" disabled><option value="">Choose a village</option></select></label>
+    <label for="village" class="full">Village <small>Optional</small><select id="village" disabled><option value="">Choose a village</option></select></label>
   </div>
   <div id="location-status" role="status"></div>
   <noscript><p class="warning">Enable JavaScript to choose a location.</p></noscript>
@@ -33,32 +34,32 @@
     <button type="submit" class="secondary" name="action" value="save" formaction="/save-home">Save village as home</button>
   </div>
 </form>
+<div class="result-column">
 {{#if searchDone}}
 <section class="results" data-valid-for-ms="{{validForMs}}">
-  <div class="results-heading">
-    <div><p class="eyebrow">Scheduled contacts</p><h2>{{selectedName}}</h2></div>
-    <form method="post" action="/search"><input type="hidden" name="csrf" value="{{csrf}}"><input type="hidden" name="search_level" value="{{selectedLevel}}"><input type="hidden" name="search_key" value="{{selectedKey}}"><button class="secondary" type="submit">Refresh</button></form>
+  <div class="results-heading"><div><h2>Scheduled contacts</h2><p class="location-path">{{selectedName}}</p></div>
+    <form method="post" action="/search"><input type="hidden" name="csrf" value="{{csrf}}"><input type="hidden" name="search_level" value="{{selectedLevel}}"><input type="hidden" name="search_key" value="{{selectedKey}}"><button class="secondary small" type="submit">Refresh</button></form>
   </div>
+  <p class="result-meta" data-result-count>{{#if truncated}}Showing the first {{resultCount}} contacts{{else}}Contacts found: {{resultCount}}{{/if}}</p>
   <div class="contact-list">
   {{#each contacts}}
-    <article class="contact">
-      <div class="contact-identity">
+    <article class="contact contact-card">
+      <div class="contact-core"><div class="contact-identity">
+        <span class="status">Scheduled duty</span>
         <h3>{{#if this.demoAliases}}{{this.demoAliases}}{{else}}{{this.label}}{{/if}}</h3>
-        <p class="post">{{this.post}}</p>
-      </div>
-      {{#if this.practiceProfile}}
-      <div class="contact-phone">
-        <span>Police national enquiries</span>
-        <a href="tel:+250788311155">0788 311 155</a>
-      </div>
-      {{else}}
-      <div class="contact-phone"><span>{{this.channel}}</span><strong>{{this.value}}</strong></div>
-      {{/if}}
+        <p>{{this.post}}</p>
+      </div></div>
+      {{#unless this.practiceProfile}}<div class="contact-note"><span>{{this.channel}}</span><strong>{{this.value}}</strong></div>{{/unless}}
     </article>
   {{/each}}
   </div>
-  {{#if hasPracticeContacts}}<p class="result-meta">Fictional staff · <a href="https://www.police.gov.rw/about-us/frequently-asked-questions/">National contact source</a></p>{{/if}}
+  {{#if hasPracticeContacts}}<p class="result-meta">Fictional staff · <a href="https://www.police.gov.rw/about-us/frequently-asked-questions/">Contact source</a></p>{{/if}}
   {{#if truncated}}<p class="result-meta">Choose a smaller area to see fewer results.</p>{{/if}}
 </section>
+{{else}}
+<section class="empty-result"><h2>Scheduled contacts</h2><p>Search a location to view its scheduled duty contacts.</p></section>
 {{/if}}
-{{#if fallback}}<aside class="warning" role="status"><strong>No current local duty contact is listed for this location.</strong><p>For an emergency, call <a href="tel:112">112</a>.</p></aside>{{/if}}
+{{#if fallback}}<aside class="warning fallback" role="status">{{#unless error}}<strong>No current local duty contact is listed for this location.</strong>{{/unless}}<p>For an emergency, call <a href="tel:112">112</a>.</p></aside>{{/if}}
+<aside class="service"><div><h3>National police enquiries</h3><p>Headquarters contact, separate from individual officers.</p></div><a class="number" href="tel:+250788311155">0788 311 155</a></aside>
+</div>
+</div>

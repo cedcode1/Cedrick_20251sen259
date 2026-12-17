@@ -42,7 +42,7 @@ test("practice results show readable public guidance without masked numbers",()=
  const hbs=require("handlebars"),tpl=hbs.compile(fs.readFileSync(path.join(__dirname,"../views/home.hbs"),"utf8"));
  const html=tpl({searchDone:true,hasPracticeContacts:true,contacts:[{practiceProfile:true,post:"Practice duty point",demoAliases:"Aline Marie Kirabo"}]});
  assert.match(html,/Aline Marie Kirabo/);assert.match(html,/Practice duty point/);
- assert.match(html,/Police national enquiries/);assert.match(html,/tel:\+250788311155/);
+ assert.match(html,/National police enquiries/);assert.match(html,/Headquarters contact, separate from individual officers/);assert.match(html,/tel:\+250788311155/);
  assert.doesNotMatch(html,/7XX XXX XXX|NOT-A-REAL-NUMBER/);
 });
 test("citizen layout keeps emergency access visible",()=>{const tpl=require("handlebars").compile(fs.readFileSync(path.join(__dirname,"../views/layout.hbs"),"utf8"));assert.match(tpl({}),/tel:112/);});

@@ -1,20 +1,30 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ABANYERONDO | Duty workspace</title><link rel="stylesheet" href="/assets/authority.css"><link rel="stylesheet" href="/assets/operator.css?v=cards2"><script src="/assets/operator.js?v=cards2" defer></script></head>
-<body data-section="{{section}}"><a class="skip" href="#main">Skip to content</a>
-<header class="topbar"><a class="brand" href="/"><span class="brand-mark" aria-hidden="true">A</span><span>ABANYERONDO<small>Duty workspace</small></span></a>
-{{#if loggedIn}}<div class="account"><span>Operator</span><form method="post" action="/logout">{{> token}}<button class="quiet">Sign out</button></form></div>{{/if}}</header>
-<main id="main" tabindex="-1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ABANYERONDO | Duty workspace</title>
+<link rel="stylesheet" href="/assets/design.css?v=final2"><link rel="stylesheet" href="/assets/operator.css?v=final1"><script src="/assets/operator.js?v=final1" defer></script></head>
+<body class="operator" data-section="{{section}}"><a class="skip" href="#main">Skip to content</a>
+<header class="header"><div class="wrap head"><a class="brand" href="/"><span class="mark" aria-hidden="true">A</span><div><strong>ABANYERONDO</strong><small>Duty workspace</small></div></a>
+{{#if loggedIn}}<div class="header-action"><span>Operator</span><form method="post" action="/logout">{{> token}}<button class="quiet">Sign out</button></form></div>{{/if}}</div></header>
+<div class="academic"><div class="wrap"><span class="dot" aria-hidden="true"></span>Academic practice system · Fictional staff records</div></div>
+<main id="main" class="wrap" tabindex="-1">
 {{#if error}}<div class="message error" role="alert">{{error}}</div>{{/if}}{{#if notice}}<div class="message notice" role="status">{{notice}}</div>{{/if}}
-{{#if login}}<section class="card operator-login"><p class="eyebrow">Duty workspace</p><h1>Operator sign in</h1><p>Manage staff files and availability.</p><form action="/login" method="post">{{> token}}<label>Operator password<input type="password" name="password" required autocomplete="current-password"></label><button>Sign in</button></form></section>
+{{#if login}}<div class="login-wrap"><section class="panel login operator-login"><p class="eyebrow">Duty workspace</p><h1>Operator sign in</h1><p class="muted">Manage staff files and availability.</p>
+<form action="/login" method="post">{{> token}}<label>Operator password<input type="password" name="password" required autocomplete="current-password"></label><button>Sign in</button></form></section></div>
 {{else}}{{#unless unavailable}}
-<div class="page-heading workspace-heading"><div><p class="eyebrow">Operator workspace</p><h1>Duty management</h1></div>
-<details class="overview"><summary>System overview</summary>
-<div class="stats operator-stats"><div><strong data-stat="staff">{{stats.staff}}</strong><span>Staff records</span></div><div><strong data-stat="cells">{{stats.cells}}</strong><span>Duty locations</span></div><div><strong data-stat="listed">{{stats.listed}}</strong><span>Locations listed now</span></div><div><strong data-stat="held">{{stats.held}}</strong><span>Reported unavailable</span></div></div>
-<p id="worker-status" class="hint" role="status">{{stats.workerStatus}}</p></details></div>
+<div class="workspace">
+<aside class="rail"><p class="rail-label">Workspace</p>
+<nav class="navigation" aria-label="Workspace"><a href="#availability">Staff availability</a><a href="#staff">Staff files</a><a href="#schedule">Duty hours</a></nav>
+<div class="rail-note"><strong>Schedule</strong>Day 06:00–18:00<br>Night 18:00–06:00<br>Kigali time</div></aside>
+<div class="desk"><div class="desk-head"><div><h1>Duty management</h1><p>Manage staff availability, files and duty hours.</p></div><span class="session">Kigali time</span></div>
+<div class="metrics" aria-label="System overview">
+<div class="metric"><strong data-stat="staff">{{stats.staff}}</strong><span>Staff records</span></div>
+<div class="metric"><strong data-stat="cells">{{stats.cells}}</strong><span>Duty locations</span></div>
+<div class="metric"><strong class="emphasis" data-stat="listed">{{stats.listed}}</strong><span>Locations listed now</span></div>
+<div class="metric held"><strong data-stat="held">{{stats.held}}</strong><span>Reported unavailable</span></div></div>
+<details class="overview"><summary>System status</summary><p id="worker-status" class="hint" role="status">{{stats.workerStatus}}</p></details>
 <p id="worker-alert" class="message warning" role="alert" hidden>Automatic scheduling needs attention. Check the system overview for details.</p>
 <p id="stale-alert" class="message warning" {{#unless stats.stale}}hidden{{/unless}}><strong>Staff information needs an update.</strong> <a href="#staff">Update staff records</a>.</p>
 
-<nav class="navigation" aria-label="Workspace"><a href="#availability">Staff availability</a><a href="#staff">Staff files</a><a href="#schedule">Duty hours</a></nav>
+
 <section class="page-section" id="availability"><div class="page-heading"><h2>Find an officer</h2><p>Select a location to view staff and report availability changes.</p></div>
 <div class="card"><form id="staff-search"><div class="field-grid">
 <label>Province<select name="province" data-level="province" required><option value="">Choose province</option>{{#each provinces}}<option value="{{ID}}">{{NAME}}</option>{{/each}}</select></label>
@@ -24,11 +34,13 @@
 </div><label>Officer name <span class="optional">Optional</span><input name="q" maxlength="100" placeholder="Search by name"></label>
 <button type="submit">Find officers</button><p class="field-status" id="search-status" role="status"></p></form></div>
 <div id="staff-results" aria-live="polite"></div><div id="staff-pages" class="actions" hidden><button type="button" class="secondary" id="staff-prev">Previous</button><span id="staff-range"></span><button type="button" class="secondary" id="staff-next">Next</button></div>
-<dialog id="report-dialog"><form id="report-form">{{> token}}<input type="hidden" name="officer"><input type="hidden" name="unavailable"><h2 id="report-title">Report availability</h2><p id="report-person"></p><label>Reason or report source<input name="reason" required minlength="5" maxlength="380" placeholder="Enter a short reason"></label><label class="check"><input type="checkbox" name="confirmed" value="Y" required><span>I have a credible basis for this report.</span></label><p class="hint" id="report-explain"></p><p id="report-error" class="message error" role="alert" hidden></p><div class="actions"><button type="submit">Save change</button><button type="button" class="secondary" id="report-cancel">Cancel</button></div></form></dialog></section>
-<section class="page-section" id="staff"><div class="page-heading"><h2>Staff files</h2><p>Upload a staff file or renew the national practice roster.</p></div><div class="card"><form id="feed-form" action="/action" method="post">{{> token}}<input type="hidden" name="action" value="FEED"><input type="hidden" name="envelope" id="envelope"><label>Staff JSON file<input type="file" id="envelope-file" accept=".json,application/json" required></label><p id="file-status" class="field-status" role="status">No file selected.</p>
+<dialog id="report-dialog" class="dialog-box"><form id="report-form">{{> token}}<input type="hidden" name="officer"><input type="hidden" name="unavailable"><h2 id="report-title">Report availability</h2><p id="report-person" class="muted"></p><label>Reason or report source<input name="reason" required minlength="5" maxlength="380" placeholder="Enter a short reason"></label><label class="check"><input type="checkbox" name="confirmed" value="Y" required><span>I have a credible basis for this report.</span></label><p class="hint" id="report-explain"></p><p id="report-error" class="message error" role="alert" hidden></p><div class="actions"><button type="submit">Save change</button><button type="button" class="secondary" id="report-cancel">Cancel</button></div></form></dialog></section>
+<section class="page-section" id="staff"><div class="page-heading"><h2>Staff files</h2><p>Upload a staff file or renew the national practice roster.</p></div><div class="card"><form id="feed-form" action="/action" method="post">{{> token}}<input type="hidden" name="action" value="FEED"><input type="hidden" name="envelope" id="envelope"><label class="file-select">Staff JSON file<input type="file" id="envelope-file" accept=".json,application/json" required></label><p id="file-status" class="field-status" role="status">No file selected.</p>
 <div id="renew-options" hidden><label class="check"><input type="checkbox" name="renew" value="Y" id="renew"><span>Renew the unchanged national practice file (already imported).</span></label><label class="check"><input type="checkbox" name="renew_confirm" value="Y" id="renew-confirm"><span>I confirm this is synthetic practice data and the roster has not changed.</span></label><p class="hint">Renewal preserves personnel changes and availability reports.</p></div>
 <label class="check" id="missing-option"><input type="checkbox" name="allow_missing" value="Y"><span>Allow missing staff to be placed on hold in this signed replacement file.</span></label><div class="actions"><button class="secondary" type="submit" name="preview" value="Y">Preview file</button><button type="submit" name="preview" value="N">Save file</button></div></form></div></section>
-<section class="page-section" id="schedule"><div class="page-heading"><h2>Duty hours</h2><p>Automatic shifts use Kigali time.</p></div><div class="card"><div class="two-columns shift-grid"><div><span>Day shift</span><strong>06:00 – 18:00</strong></div><div><span>Night shift</span><strong>18:00 – 06:00</strong></div></div>
+<section class="page-section" id="schedule"><div class="page-heading"><h2>Duty hours</h2><p>Automatic shifts use Kigali time.</p></div><div class="card"><div class="two-columns shift-grid"><div class="shift day"><span>Day shift</span><strong>06:00 – 18:00</strong></div><div class="shift night"><span>Night shift</span><strong>18:00 – 06:00</strong></div></div>
 {{#if stats.enabled}}<p class="hint">Automatic scheduling is enabled.</p>{{else}}<form action="/action" method="post">{{> token}}<input type="hidden" name="action" value="SETUP"><input type="hidden" name="morning" value="06:00"><input type="hidden" name="evening" value="18:00"><input type="hidden" name="end" value="06:00"><label class="check"><input type="checkbox" name="confirmed" value="Y" required><span>Start automatic scheduling for the practice staff and duty locations.</span></label><button>Start automatic scheduling</button></form>{{/if}}</div></section>
 <noscript><p class="message warning">Enable JavaScript to search for officers and upload staff files.</p></noscript>
-{{/unless}}{{/if}}</main><footer>ABANYERONDO · Academic practice system · Kigali time</footer></body></html>
+
+</div></div>{{/unless}}{{/if}}</main>
+<footer class="footer"><div class="wrap"><span><b>ABANYERONDO</b> · Operator workspace</span><span>Academic practice · Kigali time</span></div></footer></body></html>

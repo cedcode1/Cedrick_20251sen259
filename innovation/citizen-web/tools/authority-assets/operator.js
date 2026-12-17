@@ -28,15 +28,14 @@ function openReport(row){
 function renderStaff(data){
  results.replaceChildren();if(!data.rows.length)results.append(make("p","No matching staff records in this cell.","empty"));
  for(const row of data.rows){
-  const article=make("article",undefined,"card operator-staff"),body=make("div",undefined,"staff-identity");
-  body.append(make("h3",row.name),make("p","Duty point · "+lastCellName,"staff-post"));
-  const phone=make("div",undefined,"staff-phone"),link=make("a","0788 311 155");
-  link.href="tel:+250788311155";
-  phone.append(make("span","Police national enquiries"),link);
-  body.append(phone);
-  if(row.held&&row.reason)body.append(make("p","Report: "+row.reason,"staff-report"));
-  const button=make("button",row.held?"Restore availability":"Mark unavailable",row.held?"secondary":"danger");button.type="button";button.addEventListener("click",()=>openReport(row));
-  article.append(body,button);results.append(article);
+  const article=make("article",undefined,"staff-row operator-staff"),body=make("div",undefined,"row-name");
+  const identity=make("div"),initials=row.name.split(/\s+/).slice(0,2).map(x=>x[0]||"").join("");
+  identity.append(make("strong",row.name),make("p","Duty point · "+lastCellName));
+  body.append(make("span",initials,"avatar"),identity);
+  const state=make("div",undefined,"state");state.append(make("span",row.label,"status "+(row.held?"warn":row.state==="SCHEDULED"?"":"neutral")));
+  if(row.held&&row.reason)state.append(make("p",row.reason,"report-reason"));
+  const button=make("button",row.held?"Restore availability":"Mark unavailable",row.held?"secondary small":"danger small");button.type="button";button.addEventListener("click",()=>openReport(row));
+  article.append(body,state,button);results.append(article);
  }
  const pages=document.getElementById("staff-pages");pages.hidden=data.total<=100;
  document.getElementById("staff-prev").disabled=data.offset===0;document.getElementById("staff-next").disabled=data.offset+data.rows.length>=data.total;

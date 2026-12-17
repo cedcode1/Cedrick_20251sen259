@@ -82,3 +82,14 @@ if (results && typeof results.querySelectorAll === "function" && typeof setTimeo
   document.addEventListener("visibilitychange", expireResults);
   window.addEventListener("pageshow", expireResults);
 }
+
+ // Decorative initials make scheduled contacts easy to scan.
+ document.querySelectorAll?.(".contact-core").forEach(core => {
+   const name = core.querySelector("h3")?.textContent?.trim();
+   if (!name) return;
+   const avatar = document.createElement("span");
+   avatar.className = "contact-avatar";
+   avatar.setAttribute("aria-hidden", "true");
+   avatar.textContent = name.split(/\s+/).slice(0, 2).map(part => part[0]).join("");
+   core.prepend(avatar);
+ });
