@@ -93,3 +93,50 @@ if (results && typeof results.querySelectorAll === "function" && typeof setTimeo
    avatar.textContent = name.split(/\s+/).slice(0, 2).map(part => part[0]).join("");
    core.prepend(avatar);
  });
+
+// Recheck open results when an operator changes availability. No search audit is
+// created for unchanged revisions. Fail closed if verification is unavailable.
+(() => {
+  const panel = document.querySelector?.(".results");
+  const revision = panel?.dataset?.availabilityRevision;
+  if (!revision || typeof fetch !== "function") return;
+  let busy = false, stopped = false;
+  function clearContacts() {
+    panel.querySelectorAll(".contact").forEach(el => el.remove());
+    const count = panel.querySelector("[data-result-count]");
+    if (count) count.textContent = "Checking current availability…";
+  }
+  function unavailable() {
+    stopped = true;
+    clearContacts();
+    const message = document.createElement("p");
+    message.setAttribute("role", "status");
+    message.textContent = "Availability could not be checked. Select Refresh to try again.";
+    panel.append(message);
+  }
+  async function check() {
+    if (busy || stopped || document.hidden) return;
+    busy = true;
+    try {
+      const response = await fetch("/availability-revision", { cache: "no-store", credentials: "same-origin", signal: AbortSignal.timeout(4000) });
+      if (!response.ok) throw new Error("Availability check failed");
+      const data = await response.json();
+      if (typeof data.revision !== "string" || !/^[A-F0-9]{64}$/.test(data.revision)) throw new Error("Invalid revision");
+      if (data.revision !== revision) {
+        stopped = true;
+        clearContacts();
+        const form = panel.querySelector("form");
+        if (form) form.requestSubmit();
+        else unavailable();
+      }
+    } catch { unavailable(); }
+    finally { busy = false; }
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      panel.style.visibility = "hidden";
+      void check().finally(() => { if (!stopped) panel.style.visibility = ""; });
+    }
+  });
+  setInterval(() => { void check(); }, 5000);
+})();

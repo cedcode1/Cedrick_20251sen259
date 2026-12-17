@@ -72,6 +72,17 @@ async function withConnection(run) {
   try { return await run(conn); }
   finally { await conn.close(); }
 }
+async function availabilityRevision(conn) {
+  const { outBinds } = await conn.execute("BEGIN cedrick_admin.pkg_abany_public.get_availability_revision(:revision); END;",
+    { revision: { dir: oracledb.BIND_OUT, type: oracledb.STRING, maxSize: 64 } });
+  if (!/^[A-F0-9]{64}$/.test(outBinds.revision)) throw new Error("Invalid availability revision.");
+  return outBinds.revision;
+}
+app.get("/availability-revision", async (_req, res) => {
+  res.set("Cache-Control", "no-store");
+  try { return res.json({ revision: await withConnection(availabilityRevision) }); }
+  catch { return res.status(503).json({ error: "Availability is temporarily unavailable." }); }
+});
 async function getHome(conn, key) {
   const { outBinds } = await conn.execute(
     "BEGIN cedrick_admin.pkg_abany_public.get_home(:client,:home); END;",
@@ -187,6 +198,8 @@ app.post("/search", async (req, res) => {
       if (!selectedName) return { data: { ...data, error: "Could not find that location. Choose a location again." }, status: 400 };
       let cur;
       try {
+        // Capture the revision before the search so a concurrent report triggers revalidation.
+        const revision = await availabilityRevision(conn);
         const r = await conn.execute(
           "BEGIN cedrick_admin.pkg_abany_public.search_demo_duty(:level,:place,:client,:contacts,:total,:fallback,:checkedAt); END;",
           { level: def.table.toUpperCase(), place: selectedKey, client: s.clientKey,
@@ -219,7 +232,7 @@ app.post("/search", async (req, res) => {
           verified: x.LAST_VERIFIED_AT ? new Date(x.LAST_VERIFIED_AT).toLocaleString("en-RW", { timeZone: "Africa/Kigali" }) : ""
         }));
         return { data: {
-          ...data, searchDone: true, contacts, hasPracticeContacts: contacts.some(x=>x.practiceProfile), resultCount: contacts.length, validForMs,
+          ...data, searchDone: true, availabilityRevision: revision, contacts, hasPracticeContacts: contacts.some(x=>x.practiceProfile), resultCount: contacts.length, validForMs,
           truncated: rows.length > 100, fallback: contacts.length === 0,
           selectedName, selectedLevel: def.table, selectedKey, checkedAt: new Date().toLocaleString('en-RW', { timeZone: 'Africa/Kigali' })
         }, status: 200 };

@@ -36,7 +36,7 @@
 </form>
 <div class="result-column">
 {{#if searchDone}}
-<section class="results" data-valid-for-ms="{{validForMs}}">
+<section class="results" data-valid-for-ms="{{validForMs}}" data-availability-revision="{{availabilityRevision}}">
   <div class="results-heading"><div><h2>Scheduled contacts</h2><p class="location-path">{{selectedName}}</p></div>
     <form method="post" action="/search"><input type="hidden" name="csrf" value="{{csrf}}"><input type="hidden" name="search_level" value="{{selectedLevel}}"><input type="hidden" name="search_key" value="{{selectedKey}}"><button class="secondary small" type="submit">Refresh</button></form>
   </div>

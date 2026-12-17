@@ -32,6 +32,7 @@ function loadServer({
         return {
           async execute(sql, bind) {
             calls.push({ sql, bind });
+            if (sql.includes("pkg_abany_public.get_availability_revision")) return { outBinds: { revision: "A".repeat(64) } };
             if (sql.includes("pkg_abany_public.search_demo_duty")) {
               if (searchError) throw searchError;
               return { outBinds: { contacts: { async getRows() { return rows; }, async close() {} }, total, fallback: total ? "N" : "Y", checkedAt } };
