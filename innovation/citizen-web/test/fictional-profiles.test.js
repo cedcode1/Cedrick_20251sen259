@@ -58,5 +58,5 @@ test("academic phone mapping is unique, stable and non-callable",()=>{
  assert.deepEqual(practicePeople("SYNTHETIC "+ref),[{name:doc.profiles[0].name,number:formatPracticeNumber(ref)}]);
  const tpl=require("handlebars").compile(fs.readFileSync(path.join(__dirname,"../views/home.hbs"),"utf8"));
  const html=tpl({searchDone:true,contacts:[{practiceProfile:true,post:"Duty point",practicePeople:practicePeople("SYNTHETIC "+ref)}]});
- assert(html.includes(formatPracticeNumber(ref)));assert.match(html,/not callable/);assert(!html.includes('tel:'+practiceNumber(ref)));
+ assert(html.includes(formatPracticeNumber(ref)));assert.match(html,/<span>Phone<\/span>/);assert(!html.includes('tel:'+practiceNumber(ref)));
 });

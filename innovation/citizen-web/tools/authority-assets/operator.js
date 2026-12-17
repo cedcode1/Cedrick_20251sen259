@@ -31,7 +31,7 @@ function renderStaff(data){
   const article=make("article",undefined,"staff-row operator-staff"),body=make("div",undefined,"row-name");
   const identity=make("div"),initials=row.name.split(/\s+/).slice(0,2).map(x=>x[0]||"").join("");
   identity.append(make("strong",row.name),make("p","Duty point · "+lastCellName));
-  if(row.practiceNumber)identity.append(make("p","Academic phone · "+row.practiceNumber,"practice-phone"));
+  if(row.practiceNumber)identity.append(make("p","Phone · "+row.practiceNumber,"practice-phone"));
   body.append(make("span",initials,"avatar"),identity);
   const state=make("div",undefined,"state");state.append(make("span",row.label,"status "+(row.held?"warn":row.state==="SCHEDULED"?"":"neutral")));
   if(row.held&&row.reason)state.append(make("p",row.reason,"report-reason"));
