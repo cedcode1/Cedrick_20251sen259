@@ -11,7 +11,7 @@ function showWorkerAlert(){const alert=document.getElementById("worker-alert"),s
 showWorkerAlert();
 const search=document.getElementById("staff-search"),results=document.getElementById("staff-results"),status=document.getElementById("search-status");
 const dialog=document.getElementById("report-dialog"),report=document.getElementById("report-form");
-let generation=0,searchVersion=0,offset=0,lastQuery=null;
+let generation=0,searchVersion=0,offset=0,lastQuery=null,lastCellName="";
 async function request(url,options){
  const r=await fetch(url,{credentials:"same-origin",...options});
  if(r.redirected)throw Error("Session expired. Refresh and sign in again.");
@@ -28,10 +28,13 @@ function openReport(row){
 function renderStaff(data){
  results.replaceChildren();if(!data.rows.length)results.append(make("p","No matching staff records in this cell.","empty"));
  for(const row of data.rows){
-  const article=make("article",undefined,"card operator-staff"),body=make("div");
-  body.append(make("h3",row.name),make("p",row.village,"details"),make("span",row.label,"badge "+(row.held?"warning":row.state==="SCHEDULED"?"good":"")));
-  const details=make("details"),summary=make("summary","Record details");details.append(summary,make("p",row.reference,"details"));body.append(details);
-  if(row.held&&row.reason)body.append(make("p","Report: "+row.reason,"details"));
+  const article=make("article",undefined,"card operator-staff"),body=make("div",undefined,"staff-identity");
+  body.append(make("h3",row.name),make("p","Duty point · "+lastCellName,"staff-post"));
+  const phone=make("div",undefined,"staff-phone"),link=make("a","0788 311 155");
+  link.href="tel:+250788311155";
+  phone.append(make("span","Police national enquiries"),link);
+  body.append(phone);
+  if(row.held&&row.reason)body.append(make("p","Report: "+row.reason,"staff-report"));
   const button=make("button",row.held?"Restore availability":"Mark unavailable",row.held?"secondary":"danger");button.type="button";button.addEventListener("click",()=>openReport(row));
   article.append(body,button);results.append(article);
  }
@@ -56,7 +59,7 @@ if(search){
   try{const rows=await request("/places?"+new URLSearchParams({level:next.dataset.level,parent:field.value}));if(version!==generation)return;next.replaceChildren(new Option("Choose "+next.dataset.level,""),...rows.map(x=>new Option(x.DISPLAY_NAME,x.ID)));next.disabled=false;status.textContent="";}
   catch(e){if(version===generation)status.textContent=e.message+" Select the location again to retry.";}
  }));
- search.addEventListener("submit",e=>{e.preventDefault();if(!search.elements.cell.value){status.textContent="Choose a cell first.";return;}offset=0;lastQuery={cell:search.elements.cell.value,q:search.elements.q.value.trim()};void loadStaff();});
+ search.addEventListener("submit",e=>{e.preventDefault();if(!search.elements.cell.value){status.textContent="Choose a cell first.";return;}offset=0;lastCellName=search.elements.cell.selectedOptions[0].textContent;lastQuery={cell:search.elements.cell.value,q:search.elements.q.value.trim()};void loadStaff();});
  document.getElementById("staff-prev").addEventListener("click",()=>{offset=Math.max(0,offset-100);void loadStaff();});
  document.getElementById("staff-next").addEventListener("click",()=>{offset+=100;void loadStaff();});
  document.getElementById("report-cancel").addEventListener("click",()=>dialog.close());

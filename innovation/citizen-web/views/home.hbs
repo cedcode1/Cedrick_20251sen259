@@ -35,30 +35,30 @@
 </form>
 {{#if searchDone}}
 <section class="results" data-valid-for-ms="{{validForMs}}">
-  <div class="results-heading"><div><p class="eyebrow">Search results</p><h2>{{selectedName}}</h2></div>
-  <form method="post" action="/search"><input type="hidden" name="csrf" value="{{csrf}}"><input type="hidden" name="search_level" value="{{selectedLevel}}"><input type="hidden" name="search_key" value="{{selectedKey}}"><button class="secondary" type="submit">Refresh</button></form></div>
-  <p class="result-meta" data-result-count>{{#if truncated}}Showing the first {{resultCount}}{{else}}{{resultCount}}{{/if}} duty contacts</p>
+  <div class="results-heading">
+    <div><p class="eyebrow">Scheduled contacts</p><h2>{{selectedName}}</h2></div>
+    <form method="post" action="/search"><input type="hidden" name="csrf" value="{{csrf}}"><input type="hidden" name="search_level" value="{{selectedLevel}}"><input type="hidden" name="search_key" value="{{selectedKey}}"><button class="secondary" type="submit">Refresh</button></form>
+  </div>
   <div class="contact-list">
   {{#each contacts}}
     <article class="contact">
-      {{#if this.practiceProfile}}
-        <span class="pill">Scheduled duty</span>
-        <h3>{{this.demoAliases}}</h3>
-        <p class="post">{{this.post}}</p>
-        <div class="contact-phone"><span>National enquiries</span><a href="tel:+250788311155">0788 311 155</a></div>
-      {{else}}
-        <span class="pill">Scheduled duty</span>
+      <div class="contact-identity">
         <h3>{{#if this.demoAliases}}{{this.demoAliases}}{{else}}{{this.label}}{{/if}}</h3>
         <p class="post">{{this.post}}</p>
-        <div class="contact-phone"><span>{{this.channel}}</span><strong>{{this.value}}</strong></div>
+      </div>
+      {{#if this.practiceProfile}}
+      <div class="contact-phone">
+        <span>Police national enquiries</span>
+        <a href="tel:+250788311155">0788 311 155</a>
+      </div>
+      {{else}}
+      <div class="contact-phone"><span>{{this.channel}}</span><strong>{{this.value}}</strong></div>
       {{/if}}
-      {{#if this.shiftEnd}}<p class="shift-end">Shift ends {{this.shiftEnd}}</p>{{/if}}
     </article>
   {{/each}}
   </div>
-  {{#if hasPracticeContacts}}<p class="result-meta">National enquiries is the published Rwanda National Police headquarters number. Staff names are fictional. <a href="https://www.police.gov.rw/about-us/frequently-asked-questions/">Contact source</a></p>{{/if}}
+  {{#if hasPracticeContacts}}<p class="result-meta">Fictional staff · <a href="https://www.police.gov.rw/about-us/frequently-asked-questions/">National contact source</a></p>{{/if}}
   {{#if truncated}}<p class="result-meta">Choose a smaller area to see fewer results.</p>{{/if}}
-  <p class="result-meta">Checked {{checkedAt}} Kigali time. Schedules do not confirm physical presence.</p>
 </section>
 {{/if}}
 {{#if fallback}}<aside class="warning" role="status"><strong>No current local duty contact is listed for this location.</strong><p>For an emergency, call <a href="tel:112">112</a>.</p></aside>{{/if}}
