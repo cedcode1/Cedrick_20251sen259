@@ -4,3 +4,6 @@
 # Preserve pinned academic JSON bytes across platforms.
 /demo-data/fictional-officer-profiles/profiles.json -text
 /demo-data/national-cell-roster/ABANYERONDO_National_Officers.json -text
+
+# Keep generated PDF deliverables byte-for-byte.
+*.pdf binary

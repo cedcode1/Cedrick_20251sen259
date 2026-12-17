@@ -1,3 +1,9 @@
+## Final schema cleanup
+
+The final installation applies upgrades 32 and 33 to remove unused legacy standalone routines, reporting views and the old intake package. The definitions are preserved in `plsql/archive/`. Historical Phase V tests that call these objects need the archived definitions restored in an isolated academic schema. Reapply the guarded cleanup afterward. Do not remove operational data or audit history.
+
+The plain-English guide is `output/pdf/ABANYERONDO_Database_Guide.pdf`. Rebuild it with `python tools/build_database_guide.py` (requires ReportLab).
+
 # ABANYERONDO — Phase V PL/SQL Development
 
 **Student:** IRAKOZE PEACE CEDRICK · **ID:** 20251SEN259 · **Group:** Monday Group I  
