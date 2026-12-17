@@ -1,6 +1,6 @@
 # Phase VI — consolidated evidence checklist
 
-The report already uses the existing Oracle policy records and both TKPROF reports. The reviewed main checkout contained no Phase VI screenshot PNGs. Reuse any genuine captures you already have before taking new ones. Keep passwords, connection secrets and personal data out of captures. Save new images in `screenshots/` using the names below. Do not overwrite historical evidence.
+The owner supplied all 11 screenshots listed below. They were inspected and copied without alteration to `screenshots/` and included in the report appendix. PDB identity is visible in captures 02, 03, 04 and 11. The other captures show selected output, HTTP responses or historical TKPROF data. Keep the originals; the commands below are for reference or a necessary recapture.
 
 ## Safe connection
 
@@ -129,6 +129,6 @@ These GET requests check the level allowlist and a valid lookup. The historical 
 
 ## Complete the report
 
-Supply your own answer to question 8: what worked, what was difficult, and what you would improve. Add genuine screenshots to the report before academic submission. The current PDF contains labelled transcriptions of existing records and trace results. No new screenshots or personal reflection have been invented.
+All 11 captures are included in the report appendix. The student’s own answer to Question 8 is pending. Describe what worked, what was difficult and what you would improve.
 
-Do not run `tests/phase6/02_employee_session.sql`, the old trace scripts, the removed `P6_UPCOMING_HOLIDAYS` view, or account provisioning scripts against the populated final PDB. The locked account can remain locked. Historical evidence is sufficient for the documented technical review.
+Do not run the historical write tests, restore P6_UPCOMING_HOLIDAYS or unlock the test account. The read-only queries above remain available if a specific capture needs correction.

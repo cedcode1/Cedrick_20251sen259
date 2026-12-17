@@ -27,6 +27,10 @@ Oracle queries were executed on the owner's private local Oracle 21.3 installati
 
 See [setup instructions](../database/setup/README.md) and [audit](../database/setup/PHASE3_AUDIT.md). Do not recreate this PDB or repeat the archive-mode change just to capture evidence.
 
-## Phase V — PL/SQL evidence (NOT YET CAPTURED)
+## Phase V — PL/SQL evidence
 
-No genuine Phase V screenshots or new local Oracle text logs have been uploaded in this phase. See [test matrix and required manual screenshots](../tests/phase5/README.md) and [local execution instructions](../plsql/PHASE5_AGENT_HANDOFF.md). Required future text logs include: `phase5_compile_evidence.txt`, `phase5_normal_results.txt`, `phase5_invalid_results.txt`, `phase5_rollback_proof.txt`, `phase5_analytics_output.txt`, `phase5_privilege_evidence.txt`, and `phase5_commit_example_output.txt`. The owner must capture real Oracle GUI screenshots showing the PDB identity and personally confirm manual PASS.
+The 16 SQL screenshots were reviewed and accepted. The historical Oracle output files and images are indexed in [Phase V documentation](../plsql/README.md) and [the evidence review](PHASE5_MANUAL_EVIDENCE.md). The old authority browser capture set is not tracked on main; the final single-operator workflow supersedes that interface.
+
+## Phase VI — Advanced Programming and Auditing
+
+Eleven genuine captures are included as phase6_01_compile.png through phase6_11_calendar_rules.png. See the [Phase VI report](../docs/phase6_report.pdf) and [capture checklist](../docs/phase6_evidence_checklist.md). The PDB identity is visible in captures 02, 03, 04 and 11. The other captures show selected output or the historical trace reports. Personal feedback is pending.
