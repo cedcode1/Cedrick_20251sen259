@@ -10,7 +10,7 @@
 
 ## Additional rehearsal resources
 
-- [Updated ten-slide PowerPoint with the explicitly AI-assisted pipeline reference on slide 9](ABANYERONDO_Phase7_REHEARSAL_WITH_PIPELINE_REFERENCE.pptx).
+- [Owner-uploaded nine-slide PowerPoint with the explicitly AI-assisted pipeline reference on slide 9](ABANYERONDO_Phase7_REHEARSAL_WITH_PIPELINE_REFERENCE.pptx). The owner requested the exact uploaded file without edits. It omits the conclusion and retains the original /10 slide labels; the [previous ten-slide version](https://github.com/cedcode1/Cedrick_20251sen259/blob/517dd8e3c770cfc823a9b0bb20511856a2d2862a/docs/presentation/ABANYERONDO_Phase7_REHEARSAL_WITH_PIPELINE_REFERENCE.pptx) remains in Git history.
 - [Eight-stage pipeline reference PNG](../pipeline/data_pipeline_reference.png).
 - [Defence practice questions and answers](PHASE7_DEFENCE_PRACTICE.md).
 
