@@ -1,3 +1,4 @@
+-- Student: IRAKOZE PEACE CEDRICK | Student ID: 20251SEN259 | Group: Monday Group I | Project: ABANYERONDO
 -- Multiple scheduled officers per automatic cell post. Existing assignments and attendance are preserved.
 WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 DECLARE n NUMBER; BEGIN

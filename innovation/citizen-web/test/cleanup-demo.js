@@ -1,3 +1,4 @@
+// Student: IRAKOZE PEACE CEDRICK | Student ID: 20251SEN259 | Group: Monday Group I | Project: ABANYERONDO
 "use strict";
 // Recovery cleanup for an interrupted, opt-in MANUAL demo. Never deletes geography.
 require("dotenv").config();

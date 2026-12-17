@@ -1,3 +1,4 @@
+-- Student: IRAKOZE PEACE CEDRICK | Student ID: 20251SEN259 | Group: Monday Group I | Project: ABANYERONDO
 -- Remove only unreferenced legacy routines and reporting views.
 -- Their original definitions are preserved in plsql/archive/legacy_phase5_and_reporting_restore.sql.
 -- No tables, data, audit history, indexes, triggers or grants are removed.

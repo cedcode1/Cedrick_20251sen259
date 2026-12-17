@@ -1,3 +1,4 @@
+-- Student: IRAKOZE PEACE CEDRICK | Student ID: 20251SEN259 | Group: Monday Group I | Project: ABANYERONDO
 -- The original intake package is archived for historical tests.
 WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 DECLARE n NUMBER; BEGIN

@@ -1,3 +1,4 @@
+// Student: IRAKOZE PEACE CEDRICK | Student ID: 20251SEN259 | Group: Monday Group I | Project: ABANYERONDO
 "use strict";
 // Use the existing geography-only citizen grants; never broaden authority grants.
 const db = require('oracledb');

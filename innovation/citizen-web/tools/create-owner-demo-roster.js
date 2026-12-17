@@ -1,3 +1,4 @@
+// Student: IRAKOZE PEACE CEDRICK | Student ID: 20251SEN259 | Group: Monday Group I | Project: ABANYERONDO
 "use strict";
 // Create a fresh, signed synthetic roster for the owner's local Phase V screenshots.
 // The HMAC key is read only from the ignored .env.authority and is never printed or written.

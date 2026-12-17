@@ -1,3 +1,4 @@
+// Student: IRAKOZE PEACE CEDRICK | Student ID: 20251SEN259 | Group: Monday Group I | Project: ABANYERONDO
 "use strict";
 // Live-only Oracle serialization test for one synthetic roster, post and shift.
 // Run after authority provisioning, with no operator mutations in progress.

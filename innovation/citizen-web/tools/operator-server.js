@@ -1,3 +1,4 @@
+// Student: IRAKOZE PEACE CEDRICK | Student ID: 20251SEN259 | Group: Monday Group I | Project: ABANYERONDO
 "use strict";
 // Separate LOOPBACK academic authority UI. Never run the citizen app as an authority user.
 const path=require("node:path");

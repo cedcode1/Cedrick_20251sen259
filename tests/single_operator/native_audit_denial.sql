@@ -1,3 +1,4 @@
+-- Student: IRAKOZE PEACE CEDRICK | Student ID: 20251SEN259 | Group: Monday Group I | Project: ABANYERONDO
 -- Run as ABANY_EMPLOYEE. A prohibited zero-row statement must fail at privilege check.
 WHENEVER SQLERROR CONTINUE
 SELECT USER,SYS_CONTEXT('USERENV','CON_NAME') FROM dual;

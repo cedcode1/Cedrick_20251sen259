@@ -1,3 +1,4 @@
+// Student: IRAKOZE PEACE CEDRICK | Student ID: 20251SEN259 | Group: Monday Group I | Project: ABANYERONDO
 "use strict";
 // ABANYERONDO citizen site: Node.js + Express + Handlebars + real Oracle PL/SQL.
 // Never show a scheduled/unconfirmed worker or use hardcoded success results.

@@ -1,3 +1,4 @@
+// Student: IRAKOZE PEACE CEDRICK | Student ID: 20251SEN259 | Group: Monday Group I | Project: ABANYERONDO
 "use strict";
 // Cascading location selections. This code never computes who is "on duty".
 const chain = ["province", "district", "sector", "cell", "village"];

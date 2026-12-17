@@ -1,3 +1,4 @@
+-- Student: IRAKOZE PEACE CEDRICK | Student ID: 20251SEN259 | Group: Monday Group I | Project: ABANYERONDO
 set lines 220 pages 100
 select user,sys_context('USERENV','CON_NAME') pdb from dual;
 select policy_name,entity_name,success,failure from audit_unified_enabled_policies where policy_name='P6_EMP_FAILED_DML';

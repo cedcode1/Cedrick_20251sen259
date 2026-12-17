@@ -95,4 +95,4 @@ Challenges included repeated place names, overnight boundaries, safe renewal and
 
 ## Academic handover
 
-Use the [Phase VII checklist](docs/presentation/PHASE7_CHECKLIST.md), [presentation outline](docs/presentation/PHASE7_PRESENTATION_OUTLINE.md) and [live defence runbook](docs/presentation/LIVE_DEFENCE.md). The final student-drawn pipeline, final presentation and live rehearsal remain owner tasks. Historical rehearsal decks are not the final submission.
+Use the [Phase VII checklist](docs/presentation/PHASE7_CHECKLIST.md), [presentation outline](docs/presentation/PHASE7_PRESENTATION_OUTLINE.md) and [live defence runbook](docs/presentation/LIVE_DEFENCE.md). The [prepared 10-slide PowerPoint rehearsal draft](docs/presentation/ABANYERONDO_Phase7_REHEARSAL_PREPARED.pptx) and [Phase VII closure and start-up checklist](docs/presentation/PHASE7_CLOSURE.md) are available. The owner must personally draw the pipeline, review and complete the final presentation, verify the current screenshots and perform the live rehearsal. The historical and prepared rehearsal decks are not the final submission.

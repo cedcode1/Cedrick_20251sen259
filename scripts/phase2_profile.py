@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Student: IRAKOZE PEACE CEDRICK | Student ID: 20251SEN259 | Group: Monday Group I | Project: ABANYERONDO
 """Reproduce the Phase II profile from unchanged raw province JSON files.
 
 Usage: python3 scripts/phase2_profile.py

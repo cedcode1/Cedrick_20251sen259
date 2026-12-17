@@ -1,6 +1,6 @@
 # Phase VII presentation outline
 
-This is a preparation guide. The student must prepare and defend the final deck, draw the pipeline personally and show the live system. Maximum ten slides.
+This is a preparation guide. A [prepared 10-slide rehearsal PowerPoint](ABANYERONDO_Phase7_REHEARSAL_PREPARED.pptx) is available with genuine historical diagrams, website captures and speaker notes. The student must review, personalize and defend the final deck, draw the pipeline personally and show the live system. Maximum ten slides.
 
 The lecturer’s pattern is `GrpName_StudentId_FirstName_ProjectName_presentation.pptx`. A proposed filename is `I_20251SEN259_CEDRICK_ABANYERONDO_presentation.pptx`. Confirm the preferred group and first-name spelling before export.
 

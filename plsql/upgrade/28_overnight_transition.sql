@@ -1,3 +1,4 @@
+-- Student: IRAKOZE PEACE CEDRICK | Student ID: 20251SEN259 | Group: Monday Group I | Project: ABANYERONDO
 -- One-time transition for a live installation switched after midnight.
 -- Slot 3 represents the remainder of the current night. Its approval time is
 -- recorded when scheduled. It makes no claim about earlier duty or attendance.

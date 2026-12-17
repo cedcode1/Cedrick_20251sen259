@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Student: IRAKOZE PEACE CEDRICK | Student ID: 20251SEN259 | Group: Monday Group I | Project: ABANYERONDO
 """Flatten unchanged Phase II nested JSON into UTF-8 CSV for Oracle SQL*Loader.
 
 Usage from repository root: python scripts/phase4_prepare_staging.py

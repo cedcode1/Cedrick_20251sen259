@@ -1,3 +1,4 @@
+-- Student: IRAKOZE PEACE CEDRICK | Student ID: 20251SEN259 | Group: Monday Group I | Project: ABANYERONDO
 -- Fictional academic numbers only. No change to eligibility or public contact channels.
 -- Run as CEDRICK_ADMIN in the authorized project PDB.
 WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK

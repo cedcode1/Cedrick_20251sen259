@@ -1,3 +1,4 @@
+-- Student: IRAKOZE PEACE CEDRICK | Student ID: 20251SEN259 | Group: Monday Group I | Project: ABANYERONDO
 -- PHASE 0 REFERENCE SQL (NOT YET EXECUTED IN ORACLE)
 -- Data file: data/rwanda_administrative_units_451.csv
 -- Phase II will normalize these into province, district and sector.

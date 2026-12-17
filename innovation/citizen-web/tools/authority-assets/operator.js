@@ -1,3 +1,4 @@
+// Student: IRAKOZE PEACE CEDRICK | Student ID: 20251SEN259 | Group: Monday Group I | Project: ABANYERONDO
 "use strict";
 const sections=[...document.querySelectorAll(".page-section")],links=[...document.querySelectorAll(".navigation a")];
 function showSection(){

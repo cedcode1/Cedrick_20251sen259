@@ -1,3 +1,4 @@
+// Student: IRAKOZE PEACE CEDRICK | Student ID: 20251SEN259 | Group: Monday Group I | Project: ABANYERONDO
 // Local acceptance only. Credentials are supplied through the private environment.
 require('dotenv').config({path:require('node:path').join(__dirname,'../.env.authority')});
 const db=require('oracledb'),fs=require('node:fs'),assert=require('node:assert/strict');

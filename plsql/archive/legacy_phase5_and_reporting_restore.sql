@@ -1,3 +1,4 @@
+-- Student: IRAKOZE PEACE CEDRICK | Student ID: 20251SEN259 | Group: Monday Group I | Project: ABANYERONDO
 -- Archived definitions only. Restore on the project PDB for historical tests.
 WHENEVER SQLERROR EXIT SQL.SQLCODE ROLLBACK
 CREATE OR REPLACE EDITIONABLE PROCEDURE "CEDRICK_ADMIN"."PR_P5_CONFIRM_ATTENDANCE" (
