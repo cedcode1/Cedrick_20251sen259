@@ -1,3 +1,5 @@
+> Historical instructions below. The final PDB is populated, the test account is locked and P6_UPCOMING_HOLIDAYS was retired. Do not rerun the old write tests or restore objects for documentation. See [the current report](../../docs/phase6_report.pdf) and [read-only capture checklist](../../docs/phase6_evidence_checklist.md).
+
 # Phase VI final acceptance and owner evidence
 Status: SOURCE_IMPLEMENTED / LOCAL_ORACLE_PENDING / MANUAL_OWNER_PENDING.
 Baseline: Phase V branch edd710cea632598e7a82a48f4bcdac281ddece35. Final branch: phase6-final-delivery. All Phase VI code is additive except narrow import integration and regression metadata compatibility.

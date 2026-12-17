@@ -1,3 +1,5 @@
+> Historical execution instructions. Both genuine TKPROF outputs are already present. See [the Phase VI report](../docs/phase6_report.pdf) and [read-only checklist](../docs/phase6_evidence_checklist.md). Do not rerun trace workloads solely for screenshots.
+
 # Phase VI SQL Trace and TKPROF — local execution
 Status: PENDING_LOCAL_ORACLE. No fabricated trace outputs are included.
 

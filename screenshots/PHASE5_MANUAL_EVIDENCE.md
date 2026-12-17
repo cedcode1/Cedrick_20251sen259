@@ -14,6 +14,6 @@ The original `phase5_sql_03_bulk_source.png` contains the normal/bulk test and i
 | 09 cumulative villages, 10 search demand | Accepted, actual result rows visible |
 | 11 roles/targets, 12 pending upgrade, 13 rest, 14 validity, 15 integrity | Accepted, PDB and relevant PASS/actual values visible |
 
-All 16 SQL images are accepted. The Phase V authority/citizen browser captures `phase5_authority_01_signin.png` through `phase5_authority_12_privileges.png`, plus `phase5_web_13_recovery_proof.png`, remain MANUAL_OWNER_PENDING. Historical Phase IV browser images remain historical evidence.
+All 16 SQL images are accepted and retained on main. The old Phase V authority/citizen browser capture set is not tracked on main. The final single-operator workflow supersedes that historical interface; do not recreate it for evidence. Historical Phase IV browser images remain preserved.
 
-The authority interface was simplified at the owner's request after controlled technical acceptance. The owner browser images remain pending; the earlier SQL evidence is preserved.
+The authority interface was simplified at the owner's request after controlled technical acceptance. The earlier SQL evidence is preserved. The historical browser capture set is not tracked on main.

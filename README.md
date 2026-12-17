@@ -108,7 +108,7 @@ The database is not complete unless citizens can locate *verified on-duty* appro
 
 ## Phase V – PL/SQL Development and controlled acceptance
 
-**Technical acceptance PASS on 14 December 2026. Controlled corrections C01–C09 are verified and code is frozen for owner screenshots.** The [correction matrix](tests/phase5/CONTROLLED_CORRECTIONS.md) records the baseline `593ae7e`, defect reproductions, passing Oracle and JavaScript regressions, connected HTTP recovery and final cleanup. Owner screenshots remain `MANUAL_OWNER_PENDING`. This phase builds on the verified Phase IV schema and citizen-search logic.
+**Technical acceptance PASS on 14 December 2026. Controlled corrections C01–C09 are verified and code is frozen for owner screenshots.** The [correction matrix](tests/phase5/CONTROLLED_CORRECTIONS.md) records the baseline `593ae7e`, defect reproductions, passing Oracle and JavaScript regressions, connected HTTP recovery and final cleanup. The 16 Phase V SQL screenshots were accepted; the historical browser capture set is not tracked on main. This phase builds on the verified Phase IV schema and citizen-search logic.
 
 - [Phase V design answers, all eight questions, exact run order](plsql/README.md)
 - [Simulated external officer intake package with private validation, cursor, BULK COLLECT and FORALL](plsql/packages/01_pkg_p5_personnel_intake.sql)
@@ -128,4 +128,4 @@ The original design is mapped to a synthetic authority lifecycle with a signed e
 
 
 ## Phase VI — final advanced programming and auditing
-Source delivery branch: phase6-final-delivery. Phase VI adds HOLIDAYS, the employee calendar guard, simple/compound triggers and durable policy audit, with isolated employee date tests and SQL Trace/TKPROF scripts. It also supports a single national practice JSON upload via the existing authority form. See [local final acceptance](tests/phase6/README.md), [report draft](docs/phase6_report_draft.md), and [Codex handoff](plsql/PHASE6_FINAL_HANDOFF.md). Live Oracle Phase VI, measured traces and owner screenshots are pending; do not mistake source delivery for verified final submission.
+Source delivery branch: phase6-final-delivery. Phase VI adds HOLIDAYS, the employee calendar guard, simple/compound triggers and durable policy audit, with isolated employee date tests and SQL Trace/TKPROF scripts. It also supports a single national practice JSON upload via the existing authority form. See [local final acceptance](tests/phase6/README.md), [report draft](docs/phase6_report_draft.md), and [Codex handoff](plsql/PHASE6_FINAL_HANDOFF.md). The historical Oracle acceptance and both TKPROF reports are available. See [Phase VI report](docs/phase6_report.pdf) and [evidence checklist](docs/phase6_evidence_checklist.md) for read-only verification and remaining screenshots and personal feedback.
