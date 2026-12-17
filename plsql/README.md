@@ -1,130 +1,151 @@
-## Final schema cleanup
+# Phase V — PL/SQL development
 
-The final installation applies upgrades 32 and 33 to remove unused legacy standalone routines, reporting views and the old intake package. The definitions are preserved in `plsql/archive/`. Historical Phase V tests that call these objects need the archived definitions restored in an isolated academic schema. Reapply the guarded cleanup afterward. Do not remove operational data or audit history.
+**Student** IRAKOZE PEACE CEDRICK · **ID** 20251SEN259 · **Group** Monday Group I
 
-The plain-English guide is `output/pdf/ABANYERONDO_Database_Guide.pdf`. Rebuild it with `python tools/build_database_guide.py` (requires ReportLab).
+**University** Adventist University of Central Africa
 
-# ABANYERONDO — Phase V PL/SQL Development
+**Course** INSY 8311 — Database Development with PL/SQL · **Instructor** Eric Maniraguha
 
-**Student:** IRAKOZE PEACE CEDRICK · **ID:** 20251SEN259 · **Group:** Monday Group I  
-**Course:** INSY 8311 — Database Development with PL/SQL · Instructor: Eric Maniraguha  
-**PDB:** `MON_20251SEN259_CEDRICK_AB_DB` · Oracle 21c · Execute as `CEDRICK_ADMIN`.
+**Project** ABANYERONDO — Community Security Availability and Emergency Assistance System
 
-**Status: Live Oracle compilation, SQL acceptance, Phase IV regressions, two-session concurrency, and both Oracle-backed websites were verified on 13 December 2026. Owner GUI screenshots remain `MANUAL_OWNER_PENDING`; this branch is not merged.** The Phase III PDB and Phase IV tables are reused; no underlying physical schema is replaced, no original geographic records are modified, and no actual security personnel are impersonated. The Phase IV `PKG_ABANYERONDO` and public `PKG_ABANY_PUBLIC` remain the owners of shift state and verified citizen search. Detailed generated outputs are indexed in [Phase V runtime evidence](../tests/phase5/README.md).
+## Scope and historical context
 
-## Lecturer's eight design questions — answered before execution
+Phase V added database rules for personnel intake, duty planning and citizen contact lookup to the Phase IV geography and tables. The lecturer’s reference is *Phase5_PLSQL_Development.pdf*, pages 1–3. The original PDF was supplied locally; it is not a tracked file in this checkout.
 
-The final C01–C09 controlled acceptance passed on 14 December 2026. The [correction record](../tests/phase5/CONTROLLED_CORRECTIONS.md) maps each change and regression to actual evidence. Independent supervisor decisions, populated pending-event backfill, retained worked intervals, exact browser expiry, atomic draft-target correction, duplicate village identifiers and blank-alias validation are verified. The existing four procedures, four functions, bulk package, trigger and analytical demonstrations continue passing. Implementation is frozen for the [owner screenshot checklist](../tests/phase5/OWNER_SCREENSHOT_GUIDE.md), whose uncaptured items remain MANUAL_OWNER_PENDING.
+The examples below describe the **historical Phase V implementation**. At that time a supervisor approved a proposal, recorded attendance and approved a contact before it became public. Release removed the assignment from public results. The accepted final single-operator system later replaced routine approvals and attendance entry with automatic scheduling and reported unavailability. It uses 06:00–18:00 and 18:00–06:00 Kigali shifts and can schedule multiple officers at a location. Scheduled duty is a plan and does not prove physical presence. The citizen site shows the approved service channel separately from officer names and retains the emergency fallback.
 
-### 1. What business problem does every procedure/function solve, and why in Oracle?
+The original Phase V scripts and evidence remain for academic review. Later cleanup removed the standalone procedures, three of the four functions and the intake package from the final schema. The eligibility function is retained. See [cleanup](upgrade/32_remove_unused_legacy_objects.sql) and [intake cleanup](upgrade/33_remove_legacy_intake.sql). The historical compilation screenshot proves the objects existed and compiled at that time; it does not prove they are installed today. The [restore scripts](archive/legacy_phase5_and_reporting_restore.sql) and [intake restore](archive/legacy_personnel_intake_restore.sql) are historical tools for a separately authorized isolated environment. Do not run the old installer or idle-baseline tests against the populated final PDB.
 
-| Phase V object | Role / call site | Why the rule belongs in the database |
+## Eight design questions
+
+### 1. Which business problems belong in the database?
+
+Enrollment validates a synthetic source and prevents duplicate personnel. Planning checks eligibility and coverage before proposing duty. Attendance and emergency release controlled historical publication. The four functions check eligibility and coverage, count verified contacts and calculate remaining shift time. Oracle keeps these rules consistent for every caller and can change related records in one transaction. The final application uses its approved current interfaces for scheduling and availability.
+
+### 2. What happens when a column changes?
+
+Parameters and local variables use column references such as `officer_reference.officer_id%TYPE`. Oracle derives the type and size from the column. A schema change can still invalidate dependent objects, so recompile and check errors after a change. Type anchoring does not validate business meaning or guarantee compatibility with external clients.
+
+### 3. Which values may change?
+
+Source freshness limits live in `personnel_source.max_age_minutes`. Coverage and enabled flags are stored in tables. The intake package uses named constants for its demo prefix, batch limit of 500 and fetch size of 100. These are implementation limits and require code review to change. Shift times and authorized sources come from stored records. Do not put passwords in SQL or documentation.
+
+### 4. How are errors explained?
+
+The routines raise controlled Oracle application errors with readable messages. A caller should show the safe message and retain technical details for authorized diagnosis. Functions distinguish missing or unknown IDs from a valid zero result. Procedures roll back their own work to a savepoint and preserve existing application errors. Unexpected failures receive a contextual error. The individual error ranges and recorded examples appear below.
+
+### 5. Where should COMMIT happen?
+
+The caller decides when the whole business operation is complete. Stored routines use savepoints and rollback on failure without committing unrelated caller work. [Test 03](../tests/phase5/03_mid_batch_rollback.sql) proves a failed batch leaves the earlier uncommitted baseline intact. [Test 07](../tests/phase5/07_caller_commit_example.sql) demonstrates a caller commit, a count of 1, explicit cleanup and a second commit with a count of 0. DDL commits implicitly in Oracle, so installation is separate from transaction testing.
+
+### 6. What decisions do the four analyses support?
+
+| Analysis | Question and recorded result | Possible decision |
 |---|---|---|
-| `PR_P5_ENROLL_ONE` | Simulated trusted feed adapter / SQL*Plus test; `IN` source/refs/village/event/time, `IN OUT` alias, `OUT` generated officer ID | Enforce source identity, unique external refs, atomic personnel/event creation consistently for every client |
-| `PR_P5_PREPARE_PLAN` | Authority scheduler or scheduled job, `IN` shift and two `OUT` counts | Reuse the already tested overlap/eligibility checks of `PKG_ABANYERONDO.GENERATE_DUTY_PLAN` |
-| `PR_P5_CONFIRM_ATTENDANCE` | Authenticated supervisor session in a future authority backend; `IN` assignment/supervisor/presence, `OUT` resulting state | Confirming actual presence must be atomic with the duty status transition and log |
-| `PR_P5_RELEASE_DUTY` | Authenticated supervisor/emergency exception process; `IN` assignment/supervisor/reason, `OUT` new state | Citizen lookup must stop displaying revoked duty immediately and consistently |
-| `FN_P5_OFFICER_ELIGIBLE` | Scheduling validation and demo tests; `IN` officer, `RETURN NUMBER` (1/0) | Centralize source freshness/status and avoid stale eligible officers |
-| `FN_P5_POST_COVERS` | Authority post configuration/tests; `IN` post/village, `RETURN NUMBER` (1/0) | Coverage must match the authoritative `POST_COVERAGE` junction |
-| `FN_P5_VILLAGE_CONTACT_COUNT` | Citizen availability reports/tests; `IN` village, `RETURN NUMBER` | Query only the protected `VW_VERIFIED_DUTY_CONTACTS` gate, not unconfirmed schedules |
-| `FN_P5_SHIFT_MINUTES_LEFT` | Scheduler/supervisor planning; `IN` shift, `RETURN NUMBER` | UTC-aware calculation from exact Oracle shift timestamps, including midnight rollovers |
-| `PKG_P5_PERSONNEL_INTAKE.IMPORT_DEMO_BATCH` | Trusted local synthetic feed simulator only | One all-or-nothing source-controlled intake, with unique keys, events and bulk DML; never exposed through citizen web |
-| `TRG_P5_EVENT_SOURCE_GUARD` | Automatically when `PERSONNEL_EVENT` is inserted or its source/owner changed | An event's source must own its officer, a cross-table invariant not covered by independent FKs |
+| `ROW_NUMBER` | Top three districts by village count in each province. The output has 15 rows. | Review coverage planning in large districts. |
+| `LAG` | Compare each assignment’s start with the previous end for the same officer. The recorded run returned no rows. | Investigate overlaps or back-to-back shifts when assignments exist. Empty output provides no overlap examples. |
+| Running `SUM` | Count villages cumulatively by sector within each district. The output has 416 rows. | Track how much mapped geography has been considered. |
+| `DENSE_RANK` | Rank districts by search count and show fallback count. The recorded output shows Nyarugenge with 1 search and 1 fallback. | Review demand and coverage gaps. One search does not establish a trend. |
 
-The 4 new standalone procedures and 4 new standalone functions fulfill the lecturer's range of **3–5 each**. The one new related package has both specification and body and a **private** source validator. The trigger is an additional justified safeguard, **not** a claimed Phase V rubric requirement.
+See [query scripts](analytics/) and [recorded Oracle output](../screenshots/phase5_analytics_output.txt). The ranking queries use different tie rules. `ROW_NUMBER` uses district ID as a tie breaker; `DENSE_RANK` gives equal counts the same rank.
 
-### 2. How does the code survive column type/size changes?
+### 7. How was compilation proved?
 
-Procedure/function parameters, input-record fields, and working variables use `%TYPE` anchors from the real Phase IV tables (`OFFICER_REFERENCE`, `PERSONNEL_SOURCE`, `VILLAGE`, `DUTY_ASSIGNMENT` and `PERSONNEL_EVENT`). Public routine signatures for caller codes remain clear. PL/SQL dependent objects must still be **recompiled and retested** after a schema change; `%TYPE` reduces, but cannot eliminate, migration work. No duplicated country/village name columns have been introduced.
+The historical [compile test](../tests/phase5/04_verify_compilation.sql) checked `USER_OBJECTS` and `USER_ERRORS`. The [Oracle output](../screenshots/phase5_compile_evidence.txt) reports 11 required objects valid and no compiler errors. This counts four procedures, four functions, the package specification and body, and one trigger. [Screenshot 01](../screenshots/phase5_sql_01_compile.png) shows the PDB and statuses. Current final-schema checks are separate from this historical proof.
 
-### 3. What values may change, and how are hard-coded values avoided?
+### 8. Which naming rules were used?
 
-The source maximum age is in `PERSONNEL_SOURCE.MAX_AGE_MINUTES`, source enabled state and last successful refresh are stored in the source row, duty times are in `DUTY_SHIFT`, eligibility and approval are in their respective records, and search location is an argument. The package uses named constants `C_FETCH_SIZE=100`, `C_MAX_BATCH=500`, and `C_DEMO_PREFIX='P5_DEMO_'`: these are explicit **academic safety/operational limits**, not real employment policy. A future authenticated integration would replace the demo-only entry point and obtain configurable thresholds through reviewed settings. The existing official 112 fallback is a citizen-display behavior, **not an invented officer phone number**.
+`PR_P5_` names procedures, `FN_P5_` functions, `PKG_P5_` packages and `TRG_P5_` triggers. Parameters use `p_`, local variables `v_`, constants `c_` and cursors `c_`. Named application errors use the `-208xx` range for these routines and `-205xx` for delegated operational rules. Consistent names make it easier to find code, identify inputs and outputs, and interpret logs.
 
-### 4. What errors arise and what will the user see?
+## Procedures
 
-| Failure | Code/handling | User-facing interpretation |
-|---|---|---|
-| Source absent, disabled or not explicitly synthetic | `-20801`–`-20803` | Trusted demo source required; no import attempted |
-| Empty/oversize/non-dense batch, invalid IDs/aliases/villages | `-20804`–`-20809` | Fix source input before retry |
-| Conflicting event ID / uniqueness violation midway | `-20811` | Whole batch rolled back; source owners can resubmit after correcting event |
-| Future-dated enrollment incorrectly becoming ACTIVE | `-20812` | Reject until official effective date, rather than publishing a premature active record |
-| Officer ID missing/not found | `-20820`, `-20821` | Do not expose or schedule nonexistent staff |
-| Post/village missing or invalid | `-20823`, `-20824`, `-20826`, `-20827` | Select a valid geographic location |
-| Shift missing or invalid | `-20829`, `-20830`, `-20841` | Review the target shift |
-| Attendance or release rejected by Phase IV policy | `-20501` etc. | Supervisor authorization, current shift and approval must be valid |
-| Wrong official event source | `-20880`, `-20881` | Do not apply an event to another source's officer |
-| Unexpected database failure | `-20822` etc. | Caller receives a controlled failure; only authorized server logs contain diagnostics |
+All four historical procedures use `AUTHID DEFINER`. Column-based parameters use `%TYPE` unless noted. The caller owns the commit.
 
-Every new **stored procedure and function** has a declared exception handler. The package has an explicitly handled `NO_DATA_FOUND` and a batch handler that rolls back then reraises. It does not silently convert unknown database failures into success. The browser must not display raw ORA stacks or call internal routines as `ABANY_WEB`.
+| Procedure | Parameters and output | Rules and error handling | Recorded evidence |
+|---|---|---|---|
+| [`PR_P5_ENROLL_ONE`](procedures/06_pr_p5_enroll_one.sql) | IN source code, external reference, village ID, external event ID and effective timestamp; IN OUT alias; OUT officer ID. Returns the stored normalized alias and ID. | Calls the intake package for one synthetic record. A repeated reference is skipped without overwriting it. Rolls back to its savepoint on failure; preserves application errors such as -20809 and -20812, otherwise reports -20840. | [Normal](../screenshots/phase5_normal_results.txt) shows alias normalization and returned ID. [Invalid](../screenshots/phase5_invalid_results.txt) shows unknown village and future date rejection. |
+| [`PR_P5_PREPARE_PLAN`](procedures/07_pr_p5_prepare_plan.sql) | IN shift ID; OUT created and uncovered counts. | Delegates to the historical duty generator. Eligible officers and covered posts are required; proposals remain hidden. Rolls back on failure and preserves application errors; unexpected failures return -20841. | [Normal](../screenshots/phase5_normal_results.txt) shows a proposal; [invalid](../screenshots/phase5_invalid_results.txt) records -20841 for an unknown shift. |
+| [`PR_P5_CONFIRM_ATTENDANCE`](procedures/08_pr_p5_confirm_attendance.sql) | IN assignment ID, supervisor ID and Y/N presence flag; OUT new assignment status. | Delegates to the historical supervisor workflow. Supervisor must be authorized and duty approved and in its time window. Preserves delegated errors such as -20501, -20516 and -20517; unexpected failure returns -20842 after rollback. | [Normal](../screenshots/phase5_normal_results.txt) records ACTIVE and visibility checks; [invalid](../screenshots/phase5_invalid_results.txt) records unauthorized supervisor rejection. |
+| [`PR_P5_RELEASE_DUTY`](procedures/09_pr_p5_release_duty.sql) | IN assignment ID, supervisor ID and reason; OUT new status. | Historical release requires an authorized supervisor, meaningful reason and releasable duty. Preserves errors such as -20501, -20518 and -20519; unexpected failure returns -20843 after rollback. | [Normal](../screenshots/phase5_normal_results.txt) records RELEASED and hidden contact; [invalid](../screenshots/phase5_invalid_results.txt) records unauthorized release rejection. |
 
-### 5. Where should COMMIT occur, and why?
+## Functions
 
-**COMMIT belongs in the caller**, not in the procedures/functions/packages. The intake package establishes `SAVEPOINT P5_BATCH_BEGIN`; any mid-batch error triggers `ROLLBACK TO` that savepoint, preserving earlier legitimate caller work. Standalone mutations similarly establish local savepoints and return errors without making partial changes. The caller chooses to `COMMIT` only after verifying the whole business operation. `tests/phase5/03_mid_batch_rollback.sql` deliberately collides on a previously used external event ID **after FORALL inserted officers**, then asserts no partially added officer or event survived. `07_caller_commit_example.sql` shows COMMIT visibility and explicit cleanup using an inert synthetic-only source.
+| Function | Input and return | Rules and error handling | Caller and evidence |
+|---|---|---|---|
+| [`FN_P5_OFFICER_ELIGIBLE`](functions/02_fn_p5_officer_eligible.sql) | IN officer ID; NUMBER 1 for eligible, 0 for ineligible. | Checks active status, roster presence, enabled/fresh source and timestamps. A due pending event blocks eligibility. Null ID raises -20820, unknown ID -20821, unexpected failure -20822. | Historical planner and tests use the result to decide eligibility. [Normal](../screenshots/phase5_normal_results.txt) shows fresh/stale/fresh; [invalid](../screenshots/phase5_invalid_results.txt) shows null ID. |
+| [`FN_P5_POST_COVERS`](functions/03_fn_p5_post_covers.sql) | IN post ID and village ID; NUMBER 1 when enabled coverage exists, otherwise 0. | Null inputs raise -20823; unknown IDs raise -20824; unexpected failure raises -20825. | Planning checks coverage. [Normal](../screenshots/phase5_normal_results.txt) shows covered and uncovered villages; [invalid](../screenshots/phase5_invalid_results.txt) shows missing post. |
+| [`FN_P5_VILLAGE_CONTACT_COUNT`](functions/04_fn_p5_village_contact_count.sql) | IN village ID; NUMBER of distinct verified contacts. | Counts the historical verified-contact view. Zero is a valid fallback result. Null raises -20826, unknown village -20827, unexpected failure -20828. | Historical citizen lookup and tests use the count. [Normal](../screenshots/phase5_normal_results.txt) shows hidden, visible and released states; [invalid](../screenshots/phase5_invalid_results.txt) shows unknown village. |
+| [`FN_P5_SHIFT_MINUTES_LEFT`](functions/05_fn_p5_shift_minutes_left.sql) | IN shift ID; NUMBER of active minutes remaining, rounded to one decimal. | Returns 0 before start or after end; UTC comparison handles midnight. Null raises -20829, unknown shift -20830, unexpected failure -20831. | Used for shift-time lookup in tests. [Normal](../screenshots/phase5_normal_results.txt) shows active, future and expired shifts; [invalid](../screenshots/phase5_invalid_results.txt) shows unknown shift. |
 
-### 6. What does each window-function result mean for business decisions?
+## Package, cursor and trigger
 
-| File / Oracle analytic | Question answered | Decision supported |
-|---|---|---|
-| `11_district_village_rank.sql` — `ROW_NUMBER() OVER(PARTITION BY...)` | Top districts by real village count within each province | Prioritize configuring official patrol-post coverage |
-| `12_previous_officer_shift.sql` — `LAG()` | Does an officer have an overlapping or back-to-back duty? | Supervisor review for assignment quality and rest |
-| `13_running_sector_coverage.sql` — `SUM() OVER(ROWS...)` | Running cumulative villages for a district's sectors | Plan phased mapping / coverage setup |
-| `14_citizen_search_demand_rank.sql` — `DENSE_RANK()` | Which districts have the most search attempts and fallback events? | Review where verified public coverage is missing |
+[`PKG_P5_PERSONNEL_INTAKE`](packages/01_pkg_p5_personnel_intake.sql) groups synthetic intake. Its specification exposes the record and indexed collection types and `IMPORT_DEMO_BATCH`. The body contains the private `REQUIRE_SYNTHETIC_SOURCE` validator, which locks and checks a registered enabled source with the required synthetic label and prefix. Callers cannot invoke that private routine. The public procedure accepts source and rows as IN, and returns created and skipped counts as OUT.
 
-The district and sector reports work immediately from existing **real source geography**. The shift and search audit reports can be empty until synthetic or authorized operational activity exists; do not fabricate entries just to obtain a nonempty screenshot.
+The explicit `C_EXISTING` cursor reads existing external references. It is opened, fetched with `BULK COLLECT ... LIMIT 100` and closed, including on errors. The procedure validates the full batch before writing. Two `FORALL` statements insert new officers and their event records. Bulk operations reduce SQL/PLSQL context switches for batches. Replays skip existing references. Invalid data, duplicate event IDs or a failed insert roll back the batch to its savepoint. The limit is 500 input rows. [Rollback proof](../screenshots/phase5_rollback_proof.txt) records a mid-batch -20811 collision and no partial inserts.
 
-### 7. How will compilation be proved?
+[`TRG_P5_EVENT_SOURCE_GUARD`](triggers/10_trg_p5_event_source_guard.sql) checks that an event’s source owns the officer. It raises -20880 for a mismatch and -20881 for an unknown officer. [Invalid results](../screenshots/phase5_invalid_results.txt) record the mismatch test. The trigger is an extra safeguard, not a substitute for source validation.
 
-Execute `@plsql/00_run_order.sql`, which checks the PDB and runs dependencies in order, then `@tests/phase5/04_verify_compilation.sql`. It queries `USER_OBJECTS`, `USER_ERRORS` and fails unless **all 11 objects** (package spec/body, four functions, four procedures and trigger) are `VALID`. Pair this with a genuine SQL*Plus/SQL Developer screenshot containing the PDB name and timestamp. GitHub static CI is **not** an Oracle compiler and must never be treated as compile evidence.
+The private source validator raises -20801 for an invalid prefix, -20802 for a disabled or incorrectly labelled source, and -20803 when the source is missing. The public batch routine raises -20804 for an empty batch, -20805 for an oversized batch, -20806 for sparse indexes, -20807 for missing or invalid fields, -20808 for repeated event IDs, -20809 for an unknown village, -20810 for an ID-count mismatch, -20811 for a duplicate database key and -20812 for a future timestamp. It closes the cursor and rolls back to its savepoint on failure. The recorded tests cover selected branches.
 
-### 8. Which naming convention, and why?
+## Testing matrix
 
-- Procedures: `PR_P5_<ACTION>`; functions: `FN_P5_<QUESTION>`; package: `PKG_P5_<DOMAIN>`; trigger: `TRG_P5_<GUARD>`.
-- Cursor: `C_<PURPOSE>`; constants: `C_<PURPOSE>`; variables: `V_<PURPOSE>`; parameters: `P_<PURPOSE>`; local exceptions with clear numeric `RAISE_APPLICATION_ERROR(-20xxx,...)` codes.
-- Consistency makes dependencies, tests, error traces and ownership easier to audit and prevents accidentally executing a reporting query as an authority-level mutation.
+These are recorded historical executions, not new tests. “Not separately recorded” means the cited result does not establish that particular case. Expected results are the code contract; observed results are limited to the linked output.
 
-## Explicit cursor and bulk-processing proof
+| Subprogram | Normal — expected / observed | Boundary — expected / observed | Invalid — expected / observed |
+|---|---|---|---|
+| `PR_P5_ENROLL_ONE` | Normalized alias and ID / PASS | Replay returns stored alias and ID / batch replay PASS; separate single-call replay not recorded | Unknown village -20809, future time -20812 / PASS |
+| `PR_P5_PREPARE_PLAN` | Proposal and counts / PASS | No eligible candidate should be uncovered / workflow tests cover uncovered targets; standalone wrapper boundary not separately recorded | Unknown shift -20841 / PASS |
+| `PR_P5_CONFIRM_ATTENDANCE` | Approved current duty becomes ACTIVE / PASS | Y or N only, current shift only / normal Y recorded; separate time-edge wrapper result not recorded | Unauthorized supervisor -20501 / PASS |
+| `PR_P5_RELEASE_DUTY` | RELEASED and hidden / PASS | Only approved or active duty may release / release of active duty PASS; terminal-state wrapper test not separately recorded | Unauthorized supervisor -20501 / PASS |
+| `FN_P5_OFFICER_ELIGIBLE` | Fresh active officer returns 1 / PASS | Stale source returns 0; fresh again 1 / PASS | Null ID -20820 / PASS; unknown ID -20821 not separately recorded |
+| `FN_P5_POST_COVERS` | Covered returns 1 / PASS | Known uncovered returns 0 / PASS | Null post -20823 / PASS; unknown ID -20824 not separately recorded |
+| `FN_P5_VILLAGE_CONTACT_COUNT` | Verified contact returns 1 / PASS | Proposed, approved-only and released return 0 / PASS | Unknown village -20827 / PASS; null village -20826 not separately recorded |
+| `FN_P5_SHIFT_MINUTES_LEFT` | Active shift returns positive minutes / PASS | Future and expired shifts return 0 / PASS | Unknown shift -20830 / PASS; null shift -20829 not separately recorded |
+| `IMPORT_DEMO_BATCH` | Two inserted / PASS | Replay skips two / PASS; limit 500 not separately recorded | Empty batch -20804, invalid alias -20807, collision -20811 / PASS |
 
-`PKG_P5_PERSONNEL_INTAKE` declares an **explicit cursor** `C_EXISTING` to enumerate already-imported external officer IDs, retrieves batches with `FETCH ... BULK COLLECT ... LIMIT C_FETCH_SIZE`, then uses two `FORALL` statements for officer and event insertion. Bounded fetch avoids loading an unbounded full existing-officer list into one collection at a time. Bulk DML reduces SQL/PLSQL context-switch overhead when importing many new officers. The package fails as one unit if any new event collides with an existing unique external event.
+Sources are [normal](../screenshots/phase5_normal_results.txt), [invalid](../screenshots/phase5_invalid_results.txt), [atomicity](../screenshots/phase5_rollback_proof.txt), [alias checks](../tests/phase5/15_alias_validation.sql), and [workflow acceptance](../tests/phase5/10_workflow_acceptance.sql). The [execution record](../tests/phase5/README.md) links later driver output. Test scripts describe additional checks; a script alone is not proof of execution.
 
-## Non-negotiable ownership and citizen safety
+## Evidence index
 
-- The five original geography source JSON files and the 17,409 administrative objects are **not modified**.
-- Simulated personnel sources must be explicitly labeled `P5_DEMO_` and `SYNTHETIC`; no real officer records or telephone numbers are being fabricated.
-- The external personnel authority must eventually supply verified enrollments/events over an **authenticated** channel. This Phase V package is a **simulated intake**, not that future real integration.
-- Enrollment alone creates NO patrol coverage, shift, approved duty assignment, confirmed attendance or public phone.
-- An officer becomes discoverable **only** through the Phase IV gated view and restricted citizen API after all approvals; citizen searches without a verified contact still show the official emergency fallback.
-- `ABANY_WEB` must retain EXECUTE on **`PKG_ABANY_PUBLIC` only**, never on intake or supervisor packages.
-- The existing `PKG_ABANYERONDO` continues to own authoritative personnel events, hybrid scheduling, supervisor approval, check-in, emergency release and verified search. Avoid duplicate logic.
+The accepted SQL image set contains **16 files**. Number 04 appears twice for different tests. These are historical captures; do not rename or replace them. Links below point to the files in main.
 
-## Exact run order and handoff
+| Image | Evidence |
+|---|---|
+| [01](../screenshots/phase5_sql_01_compile.png) | Compilation and PDB |
+| [02](../screenshots/phase5_sql_02_normal_bulk.png) | Normal lifecycle and bulk tests |
+| [03](../screenshots/phase5_sql_03_bulk_source.png) | Cursor, bulk fetch and FORALL source |
+| [04 aliases](../screenshots/phase5_sql_04_aliases.png) | Alias validation and atomic rejection |
+| [04 invalid](../screenshots/phase5_sql_04_invalid.png) | Invalid inputs and error codes |
+| [05](../screenshots/phase5_sql_05_rollback.png) | Mid-batch rollback |
+| [06](../screenshots/phase5_sql_06_commit_cleanup.png) | Caller commit and cleanup |
+| [07](../screenshots/phase5_sql_07_rank.png) | District ranking |
+| [08](../screenshots/phase5_sql_08_previous_shift.png) | Previous shift analysis |
+| [09](../screenshots/phase5_sql_09_running_total.png) | Running village total |
+| [10](../screenshots/phase5_sql_10_demand.png) | Search demand ranking |
+| [11](../screenshots/phase5_sql_11_roles_targets.png) | Role and target checks |
+| [12](../screenshots/phase5_sql_12_pending_upgrade.png) | Pending-event upgrade |
+| [13](../screenshots/phase5_sql_13_rest.png) | Attendance and rest boundaries |
+| [14](../screenshots/phase5_sql_14_validity.png) | Validity deadlines |
+| [15](../screenshots/phase5_sql_15_integrity.png) | Final integrity checks |
 
-Run in SQL*Plus/SQLcl from repository root, after verifying `SELECT USER, SYS_CONTEXT('USERENV','CON_NAME') FROM dual;`:
+Additional Oracle output is available for [compilation](../screenshots/phase5_compile_evidence.txt), [normal cases](../screenshots/phase5_normal_results.txt), [invalid cases](../screenshots/phase5_invalid_results.txt), [rollback](../screenshots/phase5_rollback_proof.txt), [commit](../screenshots/phase5_commit_example_output.txt), [analytics](../screenshots/phase5_analytics_output.txt) and [privileges](../screenshots/phase5_privilege_evidence.txt). Driver files in [screenshots](../screenshots/) retain later acceptance output. Browser screenshots are not part of the 16 SQL images. No Phase V authority browser PNGs are tracked in this checkout; browser HTTP logs provide technical evidence only.
 
-```text
-@plsql/00_run_order.sql
-@tests/phase5/01_normal_and_citizen_acceptance.sql
-@tests/phase5/02_invalid_and_boundary.sql
-@tests/phase5/03_mid_batch_rollback.sql
-@tests/phase5/05_analytics_results.sql
-@tests/phase5/06_public_privilege_regression.sql
-@tests/phase5/07_caller_commit_example.sql
-```
+## Lecturer rubric review
 
-The compile step already runs `04_verify_compilation.sql`. The tests use **self-rollback fixtures**, except `07` which explicitly COMMITs and removes an inert source to prove caller-level transaction control. Its unusual cleanup requirement is documented in that file. If existing unexpected P5_DEMO records are present, investigate before rerunning, rather than deleting anything indiscriminately. Owner controls all GUI screenshots and manually records their outcome; no manual PASS is automatically granted.
+| Criterion | Evidence and assessment |
+|---|---|
+| Procedures | Meets historical requirement: four procedures with IN, OUT and IN OUT across the set; normal and rejection results recorded. |
+| Functions | Meets historical requirement: four calculation, validation and lookup functions; recorded results above. |
+| Package | Meets historical requirement: specification, body and private source validator compiled. |
+| Cursor and bulk | Meets historical requirement: explicit cursor, bounded BULK COLLECT and FORALL; source and rollback evidence linked. |
+| Window functions | Meets historical requirement: four explained analyses. LAG had no rows in the recorded analytic run. |
+| Exceptions | Handling exists in each required subprogram, with controlled application errors and contextual fallbacks. Some individual error branches lack separate recorded tests. |
+| Transactions | Caller COMMIT, savepoints and rollback are documented; historical output shows atomic failure and committed cleanup. |
+| Testing | Normal, boundary and invalid categories are covered across the routines. Individual unrecorded cases in the matrix remain evidence gaps. |
+| Design answers | Eight project-specific answers appear above. |
+| Code quality | Historical compile evidence reports 11 valid objects; anchored types, naming and comments are present. Current final-schema status is a separate acceptance result. |
+| Deliverable headers | The original Phase V source, run order, upgrades and tests have the required name, ID, group and project headers. The two later generated archive restore scripts lack those headers, a genuine omission. They remain unchanged because this review is documentation-only. |
 
-- [Per-test outcomes and owner screenshot checklist](../tests/phase5/README.md)
-- [Full citizen-first project scope](../docs/requirements/project_scope.md)
-- [Phase IV verified contact view](../database/ddl/08_operational_views.sql)
-- [Existing public-only Oracle facade](../database/ddl/11_public_citizen_api.sql)
-- [Local agent execution brief](PHASE5_AGENT_HANDOFF.md)
+## Files and safe review
 
-**Current status codes:** `ORACLE_RUNTIME_VERIFIED`; `MANUAL_OWNER_PENDING`.
-
-## Operational hardening review branch
-The additional `PKG_P5_ROSTER` is a project extension, separate from the lecturer's original four procedures/four functions and bulk intake package. See [operational challenge, migration and assumptions](OPERATIONAL_HARDENING.md). `08_verify_roster_objects.sql` and `09_roster_lifecycle.sql` both passed in the live PDB; the original eleven rubric objects also compiled VALID and passed their tests.
-
-## Unified academic lifecycle (current review branch)
-The authoritative acceptance contract is [Phase V completion contract](PHASE5_COMPLETION_CONTRACT.md). The original lecturer deliverables remain (four standalone procedures, four standalone functions, bulk intake package, four analytics). Additional roster/workflow packages implement project behavior rather than inflating rubric counts. `10_workflow_acceptance.sql`, `11_verify_workflow_schema.sql`, the authority-role test, concurrent-session test, and normal/roster HTTP tests passed after compilation. The 20 Phase IV application tables remain; five durable extension tables and one session-private temporary result table are additive. Only owner GUI screenshots remain pending.
-
-Pending effective events also have a derived officer watermark; Oracle refuses eligibility at the effective boundary even while the local worker is stopped. See the completion contract.
+The [procedures](procedures/), [functions](functions/), [packages](packages/), [trigger](triggers/10_trg_p5_event_source_guard.sql), [analytics](analytics/) and [tests](../tests/phase5/) retain the academic source. [Historical run order](00_run_order.sql) is for reference. Read the final acceptance documentation before any database operation. Historical tests 01–03 use synthetic fixtures and rollback; test 07 commits and cleans up a synthetic source. Some later tests assume an idle academic baseline. Do not execute them on the populated final PDB. No new Oracle execution or personal reflection is claimed by this documentation review.

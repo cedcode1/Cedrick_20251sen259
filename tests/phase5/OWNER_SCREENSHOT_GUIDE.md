@@ -1,3 +1,5 @@
+> Historical Phase V record. The implementation and acceptance records are now on main. The 16 SQL screenshots are retained in the repository. The final single-operator workflow supersedes the approval and attendance workflow described below. See [Phase V documentation](../../plsql/README.md).
+
 # Phase V owner screenshot guide
 
 The 16 supplied SQL images have been reviewed and accepted. Authority/citizen browser images remain `MANUAL_OWNER_PENDING`. The owner requested a simpler authority interface after C01–C09 acceptance; the updated controls and verification are documented in [AUTHORITY_USABILITY.md](AUTHORITY_USABILITY.md). Save PNG files in the branch checkout’s `screenshots` folder:

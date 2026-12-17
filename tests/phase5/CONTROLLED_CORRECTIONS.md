@@ -1,3 +1,5 @@
+> Historical Phase V record. The implementation and acceptance records are now on main. The 16 SQL screenshots are retained in the repository. The final single-operator workflow supersedes the approval and attendance workflow described below. See [Phase V documentation](../../plsql/README.md).
+
 # Phase V controlled correction record
 
 Baseline `593ae7e`, branch `phase5-operational-hardening`. The owner brief restricts implementation to C01–C09. Technical acceptance is PASS on 14 December 2026 and implementation is frozen. Manual screenshots remain MANUAL_OWNER_PENDING until the owner captures them.

@@ -1,3 +1,5 @@
+> Historical Phase V planning record. The implementation was merged into main and the SQL evidence was accepted. Instructions and pending statuses below describe the earlier review period. See [the current Phase V documentation](README.md) for the final assessment and the later single-operator workflow.
+
 # ABANYERONDO — unified Phase V completion contract
 
 Student: IRAKOZE PEACE CEDRICK · 20251SEN259 · Monday Group I.  

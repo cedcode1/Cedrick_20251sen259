@@ -1,3 +1,5 @@
+> Historical Phase V record. The implementation and acceptance records are now on main. The 16 SQL screenshots are retained in the repository. The final single-operator workflow supersedes the approval and attendance workflow described below. See [Phase V documentation](../../plsql/README.md).
+
 # Authority website usability correction — 14 December 2026
 
 The owner found the first authority screen too hard to use. It exposed A/B parameters, typed record IDs, raw Oracle status names, ISO timestamps and a signed JSON text box. This revision changes the interface while retaining the existing Oracle workflow and role permissions.
@@ -12,7 +14,7 @@ Verification after the change:
 - `node test/workflow-http.integration.js` against the owner's Oracle PDB: signed preview/save, calendar duty creation, real geography, proposal, supervisor approval, attendance, citizen publication, stopped-worker expiry, restart/replacement, release, fallback and fixture cleanup passed. See `screenshots/phase5_authority_usability_http.txt`.
 - Isolated headless layout check: desktop 1365 px and phone 375 px fit without page overflow or JavaScript errors; real five-level Gihanga selection worked; a rejected date preserved the form values. See `screenshots/phase5_authority_usability_layout.txt`. This check used its own temporary browser profile and did not create owner evidence images.
 
-The original C01–C09 SQL and HTTP evidence remains historical. Owner browser screenshots remain pending and must be captured from the revised page using [OWNER_SCREENSHOT_GUIDE.md](OWNER_SCREENSHOT_GUIDE.md). The branch must not be merged before owner review. This is an academic practice workflow; feedback from actual nontechnical users would be needed to validate the final wording and navigation in use.
+The original C01–C09 SQL and HTTP evidence remains historical. Historical browser capture instructions are in [OWNER_SCREENSHOT_GUIDE.md](OWNER_SCREENSHOT_GUIDE.md). Phase V browser PNGs are not tracked in main. This is an academic practice workflow; feedback from actual nontechnical users would be needed to validate the final wording and navigation in use.
 
 ## Follow-up after owner review
 
