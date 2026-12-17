@@ -1,20 +1,52 @@
-# Phase VII final submission checklist
+# Phase VII compliance review
 
-Documentation baseline: c5ec254 (Phase VI source, live local acceptance pending). Prepared independently of the active Codex execution; merge/cherry-pick documentation only after Codex has committed its local verification, resolve README status using actual results.
+Review basis: lecturer’s Phase VII brief, final main source and recorded acceptance. The application remains frozen. This is a documentation review, not a new installation or live defence.
 
-| Lecturer item | State | Evidence / next owner action |
+| Requirement | Status | Evidence or remaining action |
 |---|---|---|
-| README identity/problem/objectives/data/process/design/run order/PLSQL/security/innovation/pipeline/challenges/references | Draft updated | README.md; reconcile actual final results |
-| Folder layout Phases 0–VI | Present with exceptions | Original docs/Business_process uses uppercase B; keep existing path/links. Owner must provide final docs/pipeline/data_pipeline.png, presentation, phase6_report.pdf, formatted TKPROF and final captures. |
-| Script headers and ordered execution | Partial | Phase V/VI header CI passed; do not blindly claim every older script has a header. Run audit of all relevant scripts and correct only missing headers without changing code; use existing runbooks. |
-| Innovation connected live | Historical IV/V PASS; final recheck pending | innovation/README.md; actual final Oracle connection and owner browser evidence |
-| No secrets committed | Verify final branch | Check tracked .env files and new evidence; templates only; do not publish credentials |
-| Pipeline | OWNER_PENDING | Draw yourself, export PNG; slide 9 |
-| Challenges/future work | Draft prepared | README; personalize based on actual work |
-| Security | LOCAL_PENDING | Phase VI live denial + audit + privilege + injection + app role proof |
-| Final PPTX ≤10 slides and correct name | OWNER_PENDING | Presentation outline; use own diagrams and genuine evidence |
-| PPT email / course submission | OWNER_PENDING | Email lecturer deck and GitHub link; use course submission link before exam |
-| Live defence | OWNER_PENDING | LIVE_DEFENCE.md, rehearse on own PDB |
-| Phase VI report PDF + trace outputs | LOCAL/OWNER_PENDING | Complete actual TKPROF and feedback, screenshots; no fabricated numbers |
+| README identity, objectives, data, process, design, run order, PL/SQL, innovation, challenges and references | Documented | [Root README](../../README.md) |
+| Phase folders and historical evidence | Present with layout differences | Existing [repository](../../README.md) uses docs/Business_process and screenshots/ for evidence. The original Phase I PDF and [Phase VI report](../phase6_report.pdf) are preserved. Public access to the recorded published link was not confirmed. |
+| Script identification and order | Partial | 104 tracked SQL scripts reviewed for name, ID, group and project in the first 12 lines. 13 lack one or more markers. See below. The application and scripts were not changed. Empty installation was not tested. |
+| Innovation connected to Oracle | Recorded PASS | [Acceptance](../SINGLE_OPERATOR_ACCEPTANCE.md), [innovation guide](../../innovation/README.md), [screenshots](../../screenshots/README.md). Live defence remains pending. |
+| Credential security | Current tracked configuration templates only | Private .env files and vaults must stay untracked. Prior credential rotation is documented in the acceptance record. Historical exposure may remain in Git history; rotation does not erase it. |
+| Pipeline and slide 9 | Owner pending | Draw the [eight stages](../pipeline/README.md) personally and export docs/pipeline/data_pipeline.png. Insert the genuine drawing in slide 9. |
+| Challenges and future work | Documented | Root README; adapt the explanation to your own experience. |
+| Security demonstration | Read-only preparation verified | [Runbook](LIVE_DEFENCE.md) gives actual signatures and audit query. Live denial requires owner authorization and a restrictive current policy day. Locked test account remains locked. |
+| Final presentation, maximum 10 slides | Owner pending | [Outline](PHASE7_PRESENTATION_OUTLINE.md). Historical 12-slide and rehearsal decks are not final deliverables. Confirm the filename convention. |
+| PPT report submission | Owner pending | Email the final deck and GitHub link to the lecturer and use the course submission link before the exam. |
+| Live rehearsal | Owner pending | Use [live defence](LIVE_DEFENCE.md) on the actual PDB. |
 
-Finish one local verification pass, then freeze. Do not expand features. The lecturer explicitly excludes generated-for-you work and static mockups from live demonstration: review, adapt, draw the pipeline personally, understand each script, and defend the system yourself. 
+## Header findings
+
+The strict first-12-lines check flagged these SQL files for at least one missing identification marker. Some are historical or archived. No executable script was edited during this documentation-only mission.
+
+- database/phase0_geo_import.sql
+- plsql/archive/legacy_personnel_intake_restore.sql
+- plsql/archive/legacy_phase5_and_reporting_restore.sql
+- plsql/upgrade/27_overnight_schedule.sql
+- plsql/upgrade/28_overnight_transition.sql
+- plsql/upgrade/29_academic_officer_numbers.sql
+- plsql/upgrade/30_multiple_current_officers.sql
+- plsql/upgrade/31_citizen_availability_revision.sql
+- plsql/upgrade/32_remove_unused_legacy_objects.sql
+- plsql/upgrade/33_remove_legacy_intake.sql
+- tests/single_operator/03_overnight_live.sql
+- tests/single_operator/native_audit_denial.sql
+- tests/single_operator/native_audit_status.sql
+
+Ask the lecturer whether identification in parent runbooks is sufficient for archived scripts and whether header-only corrections are permitted after the freeze. The same strict check flagged 31 of 40 tracked JavaScript, CJS and Python files. These are listed by directory below. Some contain project comments with incomplete identification. The frozen source was not changed.
+
+- `innovation/citizen-web/`: server.js, public/search.js.
+- `innovation/citizen-web/test/`: authority-presentation.test.js, authority-roles.integration.js, cleanup-demo.js, feed-envelope.test.js, fictional-live-check.cjs, fictional-profiles.test.js, operator-presentation.test.js, operator-vault.test.js, search.test.js, single-closure.cjs, single-final-check.cjs, workflow-concurrency.integration.js.
+- `innovation/citizen-web/tools/`: authority-assets/authority.js, authority-assets/operator.js, authority-locations.js, authority-server.js, create-owner-demo-events.js, create-owner-demo-roster.js, fictional-profiles.js, generate-fictional-profiles.js, operator-presenter.js, operator-server.js, operator-vault.js, owner-password.js, sign-feed.js, staff-profile-search.js.
+- `scripts/`: phase2_profile.py, phase4_prepare_staging.py. `tools/`: build_database_guide.py.
+
+The lecturer can decide whether identification in parent runbooks suffices for archives and whether header-only corrections are permissible after the freeze. This review does not certify every script’s execution on a clean installation.
+
+## Owner handover
+
+1. Draw the pipeline in draw.io, Lucidchart or Canva and export the PNG. Confirm the filename’s group and first-name spelling.
+2. Prepare and review the ten-slide deck using genuine assets. Save it in docs/presentation/ with the lecturer’s naming rule.
+3. Rehearse on the actual PDB. Arrange authorization for any live DML or availability change. Use existing evidence when live mutation is not authorized.
+4. Check screenshots for project/PDB identification and private data. Capture any missing genuine evidence yourself.
+5. Email and submit through the course link before the exam. No submission has been made automatically.
