@@ -16,7 +16,7 @@ test("one login, ordinary tasks, no routine attendance controls",()=>{
 
 test("public schedule never claims physical attendance and keeps emergency fallback",()=>{
  const tpl=hbs.compile(fs.readFileSync(path.join(__dirname,"../views/home.hbs"),"utf8"));
- const listed=tpl({searchDone:true,contacts:[{post:"Practice",label:"Synthetic",value:"NOT-A-REAL-NUMBER",demoAliases:"SYNTHETIC A"}],resultCount:1});
- assert.match(listed,/Scheduled on duty; physical attendance is not verified/);assert.match(listed,/Fictional contact/);assert.doesNotMatch(listed,/verified officers currently on duty/);
+ const listed=tpl({searchDone:true,contacts:[{practiceProfile:true,post:"Practice",demoAliases:"Aline Marie Kirabo"}],resultCount:1});
+ assert.match(listed,/Scheduled duty/);assert.match(listed,/Schedules do not confirm physical presence/);assert.doesNotMatch(listed,/verified officers currently on duty/);
  const empty=tpl({fallback:true});assert.match(empty,/No current local duty contact/);assert.match(empty,/tel:112/);
 });

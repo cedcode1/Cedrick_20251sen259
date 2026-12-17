@@ -205,8 +205,12 @@ app.post("/search", async (req, res) => {
         }
         const validForMs = Math.min(60000, ...rows.map(row => Date.parse(row.VALID_UNTIL_UTC) - observedAt));
         await conn.commit();  // persist audit row only after successful fetch
-        const contacts = rows.slice(0, 100).map(x => ({
-          post: x.POST_LABEL, label: x.CONTACT_LABEL, validUntil: x.VALID_UNTIL_UTC,
+        const contacts = rows.slice(0, 100).filter(x => {
+          const practice = isPracticeContact(x.CONTACT_VALUE, x.DEMO_OFFICER_ALIASES);
+          const display = displayAliases(x.DEMO_OFFICER_ALIASES) || "";
+          return x.CONTACT_VALUE !== "NOT-A-REAL-NUMBER" ? !/SYNTHETIC/i.test(display) : practice && !/SYNTHETIC/i.test(display);
+        }).map(x => ({
+          post: typeof x.POST_LABEL === "string" ? x.POST_LABEL.replace(/^Practice duty point\s*[-–]\s*/i, "Duty point · ") : x.POST_LABEL, label: x.CONTACT_LABEL, validUntil: x.VALID_UNTIL_UTC,
           value: x.CONTACT_VALUE, channel: x.CHANNEL_TYPE,
           practiceProfile: isPracticeContact(x.CONTACT_VALUE,x.DEMO_OFFICER_ALIASES),
           demoAliases: displayAliases(x.DEMO_OFFICER_ALIASES) || null,
@@ -215,7 +219,7 @@ app.post("/search", async (req, res) => {
         }));
         return { data: {
           ...data, searchDone: true, contacts, hasPracticeContacts: contacts.some(x=>x.practiceProfile), resultCount: contacts.length, validForMs,
-          truncated: rows.length > contacts.length, fallback: contacts.length === 0,
+          truncated: rows.length > 100, fallback: contacts.length === 0,
           selectedName, selectedLevel: def.table, selectedKey, checkedAt: new Date().toLocaleString('en-RW', { timeZone: 'Africa/Kigali' })
         }, status: 200 };
       } catch (err) { await conn.rollback(); throw err; }

@@ -7,6 +7,8 @@ function showSection(){
  sections.forEach(x=>x.hidden=x!==selected);links.forEach(x=>{if(x.hash==="#"+selected.id)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current");});
 }
 showSection();window.addEventListener("hashchange",showSection);
+function showWorkerAlert(){const alert=document.getElementById("worker-alert"),status=document.getElementById("worker-status");if(alert&&status)alert.hidden=!status.textContent.includes("could not complete");}
+showWorkerAlert();
 const search=document.getElementById("staff-search"),results=document.getElementById("staff-results"),status=document.getElementById("search-status");
 const dialog=document.getElementById("report-dialog"),report=document.getElementById("report-form");
 let generation=0,searchVersion=0,offset=0,lastQuery=null;
@@ -69,7 +71,7 @@ if(search){
 async function refreshSummary(){
  if(!search||document.hidden)return;
  try{const x=await request("/summary");for(const k of ["staff","cells","listed","held"]){const el=document.querySelector('[data-stat="'+k+'"]');if(el)el.textContent=String(x[k]);}
- document.getElementById("stale-alert").hidden=!x.stale;document.getElementById("worker-status").textContent=x.workerStatus;}
+ document.getElementById("stale-alert").hidden=!x.stale;document.getElementById("worker-status").textContent=x.workerStatus;showWorkerAlert();}
  catch(e){document.getElementById("worker-status").textContent=e.message;}
 }
 if(search)setInterval(()=>{void refreshSummary();},30000);

@@ -79,11 +79,11 @@ test("saved-home search resolves its village from the same anonymous client and 
 
 test("alternate search preserves home and sends personalized results with no-store", async () => {
   const { request, calls } = loadServer({ rows: [{
-    POST_LABEL: "Synthetic post", DEMO_OFFICER_ALIASES: "SYNTHETIC A", VALID_UNTIL_UTC: "2026-12-13T12:00:04.000Z"
+    POST_LABEL: "Synthetic post", DEMO_OFFICER_ALIASES: "Example Officer", VALID_UNTIL_UTC: "2026-12-13T12:00:04.000Z"
   }], total: 1 });
   const result = await request("POST /search", { body: { search_level: "DISTRICT", search_key: "other-area" } });
   assert.equal(result.body.contacts[0].post, "Synthetic post");
-  assert.equal(result.body.contacts[0].demoAliases, "SYNTHETIC A");
+  assert.equal(result.body.contacts[0].demoAliases, "Example Officer");
   assert.equal(result.headers["cache-control"], "no-store");
   assert.equal(calls.find(({ sql }) => sql.includes("search_demo_duty")).bind.place, "other-area");
   assert.ok(calls.every(({ sql }) => !sql.includes("pkg_abany_public.save_home")));
@@ -237,4 +237,10 @@ test("browser expires earlier Oracle deadlines on timer and tab restoration desp
     assert.equal(results.dataset.expired,'true');
     assert.equal(count.textContent,'Results need verification.');
   }
+});
+
+test("unmapped synthetic contacts never reach citizen results", async () => {
+  const {request}=loadServer({total:1,rows:[{POST_LABEL:"Practice duty point - Test",CONTACT_VALUE:"NOT-A-REAL-NUMBER",DEMO_OFFICER_ALIASES:"SYNTHETIC UNKNOWN",VALID_UNTIL_UTC:"2026-12-13T12:00:04.000Z"}]});
+  const result=await request("POST /search",{body:{search_level:"CELL",search_key:"area"}});
+  assert.equal(result.body.contacts.length,0);assert.equal(result.body.fallback,true);
 });
