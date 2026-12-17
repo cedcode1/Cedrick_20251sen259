@@ -8,7 +8,7 @@ const connectString="//localhost:1521/MON_20251SEN259_CEDRICK_AB_DB";
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function main(){
  if(!process.argv.includes("--confirm-synthetic-test")||!process.env.ABANY_TEST_ADMIN_PASSWORD||
-    !process.env.ABANY_AUTH_ADMIN_PASSWORD)throw Error("Private local credentials and explicit test approval required");
+    !require("../tools/operator-vault").current().password)throw Error("Private local credentials and explicit test approval required");
  const conn=await db.getConnection({user:"CEDRICK_ADMIN",password:process.env.ABANY_TEST_ADMIN_PASSWORD,connectString});
  const rows=async(sql,b={})=>(await conn.execute(sql,b)).rows;
  const reason="Synthetic academic personal emergency "+crypto.randomUUID();let held=false,chosen;
@@ -39,7 +39,7 @@ async function main(){
   const token=loginHtml.match(/name="csrf" value="([^"]+)"/);assert(token);
   const cookie=login.headers.getSetCookie().map(x=>x.split(";")[0]).join("; ");
   const auth=await fetch("http://127.0.0.1:3001/login",{method:"POST",redirect:"manual",headers:{cookie,"content-type":"application/x-www-form-urlencoded"},
-   body:new URLSearchParams({csrf:token[1],password:process.env.ABANY_AUTH_ADMIN_PASSWORD})});
+   body:new URLSearchParams({csrf:token[1],password:require("../tools/operator-vault").current().password})});
   assert.equal(auth.status,303);
   const session=auth.headers.getSetCookie().map(x=>x.split(";")[0]).join("; ");
   const staff=await fetch("http://127.0.0.1:3001/staff?"+new URLSearchParams({cell:chosen.C,q:initial}),{headers:{cookie:session}});

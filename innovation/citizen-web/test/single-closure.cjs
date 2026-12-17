@@ -152,7 +152,7 @@ async function main(){
   console.log('PASS fresh denied employee DML audit',events);return;
  }
  if(process.argv.includes('--schedule')){
-  assert(process.env.ABANY_AUTH_ADMIN_PASSWORD,'Private operator password required');
+  assert(require("../tools/operator-vault").current().password,'Private operator password required');
   const sample=await rows(`SELECT d.assignment_id ID,d.officer_id OFFICER,d.shift_id SHIFT,d.post_id POST
    FROM duty_assignment d JOIN duty_shift s ON s.shift_id=d.shift_id
    WHERE s.auto_day IS NOT NULL AND s.shift_start>SYSTIMESTAMP AND d.assignment_status='APPROVED'
@@ -163,7 +163,7 @@ async function main(){
   const home=await fetch(base), html=await home.text(), csrf=html.match(/name="csrf" value="([^"]+)"/)?.[1];
   assert(csrf);const cookie=home.headers.getSetCookie().map(x=>x.split(';')[0]).join('; ');
   const login=await fetch(base+'/login',{method:'POST',redirect:'manual',headers:{cookie,'content-type':'application/x-www-form-urlencoded'},
-   body:new URLSearchParams({csrf,password:process.env.ABANY_AUTH_ADMIN_PASSWORD})});
+   body:new URLSearchParams({csrf,password:require("../tools/operator-vault").current().password})});
   assert.equal(login.status,303);
   const auth=login.headers.getSetCookie().map(x=>x.split(';')[0]).join('; ');
   async function status(){const r=await fetch(base+'/summary',{headers:{cookie:auth}});assert.equal(r.status,200);return (await r.json()).workerStatus;}

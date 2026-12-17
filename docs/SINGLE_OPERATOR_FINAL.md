@@ -3,7 +3,7 @@
 **Owner approval:** 16 December 2026. Baseline Phase VI commit `2864cc9`. Branch `final-single-operator`. Source delivery, not a claim of completed local Oracle acceptance.
 
 ## Daily workflow
-One interactive operator uses the existing admin website password, saved privately in `ABANY_AUTH_ADMIN_PASSWORD`. The default `npm run authority` launches the new one-login operator workspace. No supervisor login, routine approvals, daily attendance, raw IDs or manual village-by-village duty setup.
+One interactive operator uses the current weekly password. The owner retrieves it privately using the procedure in [Weekly operator password](OPERATOR_PASSWORD_ROTATION.md). The default `npm run authority` launches the new one-login operator workspace. No supervisor login, routine approvals, daily attendance, raw IDs or manual village-by-village duty setup.
 
 1. Staff files: choose JSON, preview or save. The 25,958 national synthetic officers were already imported on the Phase VI baseline; do not duplicate or delete them. If stale, explicitly select the original pinned national file and choose **Renew unchanged practice roster**. Renewal verifies all current official fields and refuses any source with a personnel event; it never silently overrides official changes or clears reported unavailability. Signed updated files remain the proper path for changed personnel.
 2. Duty hours: the owner selected 06:00–18:00 and 18:00–06:00 the next day, Kigali time. The worker creates one synthetic duty point per staffed cell, maps its villages, and prepares current and upcoming periods in bounded batches. Adjacent automatic shifts require different officers. Coverage remains subject to eligibility and fresh sources.

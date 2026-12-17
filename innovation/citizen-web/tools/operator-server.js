@@ -4,6 +4,7 @@ const path=require("node:path");
 require("dotenv").config({path:process.env.ABANY_AUTH_ENV_FILE||path.join(__dirname,"../.env.authority")});
 require("dotenv").config({path:path.join(__dirname,"../.env")});
 const crypto=require("node:crypto");
+const operatorVault=require("./operator-vault");
 const fs=require("node:fs");
 const express=require("express");
 const cookieSession=require("cookie-session");
@@ -19,11 +20,13 @@ const app=express();
 const port=Number(process.env.ABANY_AUTH_PORT||3001);
 const env=process.env;
 const adminLogin="P5_WORKFLOW_ADMIN";
-const roles={admin:{login:adminLogin,dbUser:"ABANY_AUTH_ADMIN",dbPassword:env.ABANY_AUTH_ADMIN_DB_PASSWORD,password:env.ABANY_AUTH_ADMIN_PASSWORD}};
+const roles={admin:{login:adminLogin,dbUser:"ABANY_AUTH_ADMIN",dbPassword:env.ABANY_AUTH_ADMIN_DB_PASSWORD}};
 if(!Number.isInteger(port)||port<1024||port>65535||!keyOK(env.ABANY_AUTH_SESSION_SECRET)||!env.ABANY_AUTH_DB_CONNECT||
-   Object.values(roles).some(x=>!keyOK(x.password)||!x.dbPassword))
-  throw Error("Configure the private operator password (32+ characters), restricted DB password, session secret and connection.");
-if(Object.values(roles).some(x=>x.password.startsWith('REPLACE')||x.dbPassword.startsWith('REPLACE'))||env.ABANY_AUTH_SESSION_SECRET.startsWith('REPLACE'))throw Error('Replace all example authority secrets.');
+   Object.values(roles).some(x=>!x.dbPassword))
+  throw Error("Configure the restricted DB password, session secret and connection.");
+if(Object.values(roles).some(x=>x.dbPassword.startsWith('REPLACE'))||env.ABANY_AUTH_SESSION_SECRET.startsWith('REPLACE'))throw Error('Replace all example authority secrets.');
+operatorVault.current(); // Fail closed if owner has not provisioned the vault.
+const rotationTimer=setInterval(()=>{try{operatorVault.current();}catch(e){console.error("Operator vault rotation unavailable.");}},60000);rotationTimer.unref();
 const keys=JSON.parse(env.ABANY_FEED_KEYS||"{}");
 if(!keys||Array.isArray(keys)||typeof keys!=="object"||!Object.keys(keys).length||
    Object.entries(keys).some(([source,key])=>!sourceOK(source)||!keyOK(key)||key.startsWith('REPLACE')))
@@ -45,7 +48,10 @@ app.use(cookieSession({name:"abany_operator",keys:[env.ABANY_AUTH_SESSION_SECRET
 app.use("/assets",express.static(path.join(__dirname,"authority-assets"),{index:false,maxAge:0}));
 function csrf(req){if(!req.session.csrf)req.session.csrf=crypto.randomBytes(32).toString("hex");return req.session.csrf;}
 function secretEqual(a,b){return typeof a==="string"&&crypto.timingSafeEqual(crypto.createHash("sha256").update(a).digest(),crypto.createHash("sha256").update(b).digest());}
-function authenticated(req){return Object.hasOwn(roles,req.session?.role||"")&&Number.isFinite(req.session.issued)&&Date.now()-req.session.issued<2*60*60*1000;}
+function authenticated(req){
+ if(!Object.hasOwn(roles,req.session?.role||"")||!Number.isFinite(req.session.issued)||Date.now()-req.session.issued>=2*60*60*1000)return false;
+ try{return req.session.credentialVersion===operatorVault.current().version;}catch{return false;}
+}
 function validCsrf(req){return typeof req.body?.csrf==="string"&&req.session?.csrf&&secretEqual(req.body.csrf,req.session.csrf);}
 function requireAuth(req,res,next){if(!authenticated(req))return res.redirect(303,"/");if(req.method==="POST"&&!validCsrf(req))return res.status(403).send("Invalid form token.");next();}
 let authFailures=0, blockedUntil=0, workerBusy=false, workerStatus="Automatic staff matching is starting.";
@@ -135,11 +141,12 @@ app.get("/",async(req,res)=>{const notice=req.session.notice;delete req.session.
 app.post("/login",(req,res)=>{
  if(!validCsrf(req))return res.status(403).send("Invalid form token.");
  if(Date.now()<blockedUntil)return res.status(429).send("Too many failed sign-ins. Try again shortly.");
- if(!secretEqual(req.body.password,roles.admin.password)){
+ let credential;try{credential=operatorVault.current();}catch{return res.status(503).send("Sign-in is temporarily unavailable. Contact the system owner.");}
+ if(!secretEqual(req.body.password,credential.password)){
   if(++authFailures>=5){blockedUntil=Date.now()+60000;authFailures=0;}
   return res.status(401).send(template({csrf:csrf(req),login:true,error:"Incorrect operator password."}));
  }
- authFailures=0;req.session={role:"admin",issued:Date.now(),csrf:crypto.randomBytes(32).toString("hex")};return res.redirect(303,"/");
+ authFailures=0;req.session={role:"admin",credentialVersion:credential.version,issued:Date.now(),csrf:crypto.randomBytes(32).toString("hex")};return res.redirect(303,"/");
 });
 app.post("/logout",requireAuth,(req,res)=>{req.session=null;return res.redirect(303,"/");});
 app.get("/places",requireAuth,async(req,res)=>{
