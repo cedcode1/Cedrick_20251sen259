@@ -129,6 +129,6 @@ These GET requests check the level allowlist and a valid lookup. The historical 
 
 ## Complete the report
 
-All 11 captures are included in the report appendix. The student’s own answer to Question 8 is pending. Describe what worked, what was difficult and what you would improve.
+All 11 captures and the student reflection for Question 8 are included in the report.
 
 Do not run the historical write tests, restore P6_UPCOMING_HOLIDAYS or unlock the test account. The read-only queries above remain available if a specific capture needs correction.

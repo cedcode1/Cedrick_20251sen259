@@ -33,4 +33,4 @@ The 16 SQL screenshots were reviewed and accepted. The historical Oracle output 
 
 ## Phase VI — Advanced Programming and Auditing
 
-Eleven genuine captures are included as phase6_01_compile.png through phase6_11_calendar_rules.png. See the [Phase VI report](../docs/phase6_report.pdf) and [capture checklist](../docs/phase6_evidence_checklist.md). The PDB identity is visible in captures 02, 03, 04 and 11. The other captures show selected output or the historical trace reports. Personal feedback is pending.
+Eleven genuine captures are included as phase6_01_compile.png through phase6_11_calendar_rules.png. See the [Phase VI report](../docs/phase6_report.pdf) and [capture checklist](../docs/phase6_evidence_checklist.md). The PDB identity is visible in captures 02, 03, 04 and 11. The other captures show selected output or the historical trace reports. The student reflection is included in the report.
