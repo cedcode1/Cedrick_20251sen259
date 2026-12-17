@@ -18,11 +18,14 @@ The system also helps manage Abanyerondo duties. It receives personnel informati
 A supervisor must confirm attendance before an officer is shown as available to citizens.
 
 ### Business Process Diagram
-- **Modeling tool:** [draw.io]
-- **Published diagram:** [https://drive.google.com/file/d/1bQXBnggCYtbMAes8nU0PRnqVOEpWF-CB/view?usp=sharing]
-- **Diagram PDF:** [https://github.com/cedcode1/Cedrick_20251sen259/blob/main/docs/Business_process/Business_Process_Diagram.pdf]
+- **Modeling tool:** [draw.io](https://app.diagrams.net/)
+- **Published diagram:** [Published draw.io export](https://drive.google.com/file/d/1bQXBnggCYtbMAes8nU0PRnqVOEpWF-CB/view?usp=sharing)
+- **Diagram PDF:** [Business Process Diagram](Business_Process_Diagram.pdf)
 
 ### Supporting Explanation
 The explanation document describes the activities, people involved, decisions made, and information used during the process.
 
-- **Explanation PDF:** [https://github.com/cedcode1/Cedrick_20251sen259/blob/main/docs/Business_process/Business_Process_Explanation.pdf]
+- **Explanation PDF:** [Business Process Explanation](Business_Process_Explanation.pdf)
+
+
+This is the historical Phase I workflow. The final design is described in [the single-operator process](SINGLE_OPERATOR_PROCESS.md).

@@ -4,17 +4,14 @@
 
 ## What is ready
 
-- [Prepared ten-slide editable rehearsal PowerPoint](ABANYERONDO_Phase7_REHEARSAL_PREPARED.pptx). It contains the original Phase I swimlane, Phase II logical ERD, historical genuine web and audit captures, and speaker notes. Slide 9 reserves a space for the student’s own pipeline. It is a rehearsal draft, not the final submission.
-- [Live defence runbook](LIVE_DEFENCE.md), [presentation outline](PHASE7_PRESENTATION_OUTLINE.md), [pipeline worksheet](../pipeline/README.md), [evidence index](../../screenshots/README.md) and [root README](../../README.md).
-- Owner-authorized identification-only follow-up: 13 SQL, 28 JavaScript/CJS and 3 Python files (44 total) each received one comment containing the student name, ID, Monday Group I and project. All 44 passed the four-marker check in the first 12 lines. Removing the exact new comment reproduces the full original bytes of every changed script. JavaScript/CJS syntax checks and Python AST parsing passed. No SQL execution, DML, schema migration, dataset alteration or new live regression run occurred during this follow-up. Historical originals remain in Git.
+- [Owner-selected nine-slide PowerPoint](MondayGroupI_20251SEN259_Cedrick_ABANYERONDO_presentation.pptx). The exact uploaded file is preserved. It omits the conclusion and retains the /10 slide labels; the filename follows the lecturer's naming pattern using Monday Group I and Cedrick.
+- [Eight-stage pipeline PNG](../pipeline/data_pipeline.png). This uploaded image is explicitly AI-assisted; the student-drawn assessed replacement is still pending.
+- [Live defence runbook](LIVE_DEFENCE.md), [presentation outline](PHASE7_PRESENTATION_OUTLINE.md), [pipeline worksheet](../pipeline/README.md), [innovation captures](../../innovation/screenshots/), [Oracle evidence index](../../screenshots/README.md) and [root README](../../README.md).
+- Owner-authorized identification-only follow-up: 13 SQL, 28 JavaScript/CJS and 3 Python files (44 total) each received one comment containing the student name, ID, Monday Group I and project. All 44 passed the four-marker check in the first 12 lines. Removing the exact new comment reproduces the original script bytes. JavaScript/CJS syntax checks and Python AST parsing passed. No SQL execution, DML, schema migration or dataset alteration occurred in that follow-up. The optional study-guide generator is now retained in Git history.
 
-## Additional rehearsal resources
+## Earlier versions
 
-- [Owner-uploaded nine-slide PowerPoint with the explicitly AI-assisted pipeline reference on slide 9](ABANYERONDO_Phase7_REHEARSAL_WITH_PIPELINE_REFERENCE.pptx). The owner requested the exact uploaded file without edits. It omits the conclusion and retains the original /10 slide labels; the [previous ten-slide version](https://github.com/cedcode1/Cedrick_20251sen259/blob/517dd8e3c770cfc823a9b0bb20511856a2d2862a/docs/presentation/ABANYERONDO_Phase7_REHEARSAL_WITH_PIPELINE_REFERENCE.pptx) remains in Git history.
-- [Eight-stage pipeline reference PNG](../pipeline/data_pipeline_reference.png).
-- [Defence practice questions and answers](PHASE7_DEFENCE_PRACTICE.md).
-
-These are study resources, not substitutes for the student-drawn pipeline, genuine live screenshots or personal defence. The original rehearsal deck remains preserved. No application or database change was made.
+The older rehearsal decks and internal preparation files were removed from the submission tree so there is only one selected Phase VII PowerPoint. They remain recoverable in [the pre-cleanup commit](https://github.com/cedcode1/Cedrick_20251sen259/tree/027f9a6f4975f1e0633a5cdecd04bff4e5675573). Genuine historical academic work and test evidence remain in the submission tree. No application or database changes were made during repository organization.
 
 ## Start the existing populated installation
 
@@ -35,7 +32,7 @@ In a second PowerShell window, within the same directory, run `npm run authority
 
 ## Before submission
 
-1. Personally draw and export the eight-stage [pipeline](../pipeline/README.md) to `docs/pipeline/data_pipeline.png`. Add it to slide 9. Review and personalize the rehearsal slides and confirm the filename convention with the lecturer.
+1. Personally draw and export the eight-stage [pipeline](../pipeline/README.md), replacing the explicitly AI-assisted `docs/pipeline/data_pipeline.png`. Add it to slide 9. Review the selected nine-slide upload, add the conclusion if needed, and confirm the group and first-name spelling.
 2. Capture any missing genuine current fictional-name display screenshots; preserve historical evidence without changing it. Check for private credentials before capture.
 3. Rehearse the [live defence](LIVE_DEFENCE.md) on the actual PDB; perform availability mutations only with explicit owner authorization. Restore the demonstration hold afterwards. A schedule does not establish physical attendance.
 4. Save the finalized student-reviewed presentation in the repository, and submit the presentation and GitHub link through the course instructions. No submission or live rehearsal has been performed by this documentation follow-up.

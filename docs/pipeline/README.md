@@ -1,6 +1,6 @@
 # Student-drawn data pipeline
 
-The lecturer requires the student to draw the pipeline personally in draw.io, Lucidchart or Canva. This worksheet supplies factual content for the drawing. Export it as `docs/pipeline/data_pipeline.png` and include it on slide 9. The final PNG is still pending.
+The lecturer requires the student to draw the pipeline personally in draw.io, Lucidchart or Canva. This worksheet supplies factual content for the drawing. Export it as `docs/pipeline/data_pipeline.png` and include it on slide 9. The uploaded AI-assisted reference now occupies that path for convenient review; the personally drawn assessed replacement remains pending.
 
 | Stage | Phase | Content |
 |---|---|---|
@@ -15,6 +15,6 @@ The lecturer requires the student to draw the pipeline personally in draw.io, Lu
 
 Draw arrows in order. Label the separate fictional personnel input to business logic and scheduling. Show the two 12-hour Kigali shifts and that scheduled duty does not prove physical presence. Use the [acceptance record](../SINGLE_OPERATOR_ACCEPTANCE.md) for observed counts. Explain each arrow in your own words and end with the academic demonstration boundary.
 
-## Rehearsal illustration
+## Uploaded reference (not a student-drawn submission)
 
-[AI-assisted reference diagram](data_pipeline_reference.png). This separate illustration is provided for study; it is not the student-drawn assessed PNG and does not satisfy that requirement. See the [defence practice questions](../presentation/PHASE7_DEFENCE_PRACTICE.md).
+[AI-assisted reference diagram](data_pipeline.png). This image is retained byte-for-byte at the lecturer's requested path for review. It is not the student-drawn assessed PNG and does not satisfy that requirement. Replace it with your own diagram before submission. See the [defence practice questions](../presentation/PHASE7_DEFENCE_PRACTICE.md).

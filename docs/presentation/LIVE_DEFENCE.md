@@ -4,7 +4,7 @@ Use the accepted populated PDB. Follow the lecturer’s order: repository, PDB, 
 
 ## Before the defence
 
-Open the [README](../../README.md), [dataset card](../../data/dataset_card.md), [original process](../Business_process/Business_Process_Diagram.pdf), [ERD](../design/erd.png) and [acceptance record](../SINGLE_OPERATOR_ACCEPTANCE.md). Start both websites using [the innovation guide](../../innovation/README.md). Prepare a private owner SQL*Plus session in the project PDB. Show only non-secret output. Do not run old empty-baseline tests.
+Open the [README](../../README.md), [dataset card](../../data/dataset_card.md), [original process](../business_process/Business_Process_Diagram.pdf), [ERD](../design/erd.png) and [acceptance record](../SINGLE_OPERATOR_ACCEPTANCE.md). Start both websites using [the innovation guide](../../innovation/README.md). Prepare a private owner SQL*Plus session in the project PDB. Show only non-secret output. Do not run old empty-baseline tests.
 
 ## 1. Repository and PDB
 

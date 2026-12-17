@@ -1,4 +1,8 @@
-# Real source data: Rwanda administrative units
+# Data sources
+
+The final project uses the 17,409-record historical geographical hierarchy in [raw/provinces](raw/provinces/) and the [dataset card](dataset_card.md). The synthetic personnel files are separate in [synthetic personnel datasets](../demo-data/). The following Phase 0 source and CSV files are preserved as historical proposal evidence; they are not the final geographic dataset.
+
+## Phase 0 — original Rwanda administrative units
 
 **Source:** Open Admin Data, *Rwanda administrative divisions* GitHub repository. https://github.com/open-admin-data/rwanda-administrative-divisions
 **Upstream source files:** `data/all-province.json`, `data/all-district.json`, `data/all-sector.json` (default branch as read on 11 November 2026). License shown in upstream country-data file header: **CC-BY-4.0**; re-check repository licensing at delivery.

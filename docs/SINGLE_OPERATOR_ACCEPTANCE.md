@@ -142,7 +142,7 @@ Open http://127.0.0.1:3001 and sign in using the private operator password. Keep
 
 ### Genuine academic screenshots
 
-The owner captures in screenshots/ are preserved unchanged. They are historical evidence of the owner-reported manual PASS. They show the following.
+The owner captures in [innovation/screenshots/](../innovation/screenshots/) are preserved unchanged. They are historical evidence of the owner-reported manual PASS. They show the following.
 
 | File | Evidence |
 |---|---|

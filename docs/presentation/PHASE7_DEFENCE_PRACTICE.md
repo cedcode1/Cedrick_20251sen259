@@ -27,11 +27,11 @@ Explain the problem of locating a scheduled local security contact when a citize
 
 ## Rehearsal sequence
 
-1. Open the [repository README](../../README.md), [dataset card](../../data/dataset_card.md), [full ERD](../design/erd.png) and [original Phase I diagram](../Business_process/Business_Process_Diagram.pdf).
+1. Open the [repository README](../../README.md), [dataset card](../../data/dataset_card.md), [full ERD](../design/erd.png) and [original Phase I diagram](../business_process/Business_Process_Diagram.pdf).
 2. Start the existing Oracle PDB and both local websites using [the closure/startup guide](PHASE7_CLOSURE.md). Keep credentials private.
 3. Use the runbook's SQL*Plus queries to verify the PDB identity, village count, installed procedure, policy function and existing audit records. Read the actual output rather than memorizing a fabricated result.
 4. Show a real location search from the current citizen site, then the operator's duty hours and officer search. If explicitly authorized, report one synthetic officer unavailable, refresh the citizen search, observe a real replacement or fallback, restore the report, and refresh again.
-5. Explain the eight stages using the [AI-assisted reference diagram](../pipeline/data_pipeline_reference.png). The lecturer requires you personally to draw the assessed pipeline; use the [worksheet](../pipeline/README.md) to make your own `data_pipeline.png`.
-6. Review the [updated rehearsal PowerPoint](ABANYERONDO_Phase7_REHEARSAL_WITH_PIPELINE_REFERENCE.pptx). Replace slide 9 with your own drawing. Verify the genuine current screenshots and final filename. Submit through the course instructions.
+5. Explain the eight stages using the [AI-assisted reference diagram](../pipeline/data_pipeline.png). The lecturer requires you personally to draw the assessed pipeline; use the [worksheet](../pipeline/README.md) to make your own `data_pipeline.png`.
+6. Review the [updated rehearsal PowerPoint](MondayGroupI_20251SEN259_Cedrick_ABANYERONDO_presentation.pptx). Replace slide 9 with your own drawing. Verify the genuine current screenshots and final filename. Submit through the course instructions.
 
 Do not invent a result, change the system clock to force a policy condition, unlock the test account, run old migrations on the populated PDB, or claim that the demonstration or submission has already happened. Historical results remain available in the [acceptance record](../SINGLE_OPERATOR_ACCEPTANCE.md).
